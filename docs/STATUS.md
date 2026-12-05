@@ -23,8 +23,8 @@
 ### Fase 1 — MVP Core & Fondasi Server (Minggu 1–4)
 - [ ] **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP**
   - [x] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
-  - [ ] Setup NativePHP Desktop + konfigurasi SQLite WAL Mode (`AppServiceProvider`)
-  - [ ] Auto-migrate (`php artisan migrate --force`) saat startup + auto-backup sebelum migrasi
+  - [x] Konfigurasi SQLite WAL Mode (`config/database.php` & `AppServiceProvider`) + `DatabaseBackupService` (45/45 test lulus)
+  - [ ] Setup NativePHP Desktop & auto-migrate (`php artisan migrate --force`) saat startup
   - [ ] Setup System Tray (`MenuBar`) agar server tetap aktif di background
 - [ ] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
   - [ ] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama)

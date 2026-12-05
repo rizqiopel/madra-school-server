@@ -32,7 +32,7 @@ Menghasilkan fondasi proyek aplikasi desktop **MADRA Local-First School Server**
   - Set default locale `id` dan timezone `Asia/Jakarta` di `config/app.php` & `.env.example`.
   - **Verifikasi:** `php artisan --version`, `php artisan test`, `npx tsc --noEmit`, dan `npm run build` semua lulus tanpa error.
 
-- [ ] **Task 2: Konfigurasi SQLite WAL Mode & Layanan Auto-Backup Sebelum Migrasi**
+- [x] **Task 2: Konfigurasi SQLite WAL Mode & Layanan Auto-Backup Sebelum Migrasi**
   - Tambahkan pragma SQLite wajib (`WAL`, `foreign_keys = ON`, `busy_timeout = 5000`, `synchronous = NORMAL`) di `app/Providers/AppServiceProvider.php`.
   - Buat `app/Services/DatabaseBackupService.php` untuk melakukan backup aman (WAL checkpoint + salin `.sqlite` ke folder `backups/`).
   - Tulis feature test untuk memastikan pragma WAL aktif dan backup membuat file valid sebelum migrasi.
