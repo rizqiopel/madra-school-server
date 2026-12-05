@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 1: Inisialisasi Proyek)  
-**Plan Aktif:** [01-fase1-minggu1-init-nativephp.md](./plans/01-fase1-minggu1-init-nativephp.md) *(Draft — menunggu persetujuan user)*
+**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 1 selesai; siap masuk Minggu 2)  
+**Plan Aktif:** *(Plan 01 selesai — berikutnya buat `docs/plans/02-fase1-minggu2-setup-wizard-auth-lan.md`)*
 
 ---
 
@@ -21,11 +21,11 @@
 ## Roadmap Checklist
 
 ### Fase 1 — MVP Core & Fondasi Server (Minggu 1–4)
-- [ ] **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP**
+- [x] **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP**
   - [x] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
   - [x] Konfigurasi SQLite WAL Mode (`config/database.php` & `AppServiceProvider`) + `DatabaseBackupService` (45/45 test lulus)
-  - [ ] Setup NativePHP Desktop & auto-migrate (`php artisan migrate --force`) saat startup
-  - [ ] Setup System Tray (`MenuBar`) agar server tetap aktif di background
+  - [x] Setup NativePHP Desktop v2.6.0 & auto-migrate (`php artisan migrate --force`) + auto-backup saat startup
+  - [x] Setup System Tray (`MenuBar`) agar server tetap aktif di background (`OpenMainWindowRequested` + `Menu::quit`)
 - [ ] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
   - [ ] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama)
   - [ ] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
@@ -56,8 +56,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Review & setujui [docs/plans/01-fase1-minggu1-init-nativephp.md](./plans/01-fase1-minggu1-init-nativephp.md).
-2. Eksekusi **Task 1**: inisialisasi Laravel 13 + Inertia + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui di root repo.
+1. *(Opsional)* Uji desktop runtime langsung di PC lokal dengan `php artisan native:run` untuk melihat jendela Electron & System Tray bekerja.
+2. Buat plan `docs/plans/02-fase1-minggu2-setup-wizard-auth-lan.md` untuk **Fase 1 Minggu 2** (First-Run Setup Wizard, Fortify offline login via `username`, RBAC role sekolah, dan sidecar FrankenPHP `0.0.0.0:3001` + Panel Server LAN).
 
 ## Blocker / Catatan
 

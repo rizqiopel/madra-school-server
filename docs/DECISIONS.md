@@ -34,6 +34,15 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
 - **Keputusan:** `database.sqlite`, `uploads/`, dan `backups/` wajib disimpan di folder `userData` NativePHP (di luar folder instalasi aplikasi), disertai auto-backup sebelum migrasi skema baru.
 - **Alasan:** Mencegah kehilangan data sekolah saat aplikasi diperbarui ke versi `.exe` baru.
 
+## ADR-006: Paket `nativephp/desktop` v2.6.0 & `laravel/react-starter-kit:dev-main`
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui
+- **Keputusan:**
+  - Menggunakan `nativephp/desktop` (`^2.6`, menggantikan `nativephp/electron` yang sudah deprecated/abandoned) yang mendukung resmi Laravel 13 dan PHP 8.5 (binary win-x64).
+  - Menjalankan desktop dev via `php artisan native:run` / `composer native:dev` (karena `native:serve` sudah deprecated di v2.6).
+  - Mematikan `Password::uncompromised()` di `AppServiceProvider` agar validasi password tidak bergantung pada internet/API eksternal (offline-first), serta mematikan `nativephp.updater.enabled` secara default.
+- **Alasan:** Menjamin kompatibilitas penuh dengan Laravel 13.45 + PHP 8.5.13 dan menjaga prinsip offline-first sekolah.
+
 ---
 
 ### Template ADR Baru

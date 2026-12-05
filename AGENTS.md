@@ -84,10 +84,12 @@ docs/
 
 ## 5. Perintah Penting Proyek
 
-*(Bagian ini akan dilengkapi setelah proyek Laravel + NativePHP diinisialisasi pada Fase 1 Minggu 1.)*
-
 - Backend test: `php artisan test`
+- PHP lint/format: `vendor/bin/pint --test` (perbaiki otomatis: `vendor/bin/pint`)
+- Static analysis: `vendor/bin/phpstan analyse`
 - Frontend dev/build: `npm run dev` / `npm run build`
-- Type check: `npx tsc --noEmit`
-- NativePHP dev: `php artisan native:serve`
+- Frontend lint/format: `npm run check` / `npm run check:fix`
+- Type check: `npm run types:check` (`tsc --noEmit`)
+- NativePHP dev: `php artisan native:run` (atau `composer native:dev`)
+- NativePHP migrate (dev DB): `php artisan native:migrate`
 - NativePHP build Windows: `php artisan native:build win`

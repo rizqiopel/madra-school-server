@@ -1,6 +1,6 @@
 # Plan 01: Fase 1 — Minggu 1 (Inisialisasi Proyek & Fondasi NativePHP)
 
-**Status:** Sedang Dikerjakan  
+**Status:** Selesai  
 **Target Fase:** Fase 1 — Minggu 1  
 **Referensi Blueprint:** Bagian 2, 4, 5.1, 6, dan 7 (Fase 1 Minggu 1)
 
@@ -38,14 +38,14 @@ Menghasilkan fondasi proyek aplikasi desktop **MADRA Local-First School Server**
   - Tulis feature test untuk memastikan pragma WAL aktif dan backup membuat file valid sebelum migrasi.
   - **Verifikasi:** `php artisan test` lulus (termasuk test baru untuk SQLite WAL & backup).
 
-- [ ] **Task 3: Instalasi & Konfigurasi NativePHP Desktop + Auto-Migrate Startup**
+- [x] **Task 3: Instalasi & Konfigurasi NativePHP Desktop + Auto-Migrate Startup**
   - Cek versi package NativePHP Desktop terbaru yang kompatibel dengan Laravel 13 + PHP 8.5, instal via Composer, dan jalankan `php artisan native:install`.
   - Konfigurasi `config/nativephp.php` (nama aplikasi, app ID, versi, penyimpanan `userData`).
   - Catat versi & detail kompatibilitas NativePHP di `docs/DECISIONS.md`.
   - Konfigurasi `app/Providers/NativeAppServiceProvider.php` untuk menjalankan auto-backup + `php artisan migrate --force` saat startup, serta membuka jendela utama Electron.
   - **Verifikasi:** `php artisan native:serve` berhasil membuka jendela desktop aplikasi dan migrasi berjalan bersih.
 
-- [ ] **Task 4: Setup System Tray (`MenuBar`) & Background Persistence**
+- [x] **Task 4: Setup System Tray (`MenuBar`) & Background Persistence**
   - Tambahkan `MenuBar` (System Tray) di `NativeAppServiceProvider` dengan menu: Status Server, Buka Dashboard Admin, dan Keluar Aplikasi.
   - Pastikan menutup jendela utama tidak mematikan proses aplikasi (tetap hidup di tray).
   - Lengkapi bagian "Perintah Penting Proyek" di `AGENTS.md` sesuai script aktual di `package.json` & `composer.json`.
