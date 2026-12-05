@@ -1,0 +1,64 @@
+# Status Pengembangan — MADRA Local-First School Server
+
+> **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
+
+**Terakhir diperbarui:** 2026-12-06  
+**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 1: Inisialisasi Proyek)  
+**Plan Aktif:** [01-fase1-minggu1-init-nativephp.md](./plans/01-fase1-minggu1-init-nativephp.md) *(Draft — menunggu persetujuan user)*
+
+---
+
+## Ringkasan Progres Saat Ini
+
+- [x] Blueprint sistem selesai ([blueprint-school-server-nativephp.md](./blueprint-school-server-nativephp.md))
+- [x] Workflow lintas-agent disiapkan (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/STATUS.md`, `docs/DECISIONS.md`, `docs/plans/`)
+- [x] Inisialisasi Git repository (`git init`) & cek environment lokal (PHP 8.5.13, Composer 2.11.3, Node v24.14.1, npm 11.14.1)
+- [x] Draft Plan 01 selesai ([01-fase1-minggu1-init-nativephp.md](./plans/01-fase1-minggu1-init-nativephp.md))
+- [ ] Inisialisasi aplikasi Laravel 13 + Inertia + React 19 + TS + Tailwind v4 + NativePHP
+
+---
+
+## Roadmap Checklist
+
+### Fase 1 — MVP Core & Fondasi Server (Minggu 1–4)
+- [ ] **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP**
+  - [ ] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
+  - [ ] Setup NativePHP Desktop + konfigurasi SQLite WAL Mode (`AppServiceProvider`)
+  - [ ] Auto-migrate (`php artisan migrate --force`) saat startup + auto-backup sebelum migrasi
+  - [ ] Setup System Tray (`MenuBar`) agar server tetap aktif di background
+- [ ] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
+  - [ ] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama)
+  - [ ] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
+  - [ ] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (deteksi IP LAN, QR Code URL, Start/Stop)
+- [ ] **Minggu 3 — Data Master & Impor/Ekspor Excel**
+  - [ ] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments`
+  - [ ] Impor/Ekspor Excel dengan pratinjau & validasi error per baris
+- [ ] **Minggu 4 — Backup/Restore, Uji LAN & Build `.exe` Pertama**
+  - [ ] Backup & Restore `.sqlite` + folder upload via native file dialog
+  - [ ] Uji akses simultan (Desktop Admin + 5–10 HP di Wi-Fi LAN)
+  - [ ] Build installer Windows (`php artisan native:build win`) & uji di PC Windows bersih
+
+### Fase 2 — Operasional Harian Sekolah (Minggu 5–7)
+- [ ] Presensi Siswa & Guru (QR card, `@zxing/browser`, jam masuk/telat, hari libur, rekap)
+- [ ] Jadwal Pelajaran & Pengumuman berbasis role
+
+### Fase 3 — Akademik, LMS & CBT (Minggu 8–11)
+- [ ] Bank Soal & Ujian CBT (impor soal, timer, acak, auto-save, log pindah tab)
+- [ ] LMS Ringan (materi & tugas)
+- [ ] Penilaian Kurikulum Merdeka, Rapor & Kenaikan Kelas massal
+
+### Fase 4 — Administrasi & Akses Internet (Minggu 12–14)
+- [ ] Keuangan / SPP (jenis tagihan, generate massal, pembayaran, kwitansi, laporan)
+- [ ] Persuratan & modul tambahan (perpustakaan/koperasi/ekskul)
+- [ ] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel)
+
+---
+
+## Next Step (Langkah Berikutnya)
+
+1. Review & setujui [docs/plans/01-fase1-minggu1-init-nativephp.md](./plans/01-fase1-minggu1-init-nativephp.md).
+2. Eksekusi **Task 1**: inisialisasi Laravel 13 + Inertia + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui di root repo.
+
+## Blocker / Catatan
+
+- Belum ada blocker.

@@ -1,0 +1,8 @@
+# Local agent junctions / overrides
+/.agents/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

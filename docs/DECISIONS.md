@@ -1,0 +1,46 @@
+# Architecture Decision Records (DECISIONS.md)
+
+Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap agent wajib membaca file ini sebelum mengubah arsitektur, dan mencatat keputusan baru saat ada pemilihan teknologi atau trade-off signifikan.
+
+---
+
+## ADR-001: Arsitektur Local-First Desktop dengan NativePHP
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui (dari Blueprint v1.1)
+- **Keputusan:** Aplikasi dibungkus sebagai desktop installer Windows (`.exe`) menggunakan NativePHP (Electron) dengan Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4.
+- **Alasan:** Operator sekolah tidak perlu menginstal XAMPP/Laragon atau mengurus server manual; cukup install satu `.exe` dan langsung jalan offline.
+
+## ADR-002: SQLite WAL Mode sebagai Database Utama
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui (dari Blueprint v1.1)
+- **Keputusan:** Menggunakan SQLite dengan pragma wajib (`journal_mode = WAL`, `foreign_keys = ON`, `busy_timeout = 5000`, `synchronous = NORMAL`).
+- **Alasan:** Zero-config embedded database yang cepat untuk baca/tulis paralel di LAN sekolah sekaligus mudah di-backup/restore sebagai satu file.
+
+## ADR-003: FrankenPHP Sidecar untuk Server Multi-User LAN
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui (dari Blueprint v1.1)
+- **Keputusan:** Menggunakan binary sidecar `frankenphp.exe` pada `0.0.0.0:3001` untuk melayani perangkat guru/siswa di Wi-Fi LAN, bukan `php artisan serve`.
+- **Alasan:** `php artisan serve` bersifat *single-threaded* dan akan macet saat diakses banyak perangkat bersamaan (presensi/CBT).
+
+## ADR-004: Autentikasi Offline-Friendly (Fortify + Username)
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui (dari Blueprint v1.1)
+- **Keputusan:** Login menggunakan `username` (NISN/NIP/username) dan `password`. Fitur registrasi publik, verifikasi email, dan reset password via email dinonaktifkan; diganti dengan Reset Password oleh Admin & Generate Akun Massal.
+- **Alasan:** Lingkungan jaringan sekolah offline tidak memiliki mail server/SMTP.
+
+## ADR-005: Penyimpanan Persisten di Direktori `userData`
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui (dari Blueprint v1.1)
+- **Keputusan:** `database.sqlite`, `uploads/`, dan `backups/` wajib disimpan di folder `userData` NativePHP (di luar folder instalasi aplikasi), disertai auto-backup sebelum migrasi skema baru.
+- **Alasan:** Mencegah kehilangan data sekolah saat aplikasi diperbarui ke versi `.exe` baru.
+
+---
+
+### Template ADR Baru
+```markdown
+## ADR-XXX: Judul Keputusan
+- **Tanggal:** YYYY-MM-DD
+- **Status:** Usulan | Disetujui | Digantikan oleh ADR-YYY
+- **Keputusan:** Apa yang diputuskan secara spesifik.
+- **Alasan:** Kenapa memilih opsi ini dan trade-off apa yang diterima.
+```
