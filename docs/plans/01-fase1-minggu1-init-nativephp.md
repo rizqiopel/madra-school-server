@@ -26,7 +26,7 @@ Menghasilkan fondasi proyek aplikasi desktop **MADRA Local-First School Server**
 
 ## Daftar Task
 
-- [ ] **Task 1: Inisialisasi Laravel 13 + Inertia + React 19 + TypeScript + Tailwind v4 + shadcn/ui**
+- [x] **Task 1: Inisialisasi Laravel 13 + Inertia + React 19 + TypeScript + Tailwind v4 + shadcn/ui**
   - Buat proyek Laravel 13 (menggunakan React Starter Kit / `composer create-project` atau setup Inertia + React 19 + TS + Tailwind v4 + shadcn/ui) di root repo tanpa menimpa `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, dan `docs/`.
   - Gabungkan `.gitignore` bawaan Laravel dengan rule lokal (`/.agents/`).
   - Set default locale `id` dan timezone `Asia/Jakarta` di `config/app.php` & `.env.example`.

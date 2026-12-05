@@ -14,7 +14,7 @@
 - [x] Workflow lintas-agent disiapkan (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/STATUS.md`, `docs/DECISIONS.md`, `docs/plans/`)
 - [x] Inisialisasi Git repository (`git init`) & cek environment lokal (PHP 8.5.13, Composer 2.11.3, Node v24.14.1, npm 11.14.1)
 - [x] Draft Plan 01 selesai ([01-fase1-minggu1-init-nativephp.md](./plans/01-fase1-minggu1-init-nativephp.md))
-- [ ] Inisialisasi aplikasi Laravel 13 + Inertia + React 19 + TS + Tailwind v4 + NativePHP
+- [x] Inisialisasi aplikasi Laravel 13 + Inertia + React 19 + TS + Tailwind v4 + shadcn/ui (`Laravel 13.45.0`, 42/42 test lulus, `tsc --noEmit` & `npm run build` bersih)
 
 ---
 
@@ -22,7 +22,7 @@
 
 ### Fase 1 — MVP Core & Fondasi Server (Minggu 1–4)
 - [ ] **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP**
-  - [ ] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
+  - [x] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
   - [ ] Setup NativePHP Desktop + konfigurasi SQLite WAL Mode (`AppServiceProvider`)
   - [ ] Auto-migrate (`php artisan migrate --force`) saat startup + auto-backup sebelum migrasi
   - [ ] Setup System Tray (`MenuBar`) agar server tetap aktif di background
