@@ -47,3 +47,8 @@ yarn-error.log
 # Local agent junctions / overrides
 /.agents/
 
+# Sidecar binaries (downloaded separately)
+/bin/*.exe
+/bin/frankenphp
+/bin/cloudflared
+

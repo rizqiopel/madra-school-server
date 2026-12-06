@@ -1,6 +1,6 @@
 # Plan 02: Fase 1 — Minggu 2 (Setup Wizard, Auth Offline, RBAC & Panel Server LAN)
 
-**Status:** Sedang Dikerjakan  
+**Status:** Selesai  
 **Target Fase:** Fase 1 — Minggu 2  
 **Referensi Blueprint:** Bagian 3, 4, 5.2, 6, dan 7 (Fase 1 Minggu 2)
 
@@ -59,7 +59,7 @@ Menyelesaikan fondasi autentikasi offline sekolah, *First-Run Setup Wizard*, sis
   - Tulis feature test `tests/Feature/SetupWizardTest.php`.
   - **Verifikasi:** `php artisan test`, `npm run types:check`, `npm run build` lulus.
 
-- [ ] **Task 4: `LanServerService` (FrankenPHP Sidecar) + QR Code + Halaman Panel Server**
+- [x] **Task 4: `LanServerService` (FrankenPHP Sidecar) + QR Code + Halaman Panel Server**
   - Install `chillerlan/php-qrcode` via Composer.
   - Buat `App\Services\LanServerService` (deteksi IP LAN lokal, cek ketersediaan `bin/frankenphp.exe`, start/stop/status proses FrankenPHP di `0.0.0.0:<port>`, simpan & baca pengaturan port di `system_settings`).
   - Buat `App\Http\Controllers\System\ServerPanelController` (hanya role `admin`) untuk melihat status, mengubah port, dan Start/Stop server LAN + generate QR Code SVG.

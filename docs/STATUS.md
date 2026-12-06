@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 1 selesai; siap masuk Minggu 2)  
-**Plan Aktif:** [02-fase1-minggu2-setup-wizard-auth-lan.md](./plans/02-fase1-minggu2-setup-wizard-auth-lan.md) *(Draft — menunggu persetujuan user)*
+**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 2 selesai; siap masuk Minggu 3)  
+**Plan Aktif:** *(Plan 02 selesai — berikutnya buat `docs/plans/03-fase1-minggu3-master-data-excel.md`)*
 
 ---
 
@@ -26,10 +26,10 @@
   - [x] Konfigurasi SQLite WAL Mode (`config/database.php` & `AppServiceProvider`) + `DatabaseBackupService` (45/45 test lulus)
   - [x] Setup NativePHP Desktop v2.6.0 & auto-migrate (`php artisan migrate --force`) + auto-backup saat startup
   - [x] Setup System Tray (`MenuBar`) agar server tetap aktif di background (`OpenMainWindowRequested` + `Menu::quit`)
-- [ ] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
+- [x] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
   - [x] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama) & `EnsureSchoolConfigured` middleware
   - [x] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
-  - [ ] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (deteksi IP LAN, QR Code URL, Start/Stop)
+  - [x] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (`/system/server`: deteksi IP LAN, QR Code SVG offline, Start/Stop, ubah port, panduan Firewall)
 - [ ] **Minggu 3 — Data Master & Impor/Ekspor Excel**
   - [ ] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments`
   - [ ] Impor/Ekspor Excel dengan pratinjau & validasi error per baris
@@ -56,8 +56,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Review & setujui [docs/plans/02-fase1-minggu2-setup-wizard-auth-lan.md](./plans/02-fase1-minggu2-setup-wizard-auth-lan.md).
-2. Eksekusi **Task 1** Plan 02: migrasi skema inti (`users`, `school_profiles`, `system_settings`, RBAC) & seeder role sekolah.
+1. Buat plan `docs/plans/03-fase1-minggu3-master-data-excel.md` untuk **Fase 1 Minggu 3**: CRUD Data Master (Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, `class_enrollments`) + Impor/Ekspor Excel dengan pratinjau & validasi error per baris.
+2. *(Opsional untuk uji LAN nyata)* Unduh `frankenphp.exe` ke folder `bin/` lalu jalankan aplikasi dan klik **Mulai Server LAN** di `/system/server`.
 
 ## Blocker / Catatan
 

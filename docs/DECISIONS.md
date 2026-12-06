@@ -43,6 +43,15 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Mematikan `Password::uncompromised()` di `AppServiceProvider` agar validasi password tidak bergantung pada internet/API eksternal (offline-first), serta mematikan `nativephp.updater.enabled` secara default.
 - **Alasan:** Menjamin kompatibilitas penuh dengan Laravel 13.45 + PHP 8.5.13 dan menjaga prinsip offline-first sekolah.
 
+## ADR-007: RBAC Native Eloquent (`UserRole` Enum) & QR Code Offline (`chillerlan/php-qrcode` v6)
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui
+- **Keputusan:**
+  - Menggunakan enum `App\Enums\UserRole` + tabel RBAC native (`roles`, `permissions`, `role_has_permissions`) dan `RoleMiddleware` daripada menambah package eksternal berat.
+  - Menggunakan `chillerlan/php-qrcode` v6 (`QRMarkupSVG::class`, `outputBase64: true`) untuk menghasilkan QR Code SVG offline secara langsung di server tanpa dependensi eksternal.
+  - Binary sidecar (`bin/frankenphp.exe`, `bin/cloudflared.exe`) dikecualikan dari Git via `.gitignore` dan didokumentasikan di `bin/README.md`.
+- **Alasan:** Menjaga ketergantungan ringan, bebas konflik versi Laravel 13, dan repo Git tetap ramping.
+
 ---
 
 ### Template ADR Baru
