@@ -114,6 +114,14 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Menyediakan juga **Mode Upload Gambar Kop Jadi** (`PNG`/`JPG`) sebagai alternatif bagi madrasah yang sudah memiliki desain kop sendiri.
 - **Alasan:** Menjawab kebutuhan nyata perbedaan tata naskah dinas Madrasah Negeri (Kemenag) dan Madrasah Swasta (Yayasan) secara fleksibel dan bebas ketergantungan internet.
 
+## ADR-014: Presensi QR Hybrid (`@zxing/browser` Kamera + USB Barcode/Manual Fallback)
+- **Tanggal:** 2026-12-07
+- **Status:** Disetujui
+- **Keputusan:**
+  - Menggunakan token QR bertanda tangan HMAC-SHA256 lokal (`MADRA:STU:{id}:{sig}` dan `MADRA:GTK:{id}:{sig}`) yang dirender offline via `chillerlan/php-qrcode` ke halaman cetak kartu A4.
+  - Halaman Scanner Presensi (`/attendance/scanner`) menyediakan dua jalur input sekaligus: kamera browser (`@zxing/browser`) dan input keyboard auto-focus untuk USB QR/Barcode Scanner atau input NISM/NISN/NIP manual, lengkap dengan cooldown anti-double-scan dan deteksi otomatis hari libur.
+- **Alasan:** Browser modern membatasi akses kamera pada alamat IP LAN HTTP non-HTTPS; menyediakan jalur USB scanner & input manual berdampingan menjamin presensi gerbang/kelas tetap 100% berjalan di semua perangkat sekolah offline.
+
 ---
 
 ### Template ADR Baru

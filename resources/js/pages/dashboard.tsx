@@ -67,6 +67,12 @@ type Props = {
         pending_dispositions: number;
         pending_requests: number;
     };
+    attendanceToday?: {
+        students_present: number;
+        students_late: number;
+        teachers_present: number;
+        teachers_late: number;
+    };
     upcomingAgendas?: {
         id: number;
         title: string;
@@ -89,6 +95,7 @@ export default function Dashboard({
     activePeriod,
     stats,
     lan,
+    attendanceToday,
     administrationStats,
     upcomingAgendas = [],
     recentActivities = [],
@@ -276,6 +283,66 @@ export default function Dashboard({
                     </Card>
                 )}
             </div>
+
+            {attendanceToday && (
+                <Card>
+                    <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <CardTitle>Ringkasan Kehadiran Hari Ini</CardTitle>
+                            <CardDescription>
+                                Rekap presensi QR &amp; harian Siswa dan GTK
+                                hari ini.
+                            </CardDescription>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button size="sm" asChild>
+                                <Link href="/attendance/scanner">
+                                    Scan Presensi QR
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href="/attendance/daily">
+                                    Presensi Harian
+                                </Link>
+                            </Button>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Siswa Hadir
+                            </div>
+                            <div className="text-2xl font-bold text-emerald-600">
+                                {attendanceToday.students_present}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Siswa Terlambat
+                            </div>
+                            <div className="text-2xl font-bold text-amber-600">
+                                {attendanceToday.students_late}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                GTK Hadir
+                            </div>
+                            <div className="text-2xl font-bold text-emerald-600">
+                                {attendanceToday.teachers_present}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                GTK Terlambat
+                            </div>
+                            <div className="text-2xl font-bold text-amber-600">
+                                {attendanceToday.teachers_late}
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-2">
                 {administrationStats && (

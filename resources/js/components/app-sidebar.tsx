@@ -1,9 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart3,
     BookOpen,
+    BookOpenCheck,
     Building2,
+    CalendarClock,
     CalendarDays,
     CalendarRange,
+    ClipboardCheck,
     ClipboardList,
     DatabaseBackup,
     FileArchive,
@@ -13,6 +17,7 @@ import {
     History,
     LayoutGrid,
     Mail,
+    QrCode,
     School,
     Send,
     Server,
@@ -151,6 +156,57 @@ export function AppSidebar() {
         },
     ];
 
+    const canManageAcademic =
+        canManageMaster ||
+        roles.includes('headmaster') ||
+        roles.includes('teacher');
+    const canScanAttendance = canManageAcademic || roles.includes('staff');
+
+    const akademikItems: NavItem[] = [
+        ...(canManageAcademic
+            ? [
+                  {
+                      title: 'Tugas Mengajar',
+                      href: '/academic/teaching-assignments',
+                      icon: BookOpenCheck,
+                  },
+              ]
+            : []),
+        {
+            title: 'Jadwal Pelajaran',
+            href: '/academic/schedules',
+            icon: CalendarClock,
+        },
+        ...(canScanAttendance
+            ? [
+                  {
+                      title: 'Scan Presensi QR',
+                      href: '/attendance/scanner',
+                      icon: QrCode,
+                  },
+              ]
+            : []),
+        {
+            title: isStaffMember ? 'Presensi Harian' : 'Kehadiran Saya',
+            href: '/attendance/daily',
+            icon: ClipboardCheck,
+        },
+        ...(canScanAttendance
+            ? [
+                  {
+                      title: 'Rekap Kehadiran',
+                      href: '/attendance/recap',
+                      icon: BarChart3,
+                  },
+              ]
+            : []),
+        {
+            title: isStaffMember ? 'Kartu QR & Aturan' : 'Kartu QR Saya',
+            href: '/attendance/settings',
+            icon: QrCode,
+        },
+    ];
+
     const arsipItems: NavItem[] = isStaffMember
         ? [
               {
@@ -209,15 +265,24 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain label="Utama" items={utamaItems} collapsible={false} />
                 <NavMain
+                    label="Akademik & Presensi"
+                    items={akademikItems}
+                    defaultOpen
+                />
+                <NavMain
                     label="Administrasi TU"
                     items={administrasiItems}
                     defaultOpen
                 />
-                <NavMain label="Data Master" items={masterItems} defaultOpen />
+                <NavMain
+                    label="Data Master"
+                    items={masterItems}
+                    defaultOpen={false}
+                />
                 <NavMain
                     label="Arsip & Dokumen"
                     items={arsipItems}
-                    defaultOpen
+                    defaultOpen={false}
                 />
                 <NavMain
                     label="Sistem & Server"

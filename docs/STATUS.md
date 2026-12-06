@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-07  
-**Fase Aktif:** Fase 2 — Administrasi & Persuratan TU **Selesai** — siap masuk **Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian**  
-**Plan Aktif:** *(Plan 08 Fase 2 Administrasi & Persuratan TU selesai — berikutnya buat `docs/plans/09-fase3-akademik-presensi-qr.md`)*
+**Fase Aktif:** Fase 3A — Jadwal Pelajaran, Tugas Mengajar & Presensi QR **Selesai** — siap masuk **Fase 3B (Bank Soal, Ujian CBT & LMS Ringan)**  
+**Plan Aktif:** *(Plan 09 Fase 3A selesai — berikutnya buat `docs/plans/10-fase3b-cbt-lms.md`)*
 
 ---
 
@@ -52,9 +52,9 @@
 - [x] Layanan Surat (`letter_requests`: penerbitan cepat TU & pengajuan mandiri Siswa/Guru via LAN) & Agenda Kegiatan Madrasah (`school_agendas` bervisibilitas role + ringkasan di Dashboard) — 78/78 test lulus, PHPStan 0 error pada modul Fase 2, `tsc --noEmit` & `npm run build` bersih
 
 ### Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian
-- [ ] Jadwal Pelajaran, Pembagian Tugas Mengajar & Presensi QR Siswa/Guru (`@zxing/browser`)
-- [ ] Bank Soal & Ujian CBT + LMS Ringan
-- [ ] Penilaian, Rapor, Kenaikan Kelas Massal & Cuti/Izin Pegawai
+- [x] **Fase 3A (Plan 09 — Selesai):** Pembagian Tugas Mengajar (JTM), Jadwal Pelajaran anti-bentrok + cetak, Pengaturan Jam Masuk/Telat & Hari Libur, Generator Kartu QR Massal offline, Scanner Presensi QR (`@zxing/browser` + USB Scanner/manual), Presensi Harian Siswa/GTK, dan Rekap Kehadiran Bulanan + Ekspor Excel (`.xlsx`)
+- [ ] **Fase 3B (Plan 10):** Bank Soal & Ujian CBT + LMS Ringan
+- [ ] **Fase 3C (Plan 11):** Penilaian, Rapor, Kenaikan Kelas Massal & Cuti/Izin Pegawai
 
 ### Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet
 - [ ] Keuangan Madrasah (Sumber Dana BOS/Komite/SPP, Anggaran, Transaksi + Bukti, Laporan)
@@ -69,8 +69,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/09-fase3-akademik-presensi-qr.md` untuk memulai **Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian** (Jadwal Pelajaran, Pembagian Tugas Mengajar, Presensi QR Siswa/Guru dengan `@zxing/browser`, dst.).
-2. *(Opsional)* Bangun ulang installer Windows `.exe` (`php artisan native:build win x64`) untuk menguji versi MADRA dengan modul Fase 2 lengkap di PC desktop.
+1. Buat plan `docs/plans/10-fase3b-cbt-lms.md` untuk memulai **Fase 3B — Bank Soal, Ujian CBT & LMS Ringan**.
+2. *(Opsional)* Uji langsung fitur Fase 3A (Jadwal Pelajaran, Kartu QR & Scanner Presensi QR) di server lokal sebelum lanjut ke Fase 3B.
 
 ## Blocker / Catatan
 

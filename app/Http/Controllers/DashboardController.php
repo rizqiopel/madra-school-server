@@ -14,8 +14,10 @@ use App\Models\SchoolAgenda;
 use App\Models\SchoolClass;
 use App\Models\SchoolProfile;
 use App\Models\Student;
+use App\Models\StudentAttendance;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Models\TeacherAttendance;
 use App\Models\User;
 use App\Services\LanServerService;
 use Illuminate\Http\Request;
@@ -114,6 +116,26 @@ class DashboardController extends Controller
             'pending_requests' => $pendingLetterRequests,
         ];
 
+        $todayStr = now()->toDateString();
+        $attendanceToday = [
+            'students_present' => StudentAttendance::query()
+                ->whereDate('date', $todayStr)
+                ->whereIn('status', ['hadir', 'terlambat'])
+                ->count(),
+            'students_late' => StudentAttendance::query()
+                ->whereDate('date', $todayStr)
+                ->where('status', 'terlambat')
+                ->count(),
+            'teachers_present' => TeacherAttendance::query()
+                ->whereDate('date', $todayStr)
+                ->whereIn('status', ['hadir', 'terlambat', 'dinas_luar'])
+                ->count(),
+            'teachers_late' => TeacherAttendance::query()
+                ->whereDate('date', $todayStr)
+                ->where('status', 'terlambat')
+                ->count(),
+        ];
+
         return Inertia::render('dashboard', [
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
@@ -138,6 +160,7 @@ class DashboardController extends Controller
                 'active_users' => User::query()->where('is_active', true)->count(),
             ],
             'lan' => $lanInfo,
+            'attendanceToday' => $attendanceToday,
             'administrationStats' => $administrationStats,
             'upcomingAgendas' => $upcomingAgendas,
             'recentActivities' => $recentActivities,

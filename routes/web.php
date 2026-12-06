@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Academic\LessonScheduleController;
+use App\Http\Controllers\Academic\TeachingAssignmentController;
 use App\Http\Controllers\Administration\IncomingLetterController;
 use App\Http\Controllers\Administration\LetterDispositionController;
 use App\Http\Controllers\Administration\LetterRequestController;
@@ -7,6 +9,10 @@ use App\Http\Controllers\Administration\LetterTemplateController;
 use App\Http\Controllers\Administration\OutgoingLetterController;
 use App\Http\Controllers\Administration\SchoolAgendaController;
 use App\Http\Controllers\Archive\DocumentController;
+use App\Http\Controllers\Attendance\AttendanceRecapController;
+use App\Http\Controllers\Attendance\AttendanceScanController;
+use App\Http\Controllers\Attendance\AttendanceSettingController;
+use App\Http\Controllers\Attendance\DailyAttendanceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicPeriodController;
 use App\Http\Controllers\Master\InstitutionController;
@@ -164,6 +170,40 @@ Route::middleware(['auth'])->group(function () {
             Route::patch('dispositions/{disposition}', [LetterDispositionController::class, 'updateStatus'])->name('dispositions.update');
             Route::delete('dispositions/{disposition}', [LetterDispositionController::class, 'destroy'])->name('dispositions.destroy');
         });
+    });
+
+    Route::prefix('academic')->name('academic.')->group(function () {
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
+            Route::get('teaching-assignments', [TeachingAssignmentController::class, 'index'])->name('teaching-assignments.index');
+            Route::post('teaching-assignments', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments.store');
+            Route::put('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'update'])->name('teaching-assignments.update');
+            Route::delete('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'destroy'])->name('teaching-assignments.destroy');
+        });
+
+        Route::get('schedules', [LessonScheduleController::class, 'index'])->name('schedules.index');
+        Route::get('schedules/print', [LessonScheduleController::class, 'print'])->name('schedules.print');
+        Route::post('schedules', [LessonScheduleController::class, 'store'])->name('schedules.store');
+        Route::delete('schedules/{lesson_schedule}', [LessonScheduleController::class, 'destroy'])->name('schedules.destroy');
+    });
+
+    Route::prefix('attendance')->name('attendance.')->group(function () {
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher'])->group(function () {
+            Route::get('scanner', [AttendanceScanController::class, 'index'])->name('scanner.index');
+            Route::post('scanner/process', [AttendanceScanController::class, 'process'])->name('scanner.process');
+
+            Route::get('recap', [AttendanceRecapController::class, 'index'])->name('recap.index');
+            Route::get('recap/export', [AttendanceRecapController::class, 'export'])->name('recap.export');
+        });
+
+        Route::get('daily', [DailyAttendanceController::class, 'index'])->name('daily.index');
+        Route::post('daily/students', [DailyAttendanceController::class, 'saveStudents'])->name('daily.students.save');
+        Route::post('daily/teachers', [DailyAttendanceController::class, 'saveTeachers'])->name('daily.teachers.save');
+
+        Route::get('settings', [AttendanceSettingController::class, 'index'])->name('settings.index');
+        Route::post('settings', [AttendanceSettingController::class, 'updateSettings'])->name('settings.update');
+        Route::post('holidays', [AttendanceSettingController::class, 'storeHoliday'])->name('holidays.store');
+        Route::delete('holidays/{holiday}', [AttendanceSettingController::class, 'destroyHoliday'])->name('holidays.destroy');
+        Route::get('qr-cards', [AttendanceSettingController::class, 'qrCards'])->name('qr-cards.print');
     });
 });
 
