@@ -4,7 +4,7 @@
 
 **Terakhir diperbarui:** 2026-12-06  
 **Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 3 selesai; siap masuk Minggu 4)  
-**Plan Aktif:** *(Plan 03 selesai — berikutnya buat `docs/plans/04-fase1-minggu4-backup-restore-build-exe.md`)*
+**Plan Aktif:** [04-fase1-minggu4-backup-restore-build-exe.md](./plans/04-fase1-minggu4-backup-restore-build-exe.md) *(Draft — menunggu persetujuan user)*
 
 ---
 
@@ -56,7 +56,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/04-fase1-minggu4-backup-restore-build-exe.md` untuk **Fase 1 Minggu 4**: Fitur Backup & Restore `.sqlite` + folder upload (native file dialog), uji akses simultan LAN, dan build installer Windows `.exe` pertama (`php artisan native:build win`).
+1. Review & setujui [docs/plans/04-fase1-minggu4-backup-restore-build-exe.md](./plans/04-fase1-minggu4-backup-restore-build-exe.md).
+2. Eksekusi **Task 1** Plan 04: `BackupRestoreService` (arsip `.zip` SQLite WAL + `uploads/` + validasi & safety restore).
 
 ## Blocker / Catatan
 
