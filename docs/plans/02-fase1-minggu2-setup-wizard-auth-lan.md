@@ -51,7 +51,7 @@ Menyelesaikan fondasi autentikasi offline sekolah, *First-Run Setup Wizard*, sis
   - Perbarui test autentikasi di `tests/Feature/Auth/` & tambah test RBAC + akun nonaktif.
   - **Verifikasi:** `php artisan test`, `npm run types:check`, dan `npm run build` lulus.
 
-- [ ] **Task 3: First-Run Setup Wizard & Middleware `EnsureSchoolConfigured`**
+- [x] **Task 3: First-Run Setup Wizard & Middleware `EnsureSchoolConfigured`**
   - Buat `EnsureSchoolConfigured` middleware (redirect ke `/setup` jika profil sekolah belum ada; redirect dari `/setup` ke `/dashboard` jika sudah terkonfigurasi).
   - Buat `App\Http\Controllers\Setup\SetupWizardController` + `StoreSetupRequest` (validasi Profil Sekolah + akun Super Admin pertama + simpan timezone & `system_settings` default dalam 1 transaksi DB).
   - Buat halaman Inertia `resources/js/pages/setup/index.tsx` (stepper 2 langkah: Identitas Sekolah → Akun Super Admin, responsif & Bahasa Indonesia).

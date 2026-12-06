@@ -27,7 +27,7 @@
   - [x] Setup NativePHP Desktop v2.6.0 & auto-migrate (`php artisan migrate --force`) + auto-backup saat startup
   - [x] Setup System Tray (`MenuBar`) agar server tetap aktif di background (`OpenMainWindowRequested` + `Menu::quit`)
 - [ ] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
-  - [ ] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama)
+  - [x] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama) & `EnsureSchoolConfigured` middleware
   - [x] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
   - [ ] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (deteksi IP LAN, QR Code URL, Start/Stop)
 - [ ] **Minggu 3 — Data Master & Impor/Ekspor Excel**
