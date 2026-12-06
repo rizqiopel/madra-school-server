@@ -30,7 +30,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
 type LetterRequestRow = {
@@ -269,69 +268,62 @@ export default function LetterRequestsPage({
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Layanan Surat — Administrasi TU" />
-
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <FileCheck2 className="h-6 w-6 text-primary" />
-                            Layanan Surat Madrasah
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {canProcess
-                                ? 'Terbitkan surat keterangan/tugas secara cepat atau proses pengajuan surat dari siswa dan guru.'
-                                : 'Ajukan surat keterangan aktif, surat keterangan, atau surat tugas secara mandiri.'}
-                        </p>
-                    </div>
-                    <Button onClick={() => setOpen(true)}>
-                        <Plus className="mr-2 h-4 w-4" />
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <FileCheck2 className="h-6 w-6 text-primary" />
+                        Layanan Surat Madrasah
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
                         {canProcess
-                            ? 'Terbitkan / Buat Layanan'
-                            : 'Ajukan Surat'}
-                    </Button>
+                            ? 'Terbitkan surat keterangan/tugas secara cepat atau proses pengajuan surat dari siswa dan guru.'
+                            : 'Ajukan surat keterangan aktif, surat keterangan, atau surat tugas secara mandiri.'}
+                    </p>
                 </div>
-
-                {status && (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
-                        {status}
-                    </div>
-                )}
-
-                <div className="flex items-center gap-3">
-                    <Select
-                        value={statusFilter || 'all'}
-                        onValueChange={(val) =>
-                            router.get(
-                                '/administration/letter-requests',
-                                val !== 'all' ? { status: val } : {},
-                                { preserveState: true, replace: true },
-                            )
-                        }
-                    >
-                        <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Semua Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Status</SelectItem>
-                            <SelectItem value="pending">
-                                Menunggu Proses
-                            </SelectItem>
-                            <SelectItem value="approved">
-                                Terbit / Disetujui
-                            </SelectItem>
-                            <SelectItem value="rejected">Ditolak</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                <DataTable
-                    columns={columns}
-                    data={requests}
-                    searchPlaceholder="Cari jenis surat..."
-                />
+                <Button onClick={() => setOpen(true)}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    {canProcess ? 'Terbitkan / Buat Layanan' : 'Ajukan Surat'}
+                </Button>
             </div>
+
+            {status && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {status}
+                </div>
+            )}
+
+            <div className="flex items-center gap-3">
+                <Select
+                    value={statusFilter || 'all'}
+                    onValueChange={(val) =>
+                        router.get(
+                            '/administration/letter-requests',
+                            val !== 'all' ? { status: val } : {},
+                            { preserveState: true, replace: true },
+                        )
+                    }
+                >
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Semua Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Semua Status</SelectItem>
+                        <SelectItem value="pending">Menunggu Proses</SelectItem>
+                        <SelectItem value="approved">
+                            Terbit / Disetujui
+                        </SelectItem>
+                        <SelectItem value="rejected">Ditolak</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+
+            <DataTable
+                columns={columns}
+                data={requests}
+                searchPlaceholder="Cari jenis surat..."
+            />
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="sm:max-w-lg">
@@ -542,6 +534,10 @@ export default function LetterRequestsPage({
                     </form>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </div>
     );
 }
+
+LetterRequestsPage.layout = {
+    breadcrumbs,
+};

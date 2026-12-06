@@ -32,7 +32,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
 type OutgoingLetterRow = {
@@ -401,83 +400,80 @@ export default function OutgoingLettersPage({
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Surat Keluar — Administrasi TU" />
-
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <Send className="h-6 w-6 text-primary" />
-                            Surat Keluar & Cetak PDF
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Buat surat dinas dengan penomoran otomatis, kop
-                            madrasah, QR verifikasi offline, dan arsip digital.
-                        </p>
-                    </div>
-                    {canManage && (
-                        <Button onClick={openCreate}>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Buat Surat Keluar
-                        </Button>
-                    )}
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <Send className="h-6 w-6 text-primary" />
+                        Surat Keluar & Cetak PDF
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Buat surat dinas dengan penomoran otomatis, kop
+                        madrasah, QR verifikasi offline, dan arsip digital.
+                    </p>
                 </div>
-
-                {status && (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
-                        {status}
-                    </div>
+                {canManage && (
+                    <Button onClick={openCreate}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Buat Surat Keluar
+                    </Button>
                 )}
-
-                <div className="flex flex-wrap items-center gap-3">
-                    <Select
-                        value={filters.status || 'all'}
-                        onValueChange={(val) =>
-                            applyFilter(
-                                val,
-                                filters.year ? String(filters.year) : 'all',
-                            )
-                        }
-                    >
-                        <SelectTrigger className="w-[160px]">
-                            <SelectValue placeholder="Semua Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Status</SelectItem>
-                            <SelectItem value="draft">Draft</SelectItem>
-                            <SelectItem value="final">Terbit</SelectItem>
-                            <SelectItem value="sent">Terkirim</SelectItem>
-                            <SelectItem value="archived">Diarsipkan</SelectItem>
-                        </SelectContent>
-                    </Select>
-
-                    <Select
-                        value={filters.year ? String(filters.year) : 'all'}
-                        onValueChange={(val) =>
-                            applyFilter(filters.status || 'all', val)
-                        }
-                    >
-                        <SelectTrigger className="w-[140px]">
-                            <SelectValue placeholder="Semua Tahun" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Tahun</SelectItem>
-                            {years.map((y) => (
-                                <SelectItem key={y} value={String(y)}>
-                                    Tahun {y}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                <DataTable
-                    columns={columns}
-                    data={letters}
-                    searchPlaceholder="Cari perihal surat keluar..."
-                />
             </div>
+
+            {status && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {status}
+                </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+                <Select
+                    value={filters.status || 'all'}
+                    onValueChange={(val) =>
+                        applyFilter(
+                            val,
+                            filters.year ? String(filters.year) : 'all',
+                        )
+                    }
+                >
+                    <SelectTrigger className="w-[160px]">
+                        <SelectValue placeholder="Semua Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Semua Status</SelectItem>
+                        <SelectItem value="draft">Draft</SelectItem>
+                        <SelectItem value="final">Terbit</SelectItem>
+                        <SelectItem value="sent">Terkirim</SelectItem>
+                        <SelectItem value="archived">Diarsipkan</SelectItem>
+                    </SelectContent>
+                </Select>
+
+                <Select
+                    value={filters.year ? String(filters.year) : 'all'}
+                    onValueChange={(val) =>
+                        applyFilter(filters.status || 'all', val)
+                    }
+                >
+                    <SelectTrigger className="w-[140px]">
+                        <SelectValue placeholder="Semua Tahun" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Semua Tahun</SelectItem>
+                        {years.map((y) => (
+                            <SelectItem key={y} value={String(y)}>
+                                Tahun {y}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+
+            <DataTable
+                columns={columns}
+                data={letters}
+                searchPlaceholder="Cari perihal surat keluar..."
+            />
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
@@ -800,6 +796,10 @@ export default function OutgoingLettersPage({
                     </form>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </div>
     );
 }
+
+OutgoingLettersPage.layout = {
+    breadcrumbs,
+};

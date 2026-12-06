@@ -22,7 +22,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
 type AgendaRow = {
@@ -187,174 +186,171 @@ export default function SchoolAgendasPage({
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Agenda Kegiatan — Administrasi TU" />
-
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <CalendarDays className="h-6 w-6 text-primary" />
-                            Agenda Kegiatan Madrasah
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Jadwal rapat, kegiatan akademik, acara madrasah, dan
-                            undangan resmi terkait surat masuk/keluar.
-                        </p>
-                    </div>
-                    {canManage && (
-                        <Button onClick={openCreate}>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Tambah Agenda
-                        </Button>
-                    )}
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <CalendarDays className="h-6 w-6 text-primary" />
+                        Agenda Kegiatan Madrasah
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Jadwal rapat, kegiatan akademik, acara madrasah, dan
+                        undangan resmi terkait surat masuk/keluar.
+                    </p>
                 </div>
-
-                {status && (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
-                        {status}
-                    </div>
+                {canManage && (
+                    <Button onClick={openCreate}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Tambah Agenda
+                    </Button>
                 )}
+            </div>
 
-                <div className="flex items-center gap-3">
-                    <Select
-                        value={categoryFilter || 'all'}
-                        onValueChange={(val) =>
-                            router.get(
-                                '/administration/agendas',
-                                val !== 'all' ? { category: val } : {},
-                                { preserveState: true, replace: true },
-                            )
-                        }
-                    >
-                        <SelectTrigger className="w-[200px]">
-                            <SelectValue placeholder="Semua Kategori" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Kategori</SelectItem>
-                            <SelectItem value="rapat">Rapat</SelectItem>
-                            <SelectItem value="akademik">Akademik</SelectItem>
-                            <SelectItem value="kegiatan_madrasah">
-                                Kegiatan Madrasah
-                            </SelectItem>
-                            <SelectItem value="libur">Hari Libur</SelectItem>
-                            <SelectItem value="eksternal">
-                                Undangan Eksternal
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
+            {status && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {status}
                 </div>
+            )}
 
-                {agendas.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                        Belum ada agenda kegiatan yang terjadwal.
-                    </div>
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {agendas.map((a) => (
-                            <div
-                                key={a.id}
-                                className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-xs"
-                            >
-                                <div className="space-y-2">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <Badge variant="default">
-                                            {CATEGORY_LABELS[a.category] ??
-                                                a.category}
-                                        </Badge>
-                                        <Badge
-                                            variant="outline"
-                                            className="text-[11px]"
-                                        >
-                                            {VISIBILITY_LABELS[a.visibility] ??
-                                                a.visibility}
-                                        </Badge>
+            <div className="flex items-center gap-3">
+                <Select
+                    value={categoryFilter || 'all'}
+                    onValueChange={(val) =>
+                        router.get(
+                            '/administration/agendas',
+                            val !== 'all' ? { category: val } : {},
+                            { preserveState: true, replace: true },
+                        )
+                    }
+                >
+                    <SelectTrigger className="w-[200px]">
+                        <SelectValue placeholder="Semua Kategori" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Semua Kategori</SelectItem>
+                        <SelectItem value="rapat">Rapat</SelectItem>
+                        <SelectItem value="akademik">Akademik</SelectItem>
+                        <SelectItem value="kegiatan_madrasah">
+                            Kegiatan Madrasah
+                        </SelectItem>
+                        <SelectItem value="libur">Hari Libur</SelectItem>
+                        <SelectItem value="eksternal">
+                            Undangan Eksternal
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+
+            {agendas.length === 0 ? (
+                <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+                    Belum ada agenda kegiatan yang terjadwal.
+                </div>
+            ) : (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {agendas.map((a) => (
+                        <div
+                            key={a.id}
+                            className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-xs"
+                        >
+                            <div className="space-y-2">
+                                <div className="flex items-start justify-between gap-2">
+                                    <Badge variant="default">
+                                        {CATEGORY_LABELS[a.category] ??
+                                            a.category}
+                                    </Badge>
+                                    <Badge
+                                        variant="outline"
+                                        className="text-[11px]"
+                                    >
+                                        {VISIBILITY_LABELS[a.visibility] ??
+                                            a.visibility}
+                                    </Badge>
+                                </div>
+                                <h3 className="leading-snug font-semibold">
+                                    {a.title}
+                                </h3>
+                                <div className="space-y-1 text-xs text-muted-foreground">
+                                    <div className="flex items-center gap-1.5">
+                                        <CalendarDays className="h-3.5 w-3.5" />
+                                        <span>
+                                            {a.start_display}
+                                            {a.end_display
+                                                ? ` s.d. ${a.end_display}`
+                                                : ''}
+                                        </span>
                                     </div>
-                                    <h3 className="leading-snug font-semibold">
-                                        {a.title}
-                                    </h3>
-                                    <div className="space-y-1 text-xs text-muted-foreground">
+                                    {a.location && (
                                         <div className="flex items-center gap-1.5">
-                                            <CalendarDays className="h-3.5 w-3.5" />
-                                            <span>
-                                                {a.start_display}
-                                                {a.end_display
-                                                    ? ` s.d. ${a.end_display}`
-                                                    : ''}
-                                            </span>
+                                            <MapPin className="h-3.5 w-3.5" />
+                                            <span>{a.location}</span>
                                         </div>
-                                        {a.location && (
-                                            <div className="flex items-center gap-1.5">
-                                                <MapPin className="h-3.5 w-3.5" />
-                                                <span>{a.location}</span>
+                                    )}
+                                    <div className="flex items-center gap-1.5">
+                                        <User className="h-3.5 w-3.5" />
+                                        <span>PIC: {a.pic_name}</span>
+                                    </div>
+                                </div>
+                                {a.description && (
+                                    <p className="text-xs text-muted-foreground">
+                                        {a.description}
+                                    </p>
+                                )}
+                                {(a.incoming_letter_label ||
+                                    a.outgoing_letter_label) && (
+                                    <div className="rounded bg-muted/50 px-2 py-1 text-[11px]">
+                                        {a.incoming_letter_label && (
+                                            <div>
+                                                Surat Masuk:{' '}
+                                                {a.incoming_letter_label}
                                             </div>
                                         )}
-                                        <div className="flex items-center gap-1.5">
-                                            <User className="h-3.5 w-3.5" />
-                                            <span>PIC: {a.pic_name}</span>
-                                        </div>
-                                    </div>
-                                    {a.description && (
-                                        <p className="text-xs text-muted-foreground">
-                                            {a.description}
-                                        </p>
-                                    )}
-                                    {(a.incoming_letter_label ||
-                                        a.outgoing_letter_label) && (
-                                        <div className="rounded bg-muted/50 px-2 py-1 text-[11px]">
-                                            {a.incoming_letter_label && (
-                                                <div>
-                                                    Surat Masuk:{' '}
-                                                    {a.incoming_letter_label}
-                                                </div>
-                                            )}
-                                            {a.outgoing_letter_label && (
-                                                <div>
-                                                    Surat Keluar:{' '}
-                                                    {a.outgoing_letter_label}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {canManage && (
-                                    <div className="mt-4 flex justify-end gap-1 border-t pt-2">
-                                        <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            onClick={() => openEdit(a)}
-                                        >
-                                            <Pencil className="mr-1 h-3.5 w-3.5" />
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            size="icon"
-                                            variant="ghost"
-                                            onClick={() => {
-                                                if (
-                                                    confirm(
-                                                        `Hapus agenda "${a.title}"?`,
-                                                    )
-                                                ) {
-                                                    router.delete(
-                                                        `/administration/agendas/${a.id}`,
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    );
-                                                }
-                                            }}
-                                        >
-                                            <Trash2 className="h-4 w-4 text-destructive" />
-                                        </Button>
+                                        {a.outgoing_letter_label && (
+                                            <div>
+                                                Surat Keluar:{' '}
+                                                {a.outgoing_letter_label}
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                             </div>
-                        ))}
-                    </div>
-                )}
-            </div>
+
+                            {canManage && (
+                                <div className="mt-4 flex justify-end gap-1 border-t pt-2">
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => openEdit(a)}
+                                    >
+                                        <Pencil className="mr-1 h-3.5 w-3.5" />
+                                        Edit
+                                    </Button>
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        onClick={() => {
+                                            if (
+                                                confirm(
+                                                    `Hapus agenda "${a.title}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    `/administration/agendas/${a.id}`,
+                                                    {
+                                                        preserveScroll: true,
+                                                    },
+                                                );
+                                            }
+                                        }}
+                                    >
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
@@ -571,6 +567,10 @@ export default function SchoolAgendasPage({
                     </form>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </div>
     );
 }
+
+SchoolAgendasPage.layout = {
+    breadcrumbs,
+};

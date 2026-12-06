@@ -22,7 +22,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
 type DispositionRow = {
@@ -237,73 +236,68 @@ export default function DispositionsPage({
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Disposisi Surat — Administrasi TU" />
+            <div>
+                <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                    <ClipboardList className="h-6 w-6 text-primary" />
+                    Disposisi Surat Masuk
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Pantau dan tindak lanjuti instruksi disposisi dari Kepala
+                    Madrasah.
+                </p>
+            </div>
 
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                        <ClipboardList className="h-6 w-6 text-primary" />
-                        Disposisi Surat Masuk
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Pantau dan tindak lanjuti instruksi disposisi dari
-                        Kepala Madrasah.
-                    </p>
+            {status && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {status}
                 </div>
+            )}
 
-                {status && (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
-                        {status}
+            <div className="flex flex-wrap items-center gap-3">
+                {canMonitorAll && (
+                    <div className="flex items-center gap-1 rounded-lg border p-1">
+                        <Button
+                            size="sm"
+                            variant={scope === 'all' ? 'default' : 'ghost'}
+                            onClick={() => applyFilter('all', statusFilter)}
+                        >
+                            Semua Disposisi
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant={scope === 'mine' ? 'default' : 'ghost'}
+                            onClick={() => applyFilter('mine', statusFilter)}
+                        >
+                            Disposisi Saya
+                        </Button>
                     </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3">
-                    {canMonitorAll && (
-                        <div className="flex items-center gap-1 rounded-lg border p-1">
-                            <Button
-                                size="sm"
-                                variant={scope === 'all' ? 'default' : 'ghost'}
-                                onClick={() => applyFilter('all', statusFilter)}
-                            >
-                                Semua Disposisi
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant={scope === 'mine' ? 'default' : 'ghost'}
-                                onClick={() =>
-                                    applyFilter('mine', statusFilter)
-                                }
-                            >
-                                Disposisi Saya
-                            </Button>
-                        </div>
-                    )}
-
-                    <Select
-                        value={statusFilter || 'all'}
-                        onValueChange={(val) => applyFilter(scope, val)}
-                    >
-                        <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Semua Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Status</SelectItem>
-                            <SelectItem value="pending">Menunggu</SelectItem>
-                            <SelectItem value="in_progress">
-                                Sedang Diproses
-                            </SelectItem>
-                            <SelectItem value="completed">Selesai</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                <DataTable
-                    columns={columns}
-                    data={dispositions}
-                    searchPlaceholder="Cari perihal surat..."
-                />
+                <Select
+                    value={statusFilter || 'all'}
+                    onValueChange={(val) => applyFilter(scope, val)}
+                >
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Semua Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Semua Status</SelectItem>
+                        <SelectItem value="pending">Menunggu</SelectItem>
+                        <SelectItem value="in_progress">
+                            Sedang Diproses
+                        </SelectItem>
+                        <SelectItem value="completed">Selesai</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
+
+            <DataTable
+                columns={columns}
+                data={dispositions}
+                searchPlaceholder="Cari perihal surat..."
+            />
 
             <Dialog
                 open={active !== null}
@@ -374,6 +368,10 @@ export default function DispositionsPage({
                     </form>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </div>
     );
 }
+
+DispositionsPage.layout = {
+    breadcrumbs,
+};

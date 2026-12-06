@@ -31,7 +31,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
 type Classification = {
@@ -337,300 +336,302 @@ export default function LetterTemplatesPage({
         .replace('{tahun}', String(new Date().getFullYear()));
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Kop Surat, Template & Klasifikasi — Administrasi TU" />
-
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <FileText className="h-6 w-6 text-primary" />
-                            Kop Surat, Template & Klasifikasi
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Atur kop surat madrasah (Negeri/Swasta), format
-                            penomoran otomatis, dan template surat dinas.
-                        </p>
-                    </div>
-                    {canManage && (
-                        <Button
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    '/administration/templates/seed-defaults',
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                        >
-                            <RefreshCw className="mr-2 h-4 w-4" />
-                            Muat Preset Kemenag
-                        </Button>
-                    )}
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <FileText className="h-6 w-6 text-primary" />
+                        Kop Surat, Template & Klasifikasi
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Atur kop surat madrasah (Negeri/Swasta), format
+                        penomoran otomatis, dan template surat dinas.
+                    </p>
                 </div>
-
-                {status && (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
-                        {status}
-                    </div>
+                {canManage && (
+                    <Button
+                        variant="outline"
+                        onClick={() =>
+                            router.post(
+                                '/administration/templates/seed-defaults',
+                                {},
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        Muat Preset Kemenag
+                    </Button>
                 )}
+            </div>
 
-                <div className="flex flex-wrap gap-2 border-b pb-2">
-                    <Button
-                        variant={tab === 'letterhead' ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => setTab('letterhead')}
-                    >
-                        <ImageIcon className="mr-2 h-4 w-4" />
-                        Kop Surat & Pratinjau
-                    </Button>
-                    <Button
-                        variant={tab === 'templates' ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => setTab('templates')}
-                    >
-                        <FileText className="mr-2 h-4 w-4" />
-                        Template Surat ({templates.length})
-                    </Button>
-                    <Button
-                        variant={tab === 'numbering' ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => setTab('numbering')}
-                    >
-                        <Hash className="mr-2 h-4 w-4" />
-                        Penomoran & Klasifikasi ({classifications.length})
-                    </Button>
+            {status && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {status}
                 </div>
+            )}
 
-                {tab === 'letterhead' && (
-                    <div className="grid gap-6 lg:grid-cols-2">
-                        <form
-                            onSubmit={handleSaveLetterhead}
-                            className="space-y-4 rounded-xl border bg-card p-5"
-                        >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h2 className="font-semibold">
-                                    Konfigurasi Kop Surat
-                                </h2>
-                                {canManage && (
-                                    <div className="flex gap-2">
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant={
-                                                lhPreset === 'negeri'
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
-                                            onClick={() =>
-                                                applyPreset('negeri')
-                                            }
-                                        >
-                                            <Sparkles className="mr-1 h-3.5 w-3.5" />
-                                            Preset Negeri
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant={
-                                                lhPreset === 'swasta'
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
-                                            onClick={() =>
-                                                applyPreset('swasta')
-                                            }
-                                        >
-                                            <Sparkles className="mr-1 h-3.5 w-3.5" />
-                                            Preset Swasta
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
+            <div className="flex flex-wrap gap-2 border-b pb-2">
+                <Button
+                    variant={tab === 'letterhead' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setTab('letterhead')}
+                >
+                    <ImageIcon className="mr-2 h-4 w-4" />
+                    Kop Surat & Pratinjau
+                </Button>
+                <Button
+                    variant={tab === 'templates' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setTab('templates')}
+                >
+                    <FileText className="mr-2 h-4 w-4" />
+                    Template Surat ({templates.length})
+                </Button>
+                <Button
+                    variant={tab === 'numbering' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setTab('numbering')}
+                >
+                    <Hash className="mr-2 h-4 w-4" />
+                    Penomoran & Klasifikasi ({classifications.length})
+                </Button>
+            </div>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <Label>Mode Kop Surat</Label>
-                                    <Select
-                                        value={lhMode}
-                                        onValueChange={(v) =>
-                                            setLhMode(v as 'text' | 'image')
+            {tab === 'letterhead' && (
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <form
+                        onSubmit={handleSaveLetterhead}
+                        className="space-y-4 rounded-xl border bg-card p-5"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="font-semibold">
+                                Konfigurasi Kop Surat
+                            </h2>
+                            {canManage && (
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant={
+                                            lhPreset === 'negeri'
+                                                ? 'default'
+                                                : 'outline'
                                         }
+                                        onClick={() => applyPreset('negeri')}
                                     >
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="text">
-                                                Kop Teks Otomatis
-                                                (Direkomendasikan)
-                                            </SelectItem>
-                                            <SelectItem value="image">
-                                                Upload Gambar Kop Jadi (PNG/JPG)
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label>Tata Letak Logo</Label>
-                                    <Select
-                                        value={lhLogoLayout}
-                                        onValueChange={(v) =>
-                                            setLhLogoLayout(
-                                                v as 'left' | 'both' | 'none',
-                                            )
+                                        <Sparkles className="mr-1 h-3.5 w-3.5" />
+                                        Preset Negeri
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant={
+                                            lhPreset === 'swasta'
+                                                ? 'default'
+                                                : 'outline'
                                         }
+                                        onClick={() => applyPreset('swasta')}
                                     >
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="left">
-                                                1 Logo (Kiri)
-                                            </SelectItem>
-                                            <SelectItem value="both">
-                                                2 Logo (Kiri & Kanan)
-                                            </SelectItem>
-                                            <SelectItem value="none">
-                                                Tanpa Logo
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                        <Sparkles className="mr-1 h-3.5 w-3.5" />
+                                        Preset Swasta
+                                    </Button>
                                 </div>
+                            )}
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                                <Label>Mode Kop Surat</Label>
+                                <Select
+                                    value={lhMode}
+                                    onValueChange={(v) =>
+                                        setLhMode(v as 'text' | 'image')
+                                    }
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="text">
+                                            Kop Teks Otomatis (Direkomendasikan)
+                                        </SelectItem>
+                                        <SelectItem value="image">
+                                            Upload Gambar Kop Jadi (PNG/JPG)
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
+                            <div className="space-y-1.5">
+                                <Label>Tata Letak Logo</Label>
+                                <Select
+                                    value={lhLogoLayout}
+                                    onValueChange={(v) =>
+                                        setLhLogoLayout(
+                                            v as 'left' | 'both' | 'none',
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="left">
+                                            1 Logo (Kiri)
+                                        </SelectItem>
+                                        <SelectItem value="both">
+                                            2 Logo (Kiri & Kanan)
+                                        </SelectItem>
+                                        <SelectItem value="none">
+                                            Tanpa Logo
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
 
-                            {lhMode === 'text' ? (
-                                <>
-                                    <div className="space-y-1.5">
-                                        <Label>
-                                            Baris 1 (
-                                            {lhPreset === 'negeri'
-                                                ? 'Kementerian'
-                                                : 'Nama Yayasan / Lembaga Penyelenggara'}
-                                            )
-                                        </Label>
-                                        <Input
-                                            value={lhLine1}
-                                            onChange={(e) =>
-                                                setLhLine1(e.target.value)
-                                            }
-                                        />
-                                    </div>
+                        {lhMode === 'text' ? (
+                            <>
+                                <div className="space-y-1.5">
+                                    <Label>
+                                        Baris 1 (
+                                        {lhPreset === 'negeri'
+                                            ? 'Kementerian'
+                                            : 'Nama Yayasan / Lembaga Penyelenggara'}
+                                        )
+                                    </Label>
+                                    <Input
+                                        value={lhLine1}
+                                        onChange={(e) =>
+                                            setLhLine1(e.target.value)
+                                        }
+                                    />
+                                </div>
 
-                                    {lhPreset === 'negeri' ? (
-                                        <>
-                                            <div className="space-y-1.5">
-                                                <Label>
-                                                    Baris 2 (Kantor Kemenag
-                                                    Kab/Kota)
-                                                </Label>
-                                                <Input
-                                                    value={lhLine2}
-                                                    onChange={(e) =>
-                                                        setLhLine2(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <Label>
-                                                    Baris 3 Utama (Nama Madrasah
-                                                    — Tebal)
-                                                </Label>
-                                                <Input
-                                                    value={lhInstName}
-                                                    onChange={(e) =>
-                                                        setLhInstName(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <div className="space-y-1.5">
-                                                <Label>
-                                                    Baris 2 Utama (Nama Madrasah
-                                                    — Tebal)
-                                                </Label>
-                                                <Input
-                                                    value={lhInstName}
-                                                    onChange={(e) =>
-                                                        setLhInstName(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <Label>
-                                                    Baris 3 Opsional
-                                                    (Sub-lembaga / SK
-                                                    Kemenkumham / Akta Notaris)
-                                                </Label>
-                                                <Input
-                                                    value={lhLine3}
-                                                    onChange={(e) =>
-                                                        setLhLine3(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="Contoh: SK Kemenkumham RI No. AHU-0012345.AH.01.04"
-                                                />
-                                            </div>
-                                        </>
-                                    )}
-
-                                    <div className="space-y-1.5">
-                                        <label className="flex items-center gap-2 text-sm font-medium">
-                                            <input
-                                                type="checkbox"
-                                                checked={lhShowIdentity}
+                                {lhPreset === 'negeri' ? (
+                                    <>
+                                        <div className="space-y-1.5">
+                                            <Label>
+                                                Baris 2 (Kantor Kemenag
+                                                Kab/Kota)
+                                            </Label>
+                                            <Input
+                                                value={lhLine2}
                                                 onChange={(e) =>
-                                                    setLhShowIdentity(
-                                                        e.target.checked,
-                                                    )
+                                                    setLhLine2(e.target.value)
                                                 }
                                             />
-                                            Tampilkan Baris Identitas (NSM /
-                                            NPSN / Akreditasi)
-                                        </label>
-                                        {lhShowIdentity && (
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <Label>
+                                                Baris 3 Utama (Nama Madrasah —
+                                                Tebal)
+                                            </Label>
                                             <Input
-                                                value={lhIdentity}
+                                                value={lhInstName}
                                                 onChange={(e) =>
-                                                    setLhIdentity(
+                                                    setLhInstName(
                                                         e.target.value,
                                                     )
                                                 }
                                             />
-                                        )}
-                                    </div>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="space-y-1.5">
+                                            <Label>
+                                                Baris 2 Utama (Nama Madrasah —
+                                                Tebal)
+                                            </Label>
+                                            <Input
+                                                value={lhInstName}
+                                                onChange={(e) =>
+                                                    setLhInstName(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <Label>
+                                                Baris 3 Opsional (Sub-lembaga /
+                                                SK Kemenkumham / Akta Notaris)
+                                            </Label>
+                                            <Input
+                                                value={lhLine3}
+                                                onChange={(e) =>
+                                                    setLhLine3(e.target.value)
+                                                }
+                                                placeholder="Contoh: SK Kemenkumham RI No. AHU-0012345.AH.01.04"
+                                            />
+                                        </div>
+                                    </>
+                                )}
 
-                                    <div className="space-y-1.5">
-                                        <Label>Baris Alamat & Kontak</Label>
-                                        <Input
-                                            value={lhAddress}
+                                <div className="space-y-1.5">
+                                    <label className="flex items-center gap-2 text-sm font-medium">
+                                        <input
+                                            type="checkbox"
+                                            checked={lhShowIdentity}
                                             onChange={(e) =>
-                                                setLhAddress(e.target.value)
+                                                setLhShowIdentity(
+                                                    e.target.checked,
+                                                )
                                             }
                                         />
-                                    </div>
+                                        Tampilkan Baris Identitas (NSM / NPSN /
+                                        Akreditasi)
+                                    </label>
+                                    {lhShowIdentity && (
+                                        <Input
+                                            value={lhIdentity}
+                                            onChange={(e) =>
+                                                setLhIdentity(e.target.value)
+                                            }
+                                        />
+                                    )}
+                                </div>
 
-                                    {lhLogoLayout !== 'none' && (
-                                        <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <Label>Baris Alamat & Kontak</Label>
+                                    <Input
+                                        value={lhAddress}
+                                        onChange={(e) =>
+                                            setLhAddress(e.target.value)
+                                        }
+                                    />
+                                </div>
+
+                                {lhLogoLayout !== 'none' && (
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="space-y-1.5">
+                                            <Label>
+                                                Logo Kiri (Opsional, default:
+                                                Logo Madrasah)
+                                            </Label>
+                                            <Input
+                                                type="file"
+                                                accept="image/*"
+                                                onChange={(e) =>
+                                                    setLeftLogoFile(
+                                                        e.target.files?.[0] ??
+                                                            null,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        {lhLogoLayout === 'both' && (
                                             <div className="space-y-1.5">
                                                 <Label>
-                                                    Logo Kiri (Opsional,
-                                                    default: Logo Madrasah)
+                                                    Logo Kanan (Opsional)
                                                 </Label>
                                                 <Input
                                                     type="file"
                                                     accept="image/*"
                                                     onChange={(e) =>
-                                                        setLeftLogoFile(
+                                                        setRightLogoFile(
                                                             e.target
                                                                 .files?.[0] ??
                                                                 null,
@@ -638,387 +639,362 @@ export default function LetterTemplatesPage({
                                                     }
                                                 />
                                             </div>
-                                            {lhLogoLayout === 'both' && (
-                                                <div className="space-y-1.5">
-                                                    <Label>
-                                                        Logo Kanan (Opsional)
-                                                    </Label>
-                                                    <Input
-                                                        type="file"
-                                                        accept="image/*"
-                                                        onChange={(e) =>
-                                                            setRightLogoFile(
-                                                                e.target
-                                                                    .files?.[0] ??
-                                                                    null,
-                                                            )
-                                                        }
-                                                    />
+                                        )}
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <div className="space-y-1.5">
+                                <Label>
+                                    Unggah Gambar Kop Jadi (PNG/JPG, maks 4 MB)
+                                </Label>
+                                <Input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) =>
+                                        setBannerFile(
+                                            e.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                    Gunakan rasio lebar A4 (mis. 2100 × 380 px)
+                                    agar hasil cetak tajam.
+                                </p>
+                            </div>
+                        )}
+
+                        {canManage && (
+                            <Button type="submit" disabled={savingLh}>
+                                {savingLh
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Pengaturan Kop Surat'}
+                            </Button>
+                        )}
+                    </form>
+
+                    <div className="space-y-3 rounded-xl border bg-card p-5">
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-semibold">
+                                Live Preview Kop Surat (A4)
+                            </h2>
+                            <Badge variant="outline">
+                                {lhMode === 'image'
+                                    ? 'Mode Gambar'
+                                    : lhPreset === 'negeri'
+                                      ? 'Preset Negeri'
+                                      : 'Preset Swasta'}
+                            </Badge>
+                        </div>
+                        <div className="rounded-lg border bg-white p-6 text-black shadow-sm">
+                            {lhMode === 'image' &&
+                            letterhead.banner_image_data_uri ? (
+                                <img
+                                    src={letterhead.banner_image_data_uri}
+                                    alt="Banner Kop Surat"
+                                    className="max-h-36 w-full object-contain"
+                                />
+                            ) : (
+                                <div
+                                    style={{
+                                        fontFamily: '"Times New Roman", serif',
+                                    }}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        {lhLogoLayout !== 'none' &&
+                                            letterhead.left_logo_data_uri && (
+                                                <img
+                                                    src={
+                                                        letterhead.left_logo_data_uri
+                                                    }
+                                                    alt="Logo Kiri"
+                                                    className="h-16 w-16 shrink-0 object-contain"
+                                                />
+                                            )}
+                                        <div className="flex-1 text-center leading-tight">
+                                            {lhLine1 && (
+                                                <div className="text-sm font-bold">
+                                                    {lhLine1}
+                                                </div>
+                                            )}
+                                            {lhPreset === 'negeri' ? (
+                                                <>
+                                                    {lhLine2 && (
+                                                        <div className="text-xs font-bold">
+                                                            {lhLine2}
+                                                        </div>
+                                                    )}
+                                                    {lhInstName && (
+                                                        <div className="mt-0.5 text-base font-bold">
+                                                            {lhInstName}
+                                                        </div>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <>
+                                                    {lhInstName && (
+                                                        <div className="mt-0.5 text-base font-bold">
+                                                            {lhInstName}
+                                                        </div>
+                                                    )}
+                                                    {lhLine3 && (
+                                                        <div className="text-xs font-semibold">
+                                                            {lhLine3}
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )}
+                                            {lhShowIdentity && lhIdentity && (
+                                                <div className="mt-0.5 text-[11px] font-semibold">
+                                                    {lhIdentity}
+                                                </div>
+                                            )}
+                                            {lhAddress && (
+                                                <div className="mt-0.5 text-[10px]">
+                                                    {lhAddress}
                                                 </div>
                                             )}
                                         </div>
-                                    )}
-                                </>
-                            ) : (
-                                <div className="space-y-1.5">
-                                    <Label>
-                                        Unggah Gambar Kop Jadi (PNG/JPG, maks 4
-                                        MB)
-                                    </Label>
-                                    <Input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) =>
-                                            setBannerFile(
-                                                e.target.files?.[0] ?? null,
-                                            )
-                                        }
-                                    />
-                                    <p className="text-xs text-muted-foreground">
-                                        Gunakan rasio lebar A4 (mis. 2100 × 380
-                                        px) agar hasil cetak tajam.
-                                    </p>
-                                </div>
-                            )}
-
-                            {canManage && (
-                                <Button type="submit" disabled={savingLh}>
-                                    {savingLh
-                                        ? 'Menyimpan...'
-                                        : 'Simpan Pengaturan Kop Surat'}
-                                </Button>
-                            )}
-                        </form>
-
-                        <div className="space-y-3 rounded-xl border bg-card p-5">
-                            <div className="flex items-center justify-between">
-                                <h2 className="font-semibold">
-                                    Live Preview Kop Surat (A4)
-                                </h2>
-                                <Badge variant="outline">
-                                    {lhMode === 'image'
-                                        ? 'Mode Gambar'
-                                        : lhPreset === 'negeri'
-                                          ? 'Preset Negeri'
-                                          : 'Preset Swasta'}
-                                </Badge>
-                            </div>
-                            <div className="rounded-lg border bg-white p-6 text-black shadow-sm">
-                                {lhMode === 'image' &&
-                                letterhead.banner_image_data_uri ? (
-                                    <img
-                                        src={letterhead.banner_image_data_uri}
-                                        alt="Banner Kop Surat"
-                                        className="max-h-36 w-full object-contain"
-                                    />
-                                ) : (
-                                    <div
-                                        style={{
-                                            fontFamily:
-                                                '"Times New Roman", serif',
-                                        }}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            {lhLogoLayout !== 'none' &&
-                                                letterhead.left_logo_data_uri && (
-                                                    <img
-                                                        src={
-                                                            letterhead.left_logo_data_uri
-                                                        }
-                                                        alt="Logo Kiri"
-                                                        className="h-16 w-16 shrink-0 object-contain"
-                                                    />
-                                                )}
-                                            <div className="flex-1 text-center leading-tight">
-                                                {lhLine1 && (
-                                                    <div className="text-sm font-bold">
-                                                        {lhLine1}
-                                                    </div>
-                                                )}
-                                                {lhPreset === 'negeri' ? (
-                                                    <>
-                                                        {lhLine2 && (
-                                                            <div className="text-xs font-bold">
-                                                                {lhLine2}
-                                                            </div>
-                                                        )}
-                                                        {lhInstName && (
-                                                            <div className="mt-0.5 text-base font-bold">
-                                                                {lhInstName}
-                                                            </div>
-                                                        )}
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        {lhInstName && (
-                                                            <div className="mt-0.5 text-base font-bold">
-                                                                {lhInstName}
-                                                            </div>
-                                                        )}
-                                                        {lhLine3 && (
-                                                            <div className="text-xs font-semibold">
-                                                                {lhLine3}
-                                                            </div>
-                                                        )}
-                                                    </>
-                                                )}
-                                                {lhShowIdentity &&
-                                                    lhIdentity && (
-                                                        <div className="mt-0.5 text-[11px] font-semibold">
-                                                            {lhIdentity}
-                                                        </div>
-                                                    )}
-                                                {lhAddress && (
-                                                    <div className="mt-0.5 text-[10px]">
-                                                        {lhAddress}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            {lhLogoLayout === 'both' &&
-                                                letterhead.right_logo_data_uri && (
-                                                    <img
-                                                        src={
-                                                            letterhead.right_logo_data_uri
-                                                        }
-                                                        alt="Logo Kanan"
-                                                        className="h-16 w-16 shrink-0 object-contain"
-                                                    />
-                                                )}
-                                        </div>
-                                        <div className="mt-2 h-[2px] border-t-2 border-b border-black" />
+                                        {lhLogoLayout === 'both' &&
+                                            letterhead.right_logo_data_uri && (
+                                                <img
+                                                    src={
+                                                        letterhead.right_logo_data_uri
+                                                    }
+                                                    alt="Logo Kanan"
+                                                    className="h-16 w-16 shrink-0 object-contain"
+                                                />
+                                            )}
                                     </div>
-                                )}
-                                <div className="mt-6 space-y-2 text-xs text-neutral-400">
-                                    <div className="h-2.5 w-1/3 rounded bg-neutral-200" />
-                                    <div className="h-2.5 w-full rounded bg-neutral-100" />
-                                    <div className="h-2.5 w-5/6 rounded bg-neutral-100" />
+                                    <div className="mt-2 h-[2px] border-t-2 border-b border-black" />
                                 </div>
+                            )}
+                            <div className="mt-6 space-y-2 text-xs text-neutral-400">
+                                <div className="h-2.5 w-1/3 rounded bg-neutral-200" />
+                                <div className="h-2.5 w-full rounded bg-neutral-100" />
+                                <div className="h-2.5 w-5/6 rounded bg-neutral-100" />
                             </div>
                         </div>
                     </div>
-                )}
+                </div>
+            )}
 
-                {tab === 'templates' && (
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm text-muted-foreground">
-                                Template surat mendukung variabel otomatis dari
-                                profil madrasah, siswa, dan GTK.
+            {tab === 'templates' && (
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-sm text-muted-foreground">
+                            Template surat mendukung variabel otomatis dari
+                            profil madrasah, siswa, dan GTK.
+                        </p>
+                        {canManage && (
+                            <Button onClick={openNewTemplate}>
+                                <Plus className="mr-2 h-4 w-4" />
+                                Tambah Template
+                            </Button>
+                        )}
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                        {templates.map((t) => (
+                            <div
+                                key={t.id}
+                                className="flex flex-col justify-between rounded-xl border bg-card p-4"
+                            >
+                                <div className="space-y-2">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div>
+                                            <div className="font-semibold">
+                                                {t.name}
+                                            </div>
+                                            <div className="font-mono text-xs text-muted-foreground">
+                                                {t.code}
+                                                {t.classification_code
+                                                    ? ` • ${t.classification_code}`
+                                                    : ''}
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-1">
+                                            {t.is_service_available && (
+                                                <Badge variant="default">
+                                                    Layanan
+                                                </Badge>
+                                            )}
+                                            <Badge variant="outline">
+                                                {t.target_role}
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">
+                                        Perihal: {t.subject_template}
+                                    </div>
+                                </div>
+
+                                {canManage && (
+                                    <div className="mt-4 flex justify-end gap-1 border-t pt-3">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => openEditTemplate(t)}
+                                        >
+                                            <Pencil className="mr-1 h-3.5 w-3.5" />
+                                            Edit
+                                        </Button>
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            onClick={() => {
+                                                if (
+                                                    confirm(
+                                                        `Hapus template ${t.name}?`,
+                                                    )
+                                                ) {
+                                                    router.delete(
+                                                        `/administration/templates/${t.id}`,
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {tab === 'numbering' && (
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <form
+                        onSubmit={handleSaveNumbering}
+                        className="space-y-4 rounded-xl border bg-card p-5"
+                    >
+                        <h2 className="font-semibold">
+                            Format Penomoran Surat Keluar
+                        </h2>
+                        <div className="space-y-1.5">
+                            <Label>Pola Format Nomor</Label>
+                            <Input
+                                value={numFormat}
+                                onChange={(e) => setNumFormat(e.target.value)}
+                                required
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Token tersedia: <code>{'{seq}'}</code>,{' '}
+                                <code>{'{instansi}'}</code>,{' '}
+                                <code>{'{klasifikasi}'}</code>,{' '}
+                                <code>{'{bulan}'}</code>,{' '}
+                                <code>{'{bulan_romawi}'}</code>,{' '}
+                                <code>{'{tahun}'}</code>
                             </p>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                                <Label>Kode Instansi / Madrasah</Label>
+                                <Input
+                                    value={numInstCode}
+                                    onChange={(e) =>
+                                        setNumInstCode(e.target.value)
+                                    }
+                                    placeholder="MTsN.01 / MA-ALHIDAYAH"
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label>Digit Nomor Urut</Label>
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    max={6}
+                                    value={numPadding}
+                                    onChange={(e) =>
+                                        setNumPadding(e.target.value)
+                                    }
+                                    required
+                                />
+                            </div>
+                        </div>
+                        <div className="rounded-lg border bg-muted/40 p-3 text-sm">
+                            <span className="text-muted-foreground">
+                                Pratinjau Nomor:{' '}
+                            </span>
+                            <span className="font-mono font-semibold">
+                                {liveNumberPreview}
+                            </span>
+                        </div>
+                        {canManage && (
+                            <Button type="submit" disabled={savingNum}>
+                                {savingNum
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Format Penomoran'}
+                            </Button>
+                        )}
+                    </form>
+
+                    <div className="space-y-3 rounded-xl border bg-card p-5">
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-semibold">
+                                Kode Klasifikasi Surat
+                            </h2>
                             {canManage && (
-                                <Button onClick={openNewTemplate}>
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    Tambah Template
+                                <Button
+                                    size="sm"
+                                    onClick={() => setClassOpen(true)}
+                                >
+                                    <Plus className="mr-1 h-3.5 w-3.5" />
+                                    Tambah
                                 </Button>
                             )}
                         </div>
-
-                        <div className="grid gap-4 md:grid-cols-2">
-                            {templates.map((t) => (
+                        <div className="divide-y rounded-lg border">
+                            {classifications.map((c) => (
                                 <div
-                                    key={t.id}
-                                    className="flex flex-col justify-between rounded-xl border bg-card p-4"
+                                    key={c.id}
+                                    className="flex items-center justify-between gap-2 p-3 text-sm"
                                 >
-                                    <div className="space-y-2">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div>
-                                                <div className="font-semibold">
-                                                    {t.name}
-                                                </div>
-                                                <div className="font-mono text-xs text-muted-foreground">
-                                                    {t.code}
-                                                    {t.classification_code
-                                                        ? ` • ${t.classification_code}`
-                                                        : ''}
-                                                </div>
+                                    <div>
+                                        <span className="font-mono font-semibold">
+                                            {c.code}
+                                        </span>{' '}
+                                        — {c.name}
+                                        {c.description && (
+                                            <div className="text-xs text-muted-foreground">
+                                                {c.description}
                                             </div>
-                                            <div className="flex gap-1">
-                                                {t.is_service_available && (
-                                                    <Badge variant="default">
-                                                        Layanan
-                                                    </Badge>
-                                                )}
-                                                <Badge variant="outline">
-                                                    {t.target_role}
-                                                </Badge>
-                                            </div>
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            Perihal: {t.subject_template}
-                                        </div>
+                                        )}
                                     </div>
-
                                     {canManage && (
-                                        <div className="mt-4 flex justify-end gap-1 border-t pt-3">
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    openEditTemplate(t)
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            onClick={() => {
+                                                if (
+                                                    confirm(
+                                                        `Hapus klasifikasi ${c.code}?`,
+                                                    )
+                                                ) {
+                                                    router.delete(
+                                                        `/administration/templates/classifications/${c.id}`,
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    );
                                                 }
-                                            >
-                                                <Pencil className="mr-1 h-3.5 w-3.5" />
-                                                Edit
-                                            </Button>
-                                            <Button
-                                                size="icon"
-                                                variant="ghost"
-                                                onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            `Hapus template ${t.name}?`,
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/administration/templates/${t.id}`,
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
-                                                        );
-                                                    }
-                                                }}
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
-                                        </div>
+                                            }}
+                                        >
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
                                     )}
                                 </div>
                             ))}
                         </div>
                     </div>
-                )}
-
-                {tab === 'numbering' && (
-                    <div className="grid gap-6 lg:grid-cols-2">
-                        <form
-                            onSubmit={handleSaveNumbering}
-                            className="space-y-4 rounded-xl border bg-card p-5"
-                        >
-                            <h2 className="font-semibold">
-                                Format Penomoran Surat Keluar
-                            </h2>
-                            <div className="space-y-1.5">
-                                <Label>Pola Format Nomor</Label>
-                                <Input
-                                    value={numFormat}
-                                    onChange={(e) =>
-                                        setNumFormat(e.target.value)
-                                    }
-                                    required
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    Token tersedia: <code>{'{seq}'}</code>,{' '}
-                                    <code>{'{instansi}'}</code>,{' '}
-                                    <code>{'{klasifikasi}'}</code>,{' '}
-                                    <code>{'{bulan}'}</code>,{' '}
-                                    <code>{'{bulan_romawi}'}</code>,{' '}
-                                    <code>{'{tahun}'}</code>
-                                </p>
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <Label>Kode Instansi / Madrasah</Label>
-                                    <Input
-                                        value={numInstCode}
-                                        onChange={(e) =>
-                                            setNumInstCode(e.target.value)
-                                        }
-                                        placeholder="MTsN.01 / MA-ALHIDAYAH"
-                                        required
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label>Digit Nomor Urut</Label>
-                                    <Input
-                                        type="number"
-                                        min={1}
-                                        max={6}
-                                        value={numPadding}
-                                        onChange={(e) =>
-                                            setNumPadding(e.target.value)
-                                        }
-                                        required
-                                    />
-                                </div>
-                            </div>
-                            <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-                                <span className="text-muted-foreground">
-                                    Pratinjau Nomor:{' '}
-                                </span>
-                                <span className="font-mono font-semibold">
-                                    {liveNumberPreview}
-                                </span>
-                            </div>
-                            {canManage && (
-                                <Button type="submit" disabled={savingNum}>
-                                    {savingNum
-                                        ? 'Menyimpan...'
-                                        : 'Simpan Format Penomoran'}
-                                </Button>
-                            )}
-                        </form>
-
-                        <div className="space-y-3 rounded-xl border bg-card p-5">
-                            <div className="flex items-center justify-between">
-                                <h2 className="font-semibold">
-                                    Kode Klasifikasi Surat
-                                </h2>
-                                {canManage && (
-                                    <Button
-                                        size="sm"
-                                        onClick={() => setClassOpen(true)}
-                                    >
-                                        <Plus className="mr-1 h-3.5 w-3.5" />
-                                        Tambah
-                                    </Button>
-                                )}
-                            </div>
-                            <div className="divide-y rounded-lg border">
-                                {classifications.map((c) => (
-                                    <div
-                                        key={c.id}
-                                        className="flex items-center justify-between gap-2 p-3 text-sm"
-                                    >
-                                        <div>
-                                            <span className="font-mono font-semibold">
-                                                {c.code}
-                                            </span>{' '}
-                                            — {c.name}
-                                            {c.description && (
-                                                <div className="text-xs text-muted-foreground">
-                                                    {c.description}
-                                                </div>
-                                            )}
-                                        </div>
-                                        {canManage && (
-                                            <Button
-                                                size="icon"
-                                                variant="ghost"
-                                                onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            `Hapus klasifikasi ${c.code}?`,
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/administration/templates/classifications/${c.id}`,
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
-                                                        );
-                                                    }
-                                                }}
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
+                </div>
+            )}
 
             <Dialog open={classOpen} onOpenChange={setClassOpen}>
                 <DialogContent className="sm:max-w-md">
@@ -1267,6 +1243,10 @@ export default function LetterTemplatesPage({
                     </form>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </div>
     );
 }
+
+LetterTemplatesPage.layout = {
+    breadcrumbs,
+};

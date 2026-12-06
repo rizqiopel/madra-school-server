@@ -207,11 +207,23 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain label="Utama" items={utamaItems} />
-                <NavMain label="Administrasi TU" items={administrasiItems} />
-                <NavMain label="Data Master" items={masterItems} />
-                <NavMain label="Arsip & Dokumen" items={arsipItems} />
-                <NavMain label="Sistem & Server" items={systemItems} />
+                <NavMain label="Utama" items={utamaItems} collapsible={false} />
+                <NavMain
+                    label="Administrasi TU"
+                    items={administrasiItems}
+                    defaultOpen
+                />
+                <NavMain label="Data Master" items={masterItems} defaultOpen />
+                <NavMain
+                    label="Arsip & Dokumen"
+                    items={arsipItems}
+                    defaultOpen
+                />
+                <NavMain
+                    label="Sistem & Server"
+                    items={systemItems}
+                    defaultOpen={false}
+                />
             </SidebarContent>
 
             <SidebarFooter>
