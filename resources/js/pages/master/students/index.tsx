@@ -1,7 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { KeyRound, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react';
+import {
+    Eye,
+    Hash,
+    KeyRound,
+    Pencil,
+    Plus,
+    Trash2,
+    UserPlus,
+    Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -11,6 +20,7 @@ import { DataTable } from '@/components/school/data-table';
 import { ExcelImporter } from '@/components/school/excel-importer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -32,8 +42,11 @@ import {
     destroy as destroyStudent,
     generateAccount as generateStudentAccount,
     generateAllAccounts as generateAllStudentAccounts,
+    generateAllNism,
+    generateNism as generateStudentNism,
     index as studentsIndex,
     resetPassword as resetStudentPassword,
+    show as showStudent,
     store as storeStudent,
     update as updateStudent,
 } from '@/routes/master/students';
@@ -43,8 +56,19 @@ type StudentItem = {
     id: number;
     nisn: string;
     nis: string | null;
+    nism: string | null;
+    nik: string | null;
     nama: string;
     jenis_kelamin: 'L' | 'P';
+    tempat_lahir: string | null;
+    tanggal_lahir: string | null;
+    umur_tahun: number | null;
+    umur_label: string | null;
+    agama: string | null;
+    alamat: string | null;
+    telepon: string | null;
+    tanggal_masuk: string | null;
+    status_masuk: string | null;
     status: 'aktif' | 'lulus' | 'pindah' | 'nonaktif';
     user_id: number | null;
     username: string | null;
@@ -52,20 +76,39 @@ type StudentItem = {
 
 type Props = {
     students: StudentItem[];
+    statusFilter: string;
+    hasValidNsm: boolean;
     status?: string;
+    error?: string;
 };
 
 const studentSchema = z.object({
     nisn: z.string().min(1, 'NISN wajib diisi').max(32),
     nis: z.string().max(32).optional(),
+    nism: z.string().max(18).optional(),
+    nik: z.string().max(30).optional(),
     nama: z.string().min(1, 'Nama siswa wajib diisi').max(150),
     jenis_kelamin: z.enum(['L', 'P']),
+    tempat_lahir: z.string().max(100).optional(),
+    tanggal_lahir: z.string().optional(),
+    agama: z.string().max(30).optional(),
+    alamat: z.string().max(500).optional(),
+    telepon: z.string().max(32).optional(),
+    tanggal_masuk: z.string().optional(),
+    status_masuk: z.string().max(30).optional(),
     status: z.enum(['aktif', 'lulus', 'pindah', 'nonaktif']),
+    auto_generate_nism: z.boolean().optional(),
 });
 
 type StudentFormValues = z.infer<typeof studentSchema>;
 
-export default function StudentsIndex({ students, status }: Props) {
+export default function StudentsIndex({
+    students,
+    statusFilter,
+    hasValidNsm,
+    status,
+    error,
+}: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<StudentItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
@@ -87,9 +130,19 @@ export default function StudentsIndex({ students, status }: Props) {
         defaultValues: {
             nisn: '',
             nis: '',
+            nism: '',
+            nik: '',
             nama: '',
             jenis_kelamin: 'L',
+            tempat_lahir: '',
+            tanggal_lahir: '',
+            agama: 'Islam',
+            alamat: '',
+            telepon: '',
+            tanggal_masuk: new Date().toISOString().slice(0, 10),
+            status_masuk: 'Baru',
             status: 'aktif',
+            auto_generate_nism: hasValidNsm,
         },
     });
 
@@ -99,9 +152,19 @@ export default function StudentsIndex({ students, status }: Props) {
         reset({
             nisn: '',
             nis: '',
+            nism: '',
+            nik: '',
             nama: '',
             jenis_kelamin: 'L',
+            tempat_lahir: '',
+            tanggal_lahir: '',
+            agama: 'Islam',
+            alamat: '',
+            telepon: '',
+            tanggal_masuk: new Date().toISOString().slice(0, 10),
+            status_masuk: 'Baru',
             status: 'aktif',
+            auto_generate_nism: hasValidNsm,
         });
         setOpen(true);
     };
@@ -112,9 +175,19 @@ export default function StudentsIndex({ students, status }: Props) {
         reset({
             nisn: item.nisn,
             nis: item.nis ?? '',
+            nism: item.nism ?? '',
+            nik: item.nik ?? '',
             nama: item.nama,
             jenis_kelamin: item.jenis_kelamin,
+            tempat_lahir: item.tempat_lahir ?? '',
+            tanggal_lahir: item.tanggal_lahir ?? '',
+            agama: item.agama ?? 'Islam',
+            alamat: item.alamat ?? '',
+            telepon: item.telepon ?? '',
+            tanggal_masuk: item.tanggal_masuk ?? '',
+            status_masuk: item.status_masuk ?? 'Baru',
             status: item.status,
+            auto_generate_nism: false,
         });
         setOpen(true);
     };
@@ -157,14 +230,30 @@ export default function StudentsIndex({ students, status }: Props) {
     const columns: ColumnDef<StudentItem>[] = [
         {
             accessorKey: 'nisn',
-            header: 'NISN / NIS',
+            header: 'NISN / NISM',
             cell: ({ row }) => (
                 <div className="font-mono text-xs">
                     <p className="font-medium">{row.original.nisn}</p>
-                    {row.original.nis && (
+                    {row.original.nism ? (
                         <p className="text-muted-foreground">
-                            {row.original.nis}
+                            NISM: {row.original.nism}
                         </p>
+                    ) : hasValidNsm ? (
+                        <button
+                            type="button"
+                            onClick={() =>
+                                router.post(
+                                    generateStudentNism.url(row.original.id),
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className="text-primary underline-offset-2 hover:underline"
+                        >
+                            + Generate NISM
+                        </button>
+                    ) : (
+                        <p className="text-muted-foreground">NISM: —</p>
                     )}
                 </div>
             ),
@@ -173,14 +262,23 @@ export default function StudentsIndex({ students, status }: Props) {
             accessorKey: 'nama',
             header: 'Nama Siswa',
             cell: ({ row }) => (
-                <span className="font-medium">{row.original.nama}</span>
+                <div>
+                    <Link
+                        href={showStudent(row.original.id)}
+                        className="font-medium hover:underline"
+                    >
+                        {row.original.nama}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                        {row.original.jenis_kelamin === 'L'
+                            ? 'Laki-laki'
+                            : 'Perempuan'}
+                        {row.original.umur_label
+                            ? ` • ${row.original.umur_label}`
+                            : ''}
+                    </p>
+                </div>
             ),
-        },
-        {
-            accessorKey: 'jenis_kelamin',
-            header: 'L/P',
-            cell: ({ row }) =>
-                row.original.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
         },
         {
             accessorKey: 'username',
@@ -229,6 +327,16 @@ export default function StudentsIndex({ students, status }: Props) {
             enableSorting: false,
             cell: ({ row }) => (
                 <div className="flex items-center gap-1">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        asChild
+                        title="Detail & Orang Tua"
+                    >
+                        <Link href={showStudent(row.original.id)}>
+                            <Eye className="h-4 w-4" />
+                        </Link>
+                    </Button>
                     {row.original.user_id && (
                         <Button
                             type="button"
@@ -260,7 +368,7 @@ export default function StudentsIndex({ students, status }: Props) {
                         onClick={() => {
                             if (
                                 window.confirm(
-                                    `Hapus data siswa ${row.original.nama}?`,
+                                    `Arsipkan (soft delete) data siswa ${row.original.nama}?`,
                                 )
                             ) {
                                 router.delete(
@@ -282,18 +390,55 @@ export default function StudentsIndex({ students, status }: Props) {
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Data Siswa" />
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Data Siswa
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Kelola master siswa, generate akun login massal (NISN),
-                        dan reset kata sandi.
+                        Kelola identitas siswa, NISM 18 digit, deteksi umur,
+                        orang tua/wali, dan akun login.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <Select
+                        value={statusFilter}
+                        onValueChange={(value) =>
+                            router.get(
+                                studentsIndex.url(),
+                                { status: value },
+                                { preserveState: true },
+                            )
+                        }
+                    >
+                        <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="semua">Semua Status</SelectItem>
+                            <SelectItem value="aktif">Aktif</SelectItem>
+                            <SelectItem value="lulus">Lulus</SelectItem>
+                            <SelectItem value="pindah">Pindah</SelectItem>
+                            <SelectItem value="nonaktif">Nonaktif</SelectItem>
+                        </SelectContent>
+                    </Select>
                     <ExcelImporter type="students" label="Siswa" />
+                    {hasValidNsm && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() =>
+                                router.post(
+                                    generateAllNism.url(),
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            <Hash className="mr-2 h-4 w-4" />
+                            Generate NISM Massal
+                        </Button>
+                    )}
                     <Button
                         type="button"
                         variant="outline"
@@ -306,7 +451,7 @@ export default function StudentsIndex({ students, status }: Props) {
                         }
                     >
                         <Users className="mr-2 h-4 w-4" />
-                        Generate Akun Massal
+                        Generate Akun
                     </Button>
                     <Button onClick={openCreate}>
                         <Plus className="mr-2 h-4 w-4" />
@@ -321,22 +466,29 @@ export default function StudentsIndex({ students, status }: Props) {
                 </div>
             )}
 
+            {error && (
+                <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                    {error}
+                </div>
+            )}
+
             <DataTable
                 columns={columns}
                 data={students}
-                searchPlaceholder="Cari nama, NISN, atau NIS..."
+                searchPlaceholder="Cari nama, NISN, atau NISM..."
                 emptyMessage="Belum ada data siswa."
             />
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent>
+                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
                             {editing ? 'Ubah Data Siswa' : 'Tambah Data Siswa'}
                         </DialogTitle>
                         <DialogDescription>
-                            NISN bersifat unik dan digunakan sebagai username
-                            login siswa.
+                            Lengkapi identitas siswa. NISM 18 digit dapat diisi
+                            manual atau di-generate otomatis jika NSM 12 digit
+                            telah diatur.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -344,7 +496,7 @@ export default function StudentsIndex({ students, status }: Props) {
                         onSubmit={handleSubmit(onSubmit)}
                         className="space-y-4"
                     >
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div className="grid gap-2">
                                 <Label htmlFor="nisn">NISN *</Label>
                                 <Input id="nisn" {...register('nisn')} />
@@ -356,15 +508,46 @@ export default function StudentsIndex({ students, status }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="nis">NIS</Label>
-                                <Input id="nis" {...register('nis')} />
+                                <Label htmlFor="nism">NISM (18 Digit)</Label>
+                                <Input
+                                    id="nism"
+                                    maxLength={18}
+                                    placeholder="Kosongkan untuk otomatis"
+                                    {...register('nism')}
+                                />
                                 <InputError
                                     message={
-                                        errors.nis?.message ?? serverErrors.nis
+                                        errors.nism?.message ??
+                                        serverErrors.nism
                                     }
                                 />
                             </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="nik">NIK</Label>
+                                <Input id="nik" {...register('nik')} />
+                                <InputError message={serverErrors.nik} />
+                            </div>
                         </div>
+
+                        {!editing && hasValidNsm && (
+                            <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                                <Checkbox
+                                    checked={Boolean(
+                                        watch('auto_generate_nism'),
+                                    )}
+                                    onCheckedChange={(v) =>
+                                        setValue(
+                                            'auto_generate_nism',
+                                            Boolean(v),
+                                        )
+                                    }
+                                />
+                                <span>
+                                    Generate NISM 18 digit otomatis jika kolom
+                                    NISM dikosongkan
+                                </span>
+                            </label>
+                        )}
 
                         <div className="grid gap-2">
                             <Label htmlFor="nama">Nama Lengkap *</Label>
@@ -376,7 +559,7 @@ export default function StudentsIndex({ students, status }: Props) {
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div className="grid gap-2">
                                 <Label htmlFor="jenis_kelamin">
                                     Jenis Kelamin *
@@ -402,6 +585,45 @@ export default function StudentsIndex({ students, status }: Props) {
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="tempat_lahir">
+                                    Tempat Lahir
+                                </Label>
+                                <Input
+                                    id="tempat_lahir"
+                                    {...register('tempat_lahir')}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="tanggal_lahir">
+                                    Tanggal Lahir
+                                </Label>
+                                <Input
+                                    id="tanggal_lahir"
+                                    type="date"
+                                    {...register('tanggal_lahir')}
+                                />
+                                <InputError
+                                    message={serverErrors.tanggal_lahir}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div className="grid gap-2">
+                                <Label htmlFor="tanggal_masuk">
+                                    Tanggal Masuk
+                                </Label>
+                                <Input
+                                    id="tanggal_masuk"
+                                    type="date"
+                                    {...register('tanggal_masuk')}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="telepon">Telepon / WA</Label>
+                                <Input id="telepon" {...register('telepon')} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="status">Status *</Label>
@@ -439,6 +661,11 @@ export default function StudentsIndex({ students, status }: Props) {
                             </div>
                         </div>
 
+                        <div className="grid gap-2">
+                            <Label htmlFor="alamat">Alamat</Label>
+                            <Input id="alamat" {...register('alamat')} />
+                        </div>
+
                         <DialogFooter>
                             <Button
                                 type="button"
@@ -464,11 +691,7 @@ export default function StudentsIndex({ students, status }: Props) {
                         <DialogTitle>Reset Kata Sandi Siswa</DialogTitle>
                         <DialogDescription>
                             Masukkan kata sandi baru untuk{' '}
-                            <strong>{resetTarget?.nama}</strong> (username:{' '}
-                            <code className="font-mono">
-                                {resetTarget?.username}
-                            </code>
-                            ).
+                            <strong>{resetTarget?.nama}</strong>.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-2">

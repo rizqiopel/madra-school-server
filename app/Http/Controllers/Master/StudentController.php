@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Master;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\StudentRequest;
+use App\Models\Guardian;
 use App\Models\Student;
 use App\Services\AccountProvisioningService;
+use App\Services\NismGeneratorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,11 +19,15 @@ class StudentController extends Controller
 {
     public function __construct(
         private readonly AccountProvisioningService $provisioning,
+        private readonly NismGeneratorService $nismGenerator,
     ) {}
 
     public function index(Request $request): Response
     {
+        $statusFilter = $request->string('status')->toString();
+
         $students = Student::query()
+            ->when($statusFilter !== '' && $statusFilter !== 'semua', fn ($q) => $q->where('status', $statusFilter))
             ->with('user:id,username,is_active')
             ->orderBy('nama')
             ->get()
@@ -27,8 +35,19 @@ class StudentController extends Controller
                 'id' => $student->id,
                 'nisn' => $student->nisn,
                 'nis' => $student->nis,
+                'nism' => $student->nism,
+                'nik' => $this->canViewNik($request) ? $student->nik : null,
                 'nama' => $student->nama,
                 'jenis_kelamin' => $student->jenis_kelamin,
+                'tempat_lahir' => $student->tempat_lahir,
+                'tanggal_lahir' => $student->tanggal_lahir?->format('Y-m-d'),
+                'umur_tahun' => $student->ageYears(),
+                'umur_label' => $student->ageLabel(),
+                'agama' => $student->agama,
+                'alamat' => $student->alamat,
+                'telepon' => $student->telepon,
+                'tanggal_masuk' => $student->tanggal_masuk?->format('Y-m-d'),
+                'status_masuk' => $student->status_masuk,
                 'status' => $student->status,
                 'user_id' => $student->user_id,
                 'username' => $student->user?->username,
@@ -36,13 +55,83 @@ class StudentController extends Controller
 
         return Inertia::render('master/students/index', [
             'students' => $students,
+            'statusFilter' => $statusFilter !== '' ? $statusFilter : 'semua',
+            'hasValidNsm' => $this->nismGenerator->hasValidNsm(),
+            'canViewNik' => $this->canViewNik($request),
             'status' => $request->session()->get('status'),
+            'error' => $request->session()->get('error'),
+        ]);
+    }
+
+    public function show(Request $request, Student $student): Response
+    {
+        $student->load([
+            'user:id,username,is_active',
+            'guardians',
+            'enrollments.schoolClass:id,nama,tingkat,jurusan',
+            'enrollments.academicPeriod:id,tahun_ajaran,semester',
+        ]);
+
+        return Inertia::render('master/students/show', [
+            'student' => [
+                'id' => $student->id,
+                'nisn' => $student->nisn,
+                'nis' => $student->nis,
+                'nism' => $student->nism,
+                'nik' => $this->canViewNik($request) ? $student->nik : null,
+                'nama' => $student->nama,
+                'jenis_kelamin' => $student->jenis_kelamin,
+                'tempat_lahir' => $student->tempat_lahir,
+                'tanggal_lahir' => $student->tanggal_lahir?->format('Y-m-d'),
+                'umur_tahun' => $student->ageYears(),
+                'umur_label' => $student->ageLabel(),
+                'agama' => $student->agama,
+                'alamat' => $student->alamat,
+                'telepon' => $student->telepon,
+                'tanggal_masuk' => $student->tanggal_masuk?->format('Y-m-d'),
+                'status_masuk' => $student->status_masuk,
+                'status' => $student->status,
+                'username' => $student->user?->username,
+            ],
+            'guardians' => $student->guardians->map(fn (Guardian $g): array => [
+                'id' => $g->id,
+                'full_name' => $g->full_name,
+                'nik' => $this->canViewNik($request) ? $g->nik : null,
+                'phone' => $g->phone,
+                'occupation' => $g->occupation,
+                'address' => $g->address,
+                'relationship' => (string) ($g->pivot->relationship ?? 'Wali'),
+                'is_primary' => (bool) ($g->pivot->is_primary ?? false),
+            ])->values(),
+            'enrollments' => $student->enrollments
+                ->sortByDesc('academic_period_id')
+                ->values()
+                ->map(fn ($e): array => [
+                    'id' => $e->id,
+                    'period' => $e->academicPeriod
+                        ? "{$e->academicPeriod->tahun_ajaran} ({$e->academicPeriod->semester})"
+                        : '—',
+                    'class_name' => $e->schoolClass?->nama ?? '—',
+                    'tingkat' => $e->schoolClass?->tingkat ?? '—',
+                ]),
+            'hasValidNsm' => $this->nismGenerator->hasValidNsm(),
+            'canViewNik' => $this->canViewNik($request),
+            'status' => $request->session()->get('status'),
+            'error' => $request->session()->get('error'),
         ]);
     }
 
     public function store(StudentRequest $request): RedirectResponse
     {
-        Student::query()->create($request->validated());
+        $validated = $request->validated();
+        $autoGenerateNism = (bool) ($validated['auto_generate_nism'] ?? false);
+        unset($validated['auto_generate_nism']);
+
+        $student = Student::query()->create($validated);
+
+        if ($autoGenerateNism && empty($student->nism) && $this->nismGenerator->hasValidNsm()) {
+            $this->nismGenerator->generateForStudent($student);
+        }
 
         return redirect()
             ->route('master.students.index')
@@ -52,6 +141,8 @@ class StudentController extends Controller
     public function update(StudentRequest $request, Student $student): RedirectResponse
     {
         $validated = $request->validated();
+        unset($validated['auto_generate_nism']);
+
         $student->update($validated);
 
         if ($student->user !== null) {
@@ -72,7 +163,82 @@ class StudentController extends Controller
 
         return redirect()
             ->route('master.students.index')
-            ->with('status', 'Data siswa berhasil dihapus.');
+            ->with('status', 'Data siswa berhasil diarsipkan (soft delete).');
+    }
+
+    public function generateNism(Student $student): RedirectResponse
+    {
+        try {
+            $nism = $this->nismGenerator->generateForStudent($student);
+
+            return back()->with('status', "NISM berhasil diterbitkan untuk {$student->nama}: {$nism}");
+        } catch (\Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function generateAllNism(): RedirectResponse
+    {
+        try {
+            $count = $this->nismGenerator->generateBulk();
+
+            return redirect()
+                ->route('master.students.index')
+                ->with('status', $count > 0
+                    ? "{$count} NISM (18 digit) berhasil diterbitkan secara otomatis."
+                    : 'Semua siswa aktif sudah memiliki NISM.');
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('master.students.index')
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    public function storeGuardian(Request $request, Student $student): RedirectResponse
+    {
+        $validated = $request->validate([
+            'full_name' => ['required', 'string', 'max:180'],
+            'relationship' => ['required', 'in:Ayah,Ibu,Wali'],
+            'nik' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'occupation' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'is_primary' => ['sometimes', 'boolean'],
+        ], [
+            'full_name.required' => 'Nama orang tua/wali wajib diisi.',
+        ]);
+
+        DB::transaction(function () use ($student, $validated): void {
+            $guardian = Guardian::query()->create([
+                'full_name' => $validated['full_name'],
+                'nik' => $validated['nik'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'occupation' => $validated['occupation'] ?? null,
+                'address' => $validated['address'] ?? null,
+            ]);
+
+            $student->guardians()->attach($guardian->id, [
+                'relationship' => $validated['relationship'],
+                'is_primary' => (bool) ($validated['is_primary'] ?? false),
+            ]);
+        });
+
+        return redirect()
+            ->route('master.students.show', $student)
+            ->with('status', 'Data orang tua/wali berhasil ditambahkan.');
+    }
+
+    public function destroyGuardian(Student $student, Guardian $guardian): RedirectResponse
+    {
+        $student->guardians()->detach($guardian->id);
+
+        if (! $guardian->students()->exists()) {
+            $guardian->delete();
+        }
+
+        return redirect()
+            ->route('master.students.show', $student)
+            ->with('status', 'Data orang tua/wali berhasil dihapus.');
     }
 
     public function generateAccount(Student $student): RedirectResponse
@@ -117,5 +283,16 @@ class StudentController extends Controller
         return redirect()
             ->route('master.students.index')
             ->with('status', "Kata sandi untuk {$student->nama} berhasil diperbarui.");
+    }
+
+    protected function canViewNik(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null && $user->hasAnyRole([
+            UserRole::SuperAdmin,
+            UserRole::Operator,
+            UserRole::HeadOfAdministration,
+        ]);
     }
 }

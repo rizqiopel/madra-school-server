@@ -48,11 +48,16 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('students', [StudentController::class, 'index'])->name('students.index');
         Route::post('students', [StudentController::class, 'store'])->name('students.store');
+        Route::post('students/generate-accounts', [StudentController::class, 'generateAllAccounts'])->name('students.generate-all-accounts');
+        Route::post('students/generate-nism', [StudentController::class, 'generateAllNism'])->name('students.generate-all-nism');
+        Route::get('students/{student}', [StudentController::class, 'show'])->name('students.show');
         Route::put('students/{student}', [StudentController::class, 'update'])->name('students.update');
         Route::delete('students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
-        Route::post('students/generate-accounts', [StudentController::class, 'generateAllAccounts'])->name('students.generate-all-accounts');
+        Route::post('students/{student}/generate-nism', [StudentController::class, 'generateNism'])->name('students.generate-nism');
         Route::post('students/{student}/generate-account', [StudentController::class, 'generateAccount'])->name('students.generate-account');
         Route::post('students/{student}/reset-password', [StudentController::class, 'resetPassword'])->name('students.reset-password');
+        Route::post('students/{student}/guardians', [StudentController::class, 'storeGuardian'])->name('students.guardians.store');
+        Route::delete('students/{student}/guardians/{guardian}', [StudentController::class, 'destroyGuardian'])->name('students.guardians.destroy');
 
         Route::get('classes', [SchoolClassController::class, 'index'])->name('classes.index');
         Route::post('classes', [SchoolClassController::class, 'store'])->name('classes.store');

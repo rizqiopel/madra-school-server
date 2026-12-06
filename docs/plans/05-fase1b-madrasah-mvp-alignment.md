@@ -56,7 +56,7 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
   - Perbarui test RBAC & tambah `tests/Feature/System/UserManagementTest.php`.
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 3: Pengayaan Data Siswa (NISM 18 Digit, NIK, TTL & Umur, Orang Tua/Wali, Soft Delete) & Detail Siswa**
+- [x] **Task 3: Pengayaan Data Siswa (NISM 18 Digit, NIK, TTL & Umur, Orang Tua/Wali, Soft Delete) & Detail Siswa**
   - Migrasi tambah kolom `nism` (18 char unique), identitas lengkap (`nik`, `tempat_lahir`, `tanggal_lahir`, `agama`, `alamat`, `telepon`, `tanggal_masuk`, `status_masuk`), + `deleted_at` di `students`, serta buat tabel `guardians` & `student_guardians`.
   - Buat `NismGeneratorService` (format 18 digit `NSM12 + YY + 0001`, aman terhadap soft delete & transaksi DB, single & massal, tetap dukung input/impor manual).
   - Buat model `Guardian`, relasi `Student::guardians()`, soft delete pada `Student`, deteksi umur otomatis dari `tanggal_lahir`, dan pembatasan tampil NIK hanya untuk role berwenang (`super_admin`, `operator`, `head_of_administration`).

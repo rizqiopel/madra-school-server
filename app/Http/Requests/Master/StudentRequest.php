@@ -18,6 +18,15 @@ class StudentRequest extends FormRequest
         $this->merge([
             'nisn' => trim((string) $this->input('nisn')),
             'nis' => $this->filled('nis') ? trim((string) $this->input('nis')) : null,
+            'nism' => $this->filled('nism') ? preg_replace('/\s+/', '', (string) $this->input('nism')) : null,
+            'nik' => $this->filled('nik') ? preg_replace('/\s+/', '', (string) $this->input('nik')) : null,
+            'tempat_lahir' => $this->filled('tempat_lahir') ? trim((string) $this->input('tempat_lahir')) : null,
+            'tanggal_lahir' => $this->filled('tanggal_lahir') ? (string) $this->input('tanggal_lahir') : null,
+            'agama' => $this->filled('agama') ? trim((string) $this->input('agama')) : 'Islam',
+            'alamat' => $this->filled('alamat') ? trim((string) $this->input('alamat')) : null,
+            'telepon' => $this->filled('telepon') ? trim((string) $this->input('telepon')) : null,
+            'tanggal_masuk' => $this->filled('tanggal_masuk') ? (string) $this->input('tanggal_masuk') : null,
+            'status_masuk' => $this->filled('status_masuk') ? trim((string) $this->input('status_masuk')) : 'Baru',
         ]);
     }
 
@@ -32,9 +41,19 @@ class StudentRequest extends FormRequest
         return [
             'nisn' => ['required', 'string', 'max:32', Rule::unique('students', 'nisn')->ignore($student?->id)],
             'nis' => ['nullable', 'string', 'max:32', Rule::unique('students', 'nis')->ignore($student?->id)],
+            'nism' => ['nullable', 'digits:18', Rule::unique('students', 'nism')->ignore($student?->id)],
+            'nik' => ['nullable', 'string', 'max:30'],
             'nama' => ['required', 'string', 'max:150'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
+            'tempat_lahir' => ['nullable', 'string', 'max:100'],
+            'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
+            'agama' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'telepon' => ['nullable', 'string', 'max:32'],
+            'tanggal_masuk' => ['nullable', 'date'],
+            'status_masuk' => ['nullable', 'string', 'max:30'],
             'status' => ['required', Rule::in(['aktif', 'lulus', 'pindah', 'nonaktif'])],
+            'auto_generate_nism' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -47,8 +66,11 @@ class StudentRequest extends FormRequest
             'nisn.required' => 'NISN wajib diisi.',
             'nisn.unique' => 'NISN sudah terdaftar.',
             'nis.unique' => 'NIS sudah terdaftar.',
+            'nism.digits' => 'NISM harus terdiri dari tepat 18 digit angka (12 NSM + 2 tahun masuk + 4 nomor urut).',
+            'nism.unique' => 'NISM sudah terdaftar pada siswa lain.',
             'nama.required' => 'Nama siswa wajib diisi.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
         ];
     }
 }
