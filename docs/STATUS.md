@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 3 selesai; siap masuk Minggu 4)  
-**Plan Aktif:** [04-fase1-minggu4-backup-restore-build-exe.md](./plans/04-fase1-minggu4-backup-restore-build-exe.md) *(Draft — menunggu persetujuan user)*
+**Fase Aktif:** Fase 1 selesai (MVP Core siap uji LAN & build `.exe`) — siap masuk **Fase 2 — Operasional Harian Sekolah (Minggu 5–7)**  
+**Plan Aktif:** *(Plan 04 selesai — berikutnya buat `docs/plans/05-fase2-presensi-qr-jadwal.md` atau jalankan build `.exe`)*
 
 ---
 
@@ -33,10 +33,10 @@
 - [x] **Minggu 3 — Data Master & Impor/Ekspor Excel**
   - [x] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments` dengan TanStack Table v8 + React Hook Form + Zod + Provisioning Akun Offline
   - [x] Impor/Ekspor Excel (`.xlsx` via `openspout/openspout` v5) lengkap dengan template, pratinjau & validasi error per baris
-- [ ] **Minggu 4 — Backup/Restore, Uji LAN & Build `.exe` Pertama**
-  - [ ] Backup & Restore `.sqlite` + folder upload via native file dialog
-  - [ ] Uji akses simultan (Desktop Admin + 5–10 HP di Wi-Fi LAN)
-  - [ ] Build installer Windows (`php artisan native:build win`) & uji di PC Windows bersih
+- [x] **Minggu 4 — Backup/Restore, Dashboard Sekolah, Uji LAN & Kesiapan Build `.exe`**
+  - [x] Backup & Restore `.sqlite` + folder `uploads/` (`.zip`) via `Native\Desktop\Dialog` & browser fallback (`/system/backups`)
+  - [x] Dashboard Ringkasan Sekolah (`/dashboard`) dengan data nyata & aksi cepat sesuai role
+  - [x] Checklist uji LAN simultan & build Windows `.exe` ([TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md)) — siap dijalankan untuk rilis `.exe` pertama (`php artisan native:build win`)
 
 ### Fase 2 — Operasional Harian Sekolah (Minggu 5–7)
 - [ ] Presensi Siswa & Guru (QR card, `@zxing/browser`, jam masuk/telat, hari libur, rekap)
@@ -56,8 +56,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Review & setujui [docs/plans/04-fase1-minggu4-backup-restore-build-exe.md](./plans/04-fase1-minggu4-backup-restore-build-exe.md).
-2. Eksekusi **Task 1** Plan 04: `BackupRestoreService` (arsip `.zip` SQLite WAL + `uploads/` + validasi & safety restore).
+1. *(Opsional)* Uji langsung di desktop (`php artisan native:run`) atau jalankan build installer Windows pertama (`php artisan native:build win`) mengikuti [docs/TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
+2. Buat plan `docs/plans/05-fase2-presensi-qr-jadwal.md` untuk memulai **Fase 2 — Operasional Harian Sekolah** (Presensi QR Siswa & Guru dengan `@zxing/browser`, aturan jam masuk/telat, hari libur, rekap bulanan, Jadwal Pelajaran, dan Pengumuman).
 
 ## Blocker / Catatan
 

@@ -61,6 +61,15 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Menamai model Eloquent untuk tabel `classes` sebagai `App\Models\SchoolClass` (menghindari keyword `Class` di PHP).
 - **Alasan:** OpenSpout berbasis streaming sehingga hemat RAM di PC server sekolah (RAM 4 GB) dan kompatibel penuh dengan PHP 8.5; TanStack Table v8 stabil dan konsisten dengan pola shadcn/ui.
 
+## ADR-009: Backup/Restore Arsip `.zip` Native (`ZipArchive`) & Safety Restore Windows
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui
+- **Keputusan:**
+  - Menggunakan `ZipArchive` bawaan PHP (`ext-zip`) untuk mengemas `database.sqlite` (setelah `PRAGMA wal_checkpoint(TRUNCATE)`), folder `uploads/`, dan `manifest.json` tanpa dependensi backup berat.
+  - Saat restore di Windows, `BackupRestoreService` wajib membuat safety backup `pre-restore`, memanggil `DB::purge()` + `gc_collect_cycles()` untuk melepas file-lock SQLite, menghapus `-wal`/`-shm` lama, lalu menjalankan `migrate --force`.
+  - Integrasi `Native\Desktop\Dialog` di desktop NativePHP dengan fallback download/upload HTTP untuk akses browser LAN.
+- **Alasan:** Menghindari error file-lock Windows saat menimpa `.sqlite`, memastikan data sekolah aman jika file backup korup, dan menjaga ukuran installer tetap ringan.
+
 ---
 
 ### Template ADR Baru

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicPeriodController;
 use App\Http\Controllers\Master\MasterExcelController;
 use App\Http\Controllers\Master\SchoolClassController;
@@ -17,7 +18,7 @@ Route::post('/setup', [SetupWizardController::class, 'store'])->name('setup.stor
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::middleware(['role:admin,staf_tu'])->prefix('master')->name('master.')->group(function () {
         Route::get('academic-periods', [AcademicPeriodController::class, 'index'])->name('academic-periods.index');

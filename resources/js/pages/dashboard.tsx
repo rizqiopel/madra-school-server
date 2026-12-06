@@ -1,28 +1,252 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link, usePage } from '@inertiajs/react';
+import {
+    BookOpen,
+    CalendarRange,
+    DatabaseBackup,
+    GraduationCap,
+    School,
+    Server,
+    Users,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { dashboard } from '@/routes';
+import { index as periodsIndex } from '@/routes/master/academic-periods';
+import { index as classesIndex } from '@/routes/master/classes';
+import { index as studentsIndex } from '@/routes/master/students';
+import { index as subjectsIndex } from '@/routes/master/subjects';
+import { index as teachersIndex } from '@/routes/master/teachers';
+import { index as backupsIndex } from '@/routes/system/backups';
+import { index as serverIndex } from '@/routes/system/server';
+import type { Auth, BreadcrumbItem } from '@/types';
 
-export default function Dashboard() {
+type Props = {
+    school: {
+        nama_sekolah: string;
+        npsn: string;
+        jenjang: string;
+        akreditasi: string | null;
+        timezone: string;
+    } | null;
+    activePeriod: {
+        tahun_ajaran: string;
+        semester: string;
+        tanggal_mulai: string;
+        tanggal_selesai: string;
+    } | null;
+    stats: {
+        teachers: number;
+        students: number;
+        classes: number;
+        subjects: number;
+        active_users: number;
+    };
+    lan: {
+        running: boolean;
+        binary_available: boolean;
+        url: string;
+        port: number;
+    } | null;
+    status?: string;
+};
+
+export default function Dashboard({
+    school,
+    activePeriod,
+    stats,
+    lan,
+    status,
+}: Props) {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const role = auth?.user?.role;
+    const canManageMaster = role === 'admin' || role === 'staf_tu';
+    const isAdmin = role === 'admin';
+
     return (
-        <>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        {school?.nama_sekolah ?? 'MADRA School Server'}
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        {school
+                            ? `NPSN ${school.npsn} • Jenjang ${school.jenjang}${school.akreditasi ? ` • Akreditasi ${school.akreditasi}` : ''} • Zona ${school.timezone}`
+                            : 'Ringkasan operasional server sekolah lokal.'}
+                    </p>
                 </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+
+                {activePeriod ? (
+                    <Badge variant="secondary" className="w-fit px-3 py-1">
+                        <CalendarRange className="mr-1.5 h-3.5 w-3.5" />
+                        {activePeriod.tahun_ajaran} ({activePeriod.semester})
+                    </Badge>
+                ) : (
+                    <Badge variant="outline" className="w-fit px-3 py-1">
+                        Belum ada periode akademik aktif
+                    </Badge>
+                )}
             </div>
-        </>
+
+            {status && (
+                <div className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-700 dark:text-green-400">
+                    {status}
+                </div>
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">
+                            Siswa Aktif
+                        </CardTitle>
+                        <GraduationCap className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {stats.students}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Terdaftar di data master
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">
+                            Guru &amp; Tendik
+                        </CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {stats.teachers}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Status aktif
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">
+                            Kelas / Rombel
+                        </CardTitle>
+                        <School className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {stats.classes}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {activePeriod
+                                ? `Periode ${activePeriod.tahun_ajaran}`
+                                : 'Total semua periode'}
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">
+                            Mata Pelajaran
+                        </CardTitle>
+                        <BookOpen className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {stats.subjects}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {stats.active_users} akun pengguna aktif
+                        </p>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+                {canManageMaster && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Aksi Cepat Data Master</CardTitle>
+                            <CardDescription>
+                                Kelola data inti sekolah sebelum memulai
+                                operasional harian.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={periodsIndex()}>
+                                    Periode Akademik
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={teachersIndex()}>Data Guru</Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={studentsIndex()}>Data Siswa</Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={classesIndex()}>
+                                    Kelas &amp; Penempatan
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={subjectsIndex()}>
+                                    Mata Pelajaran
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {isAdmin && lan && (
+                    <Card>
+                        <CardHeader>
+                            <div className="flex items-center justify-between gap-2">
+                                <CardTitle>Server LAN &amp; Cadangan</CardTitle>
+                                <Badge
+                                    variant={
+                                        lan.running ? 'default' : 'secondary'
+                                    }
+                                >
+                                    {lan.running ? 'LAN Aktif' : 'LAN Berhenti'}
+                                </Badge>
+                            </div>
+                            <CardDescription>
+                                Alamat akses Wi-Fi sekolah:{' '}
+                                <code className="font-mono">{lan.url}</code>
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-2">
+                            <Button size="sm" asChild>
+                                <Link href={serverIndex()}>
+                                    <Server className="mr-2 h-4 w-4" />
+                                    Buka Panel Server LAN
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={backupsIndex()}>
+                                    <DatabaseBackup className="mr-2 h-4 w-4" />
+                                    Backup &amp; Restore
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                )}
+            </div>
+        </div>
     );
 }
 
@@ -32,5 +256,5 @@ Dashboard.layout = {
             title: 'Dashboard',
             href: dashboard(),
         },
-    ],
+    ] satisfies BreadcrumbItem[],
 };

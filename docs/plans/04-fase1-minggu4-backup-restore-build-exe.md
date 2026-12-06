@@ -1,6 +1,6 @@
 # Plan 04: Fase 1 — Minggu 4 (Backup/Restore, Dashboard Sekolah, Uji LAN & Build `.exe`)
 
-**Status:** Sedang Dikerjakan  
+**Status:** Selesai  
 **Target Fase:** Fase 1 — Minggu 4 (Penutup MVP Fase 1)  
 **Referensi Blueprint:** Bagian 2.2, 4, 6, 7 (Fase 1 Minggu 4), dan 8
 
@@ -52,13 +52,13 @@ Menyelesaikan penutup **Fase 1 (MVP Core & Fondasi Server)** dengan fitur **Back
   - Tambah feature test HTTP untuk RBAC, create, download, delete, dan upload restore di `tests/Feature/System/BackupRestoreTest.php`.
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 3: Dashboard Ringkasan Sekolah (`/dashboard`)**
+- [x] **Task 3: Dashboard Ringkasan Sekolah (`/dashboard`)**
   - Buat `app/Http/Controllers/DashboardController.php` untuk mengirim statistik nyata (`school`, `activePeriod`, counts Guru/Siswa/Kelas/Mapel, status LAN Server, role user).
   - Perbarui `resources/js/pages/dashboard.tsx` dengan kartu statistik bersih, status periode aktif, info akses LAN (untuk admin), dan tautan cepat sesuai role dalam Bahasa Indonesia.
   - Perbarui `tests/Feature/DashboardTest.php`.
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 4: Audit Kesiapan Produksi, Panduan Uji LAN & Build Windows `.exe`**
+- [x] **Task 4: Audit Kesiapan Produksi, Panduan Uji LAN & Build Windows `.exe`**
   - Periksa `config/nativephp.php` & `composer.json` agar build produksi bersih dan ringan.
   - Buat `docs/TESTING-LAN-AND-BUILD.md` berisi checklist uji simultan (Desktop Admin + 5–10 HP di Wi-Fi), verifikasi Windows Firewall port `3001`, dan langkah build `php artisan native:build win` + uji di PC Windows bersih.
   - Jalankan verifikasi akhir seluruh proyek (`php artisan test`, `vendor/bin/pint --test`, `npm run types:check`, `npm run build`) dan perbarui `docs/STATUS.md` + `docs/DECISIONS.md`.
