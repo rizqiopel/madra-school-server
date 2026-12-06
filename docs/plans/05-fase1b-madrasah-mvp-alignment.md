@@ -7,7 +7,7 @@
 ---
 
 ## Tujuan
-Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data, keamanan, dan kebutuhan operasional nyata **MADRA — Madrasah Management System (MTs Darussalam Ariyojeding)** tanpa membuang kode yang sudah terverifikasi, sekaligus menjaga seluruh migrasi 100% portable (SQLite WAL ↔ PostgreSQL).
+Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data, keamanan, dan kebutuhan operasional nyata **MADRA — Madrasah Management System** tanpa membuang kode yang sudah terverifikasi, sekaligus menjaga seluruh migrasi 100% portable (SQLite WAL ↔ PostgreSQL).
 
 ## Ruang Lingkup
 - **Termasuk:**

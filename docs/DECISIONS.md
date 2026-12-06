@@ -74,7 +74,7 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
 - **Tanggal:** 2026-12-06
 - **Status:** Disetujui
 - **Keputusan:**
-  1. **Identitas Produk:** Dikunci sebagai **MADRA — Madrasah Management System** (*Manage Smarter. Educate Better.*), dengan target penggunaan awal **MTs Darussalam Ariyojeding – Rejotangan**.
+  1. **Identitas Produk:** Dikunci sebagai **MADRA — Madrasah Management System** (*Manage Smarter. Educate Better.*), bersifat generik untuk madrasah (MI/MTs/MA/sederajat) yang konfigurasinya diisi melalui Setup Wizard.
   2. **Arsitektur Tetap Local-First Desktop:** Tetap menggunakan NativePHP Desktop (`.exe`) + SQLite WAL + FrankenPHP LAN (`0.0.0.0:3001`), namun seluruh migrasi dan query Eloquent wajib dijaga portable agar sewaktu-waktu dapat dipindah ke PostgreSQL Cloud tanpa bongkar skema.
   3. **Multi-Role RBAC Madrasah:** Memperluas RBAC menjadi relasi M:N (`user_roles`) dengan 8 role terstandar: `super_admin`, `headmaster` (Kepala Madrasah), `operator`, `head_of_administration` (Kepala TU), `teacher` (Guru/Wali Kelas), `treasurer` (Bendahara), `staff` (Staf Administrasi), dan `siswa` (untuk Presensi QR & CBT).
   4. **Roadmap Gabungan:**
