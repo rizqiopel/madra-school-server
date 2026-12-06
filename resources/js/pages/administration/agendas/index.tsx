@@ -385,7 +385,7 @@ export default function SchoolAgendasPage({
                                     value={category}
                                     onValueChange={setCategory}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -413,7 +413,7 @@ export default function SchoolAgendasPage({
                                     value={visibility}
                                     onValueChange={setVisibility}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -470,7 +470,7 @@ export default function SchoolAgendasPage({
                                     value={picUserId}
                                     onValueChange={setPicUserId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Pilih PIC" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -497,7 +497,7 @@ export default function SchoolAgendasPage({
                                     value={incomingId}
                                     onValueChange={setIncomingId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Pilih" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -521,7 +521,7 @@ export default function SchoolAgendasPage({
                                     value={outgoingId}
                                     onValueChange={setOutgoingId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Pilih" />
                                     </SelectTrigger>
                                     <SelectContent>

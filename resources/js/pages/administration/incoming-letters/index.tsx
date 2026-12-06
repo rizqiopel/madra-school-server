@@ -583,7 +583,7 @@ export default function IncomingLettersPage({
                                     value={urgency}
                                     onValueChange={setUrgency}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -608,7 +608,7 @@ export default function IncomingLettersPage({
                                     value={classificationId}
                                     onValueChange={setClassificationId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Pilih" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -632,7 +632,7 @@ export default function IncomingLettersPage({
                                     value={letterStatus}
                                     onValueChange={setLetterStatus}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -789,7 +789,7 @@ export default function IncomingLettersPage({
                                     value={dispUrgency}
                                     onValueChange={setDispUrgency}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

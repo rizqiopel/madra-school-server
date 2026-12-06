@@ -371,7 +371,7 @@ export default function LetterRequestsPage({
                                         value={studentId}
                                         onValueChange={setStudentId}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Pilih Siswa" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -400,7 +400,7 @@ export default function LetterRequestsPage({
                                         value={teacherId}
                                         onValueChange={setTeacherId}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Pilih GTK" />
                                         </SelectTrigger>
                                         <SelectContent>

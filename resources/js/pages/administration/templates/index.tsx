@@ -442,7 +442,7 @@ export default function LetterTemplatesPage({
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
                                 <Label>Mode Kop Surat</Label>
                                 <Select
                                     value={lhMode}
@@ -450,20 +450,20 @@ export default function LetterTemplatesPage({
                                         setLhMode(v as 'text' | 'image')
                                     }
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="text">
-                                            Kop Teks Otomatis (Direkomendasikan)
+                                            Kop Teks Otomatis
                                         </SelectItem>
                                         <SelectItem value="image">
-                                            Upload Gambar Kop Jadi (PNG/JPG)
+                                            Upload Gambar Kop (PNG/JPG)
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div className="space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
                                 <Label>Tata Letak Logo</Label>
                                 <Select
                                     value={lhLogoLayout}
@@ -473,7 +473,7 @@ export default function LetterTemplatesPage({
                                         )
                                     }
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1085,13 +1085,13 @@ export default function LetterTemplatesPage({
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-3">
-                            <div className="space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
                                 <Label>Kategori</Label>
                                 <Select
                                     value={tplCategory}
                                     onValueChange={setTplCategory}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1113,13 +1113,13 @@ export default function LetterTemplatesPage({
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div className="space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
                                 <Label>Klasifikasi Default</Label>
                                 <Select
                                     value={tplClassId}
                                     onValueChange={setTplClassId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -1137,7 +1137,7 @@ export default function LetterTemplatesPage({
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div className="space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
                                 <Label>Target Layanan</Label>
                                 <Select
                                     value={tplTargetRole}
@@ -1147,7 +1147,7 @@ export default function LetterTemplatesPage({
                                         )
                                     }
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

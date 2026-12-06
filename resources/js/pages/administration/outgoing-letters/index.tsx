@@ -498,7 +498,7 @@ export default function OutgoingLettersPage({
                                         value={templateId}
                                         onValueChange={handleTemplateSelect}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Pilih Template" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -522,7 +522,7 @@ export default function OutgoingLettersPage({
                                         value={studentId}
                                         onValueChange={setStudentId}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Opsional" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -547,7 +547,7 @@ export default function OutgoingLettersPage({
                                         value={teacherId}
                                         onValueChange={setTeacherId}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Opsional" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -586,7 +586,7 @@ export default function OutgoingLettersPage({
                                     value={classificationId}
                                     onValueChange={setClassificationId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Pilih" />
                                     </SelectTrigger>
                                     <SelectContent>
