@@ -8,6 +8,7 @@ use App\Http\Requests\Setup\StoreSetupRequest;
 use App\Models\SchoolProfile;
 use App\Models\SystemSetting;
 use App\Models\User;
+use Database\Seeders\DocumentCategorySeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -45,6 +46,7 @@ class SetupWizardController extends Controller
 
         $admin = DB::transaction(function () use ($validated): User {
             (new RolePermissionSeeder)->run();
+            (new DocumentCategorySeeder)->run();
 
             SchoolProfile::query()->create([
                 'nama_sekolah' => $validated['nama_sekolah'],

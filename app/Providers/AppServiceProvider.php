@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Services\AuditService;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -25,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSqlite();
+        $this->registerAuditListeners();
     }
 
     /**
@@ -66,5 +72,33 @@ class AppServiceProvider extends ServiceProvider
         } catch (\Throwable) {
             // Database file may not exist yet during initial setup commands.
         }
+    }
+
+    protected function registerAuditListeners(): void
+    {
+        Event::listen(Login::class, function (Login $event): void {
+            $user = $event->user;
+
+            if (! $user instanceof User) {
+                return;
+            }
+
+            try {
+                if (Schema::hasColumn('users', 'last_login_at')) {
+                    $user->forceFill(['last_login_at' => now()])->saveQuietly();
+                }
+
+                if (Schema::hasTable('audit_logs')) {
+                    app(AuditService::class)->record(
+                        action: 'login',
+                        module: 'auth',
+                        entity: $user,
+                        actor: $user,
+                    );
+                }
+            } catch (\Throwable) {
+                // Never break authentication if audit table is unavailable.
+            }
+        });
     }
 }

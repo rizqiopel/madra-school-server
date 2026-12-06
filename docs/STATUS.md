@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Madrasah Management System, ADR-010)  
-**Plan Aktif:** [05-fase1b-madrasah-mvp-alignment.md](./plans/05-fase1b-madrasah-mvp-alignment.md) *(Draft — menunggu persetujuan user)*
+**Fase Aktif:** Fase 1B selesai (MVP MADRA Lengkap) — siap masuk **Fase 2 — Administrasi & Persuratan TU**  
+**Plan Aktif:** *(Plan 05 selesai — berikutnya buat `docs/plans/06-fase2-administrasi-persuratan-tu.md`)*
 
 ---
 
@@ -38,12 +38,12 @@
   - [x] Dashboard Ringkasan Sekolah (`/dashboard`) dengan data nyata & aksi cepat sesuai role
   - [x] Checklist uji LAN simultan & build Windows `.exe` ([TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md)) — build pertama berhasil (`nativephp/electron/dist/MADRA School Server-0.1.0-setup.exe`, 143.87 MB)
 
-### Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Plan 05)
-- [ ] Identitas Madrasah lengkap (NSM, alamat terstruktur, kepala madrasah, logo, halaman edit)
-- [ ] Multi-Role RBAC 8 role madrasah (`user_roles` M:N) & Manajemen Pengguna/Role
-- [ ] Data Siswa lengkap (NIK terproteksi, TTL, Orang Tua/Wali, soft delete, Detail Siswa)
-- [ ] Data Guru & Pegawai + Riwayat Penugasan (`employee_assignments`) + soft delete
-- [ ] Audit Log (`audit_logs`) & Arsip Digital (`document_categories`, `documents`)
+### Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Plan 05 — Selesai)
+- [x] Identitas Madrasah lengkap (NSM 12 digit, alamat terstruktur, kepala madrasah, logo, halaman edit `/master/institution`)
+- [x] Multi-Role RBAC 8 role madrasah (`user_roles` M:N) & Manajemen Pengguna (`/system/users`)
+- [x] Data Siswa lengkap (NISM 18 digit otomatis & manual, NIK terproteksi, TTL & deteksi umur otomatis, Orang Tua/Wali, soft delete, Detail Siswa)
+- [x] Data Guru & Pegawai (deteksi umur otomatis, TMT mulai tugas & lama pengabdian di madrasah, Riwayat Penugasan `employee_assignments`, soft delete, Detail Pegawai)
+- [x] Audit Log (`audit_logs` dengan redaksi field sensitif di `/system/audit-logs`) & Arsip Digital (`document_categories` 9 kategori + `documents` storage privat di `/archive/documents`)
 
 ### Fase 2 — Administrasi & Persuratan TU
 - [ ] Surat Masuk, Surat Keluar (penomoran otomatis + template + PDF), Disposisi Kepala Madrasah
@@ -63,8 +63,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Review & setujui [docs/plans/05-fase1b-madrasah-mvp-alignment.md](./plans/05-fase1b-madrasah-mvp-alignment.md).
-2. Eksekusi **Task 1** Plan 05: Identitas Madrasah lengkap (NSM, alamat terstruktur, kepala madrasah, logo, halaman edit) & branding MADRA.
+1. Buat plan `docs/plans/06-fase2-administrasi-persuratan-tu.md` untuk memulai **Fase 2 — Administrasi & Persuratan TU** (Surat Masuk, Surat Keluar dengan penomoran otomatis + template + PDF, Disposisi Kepala Madrasah, Layanan Surat, dan Agenda Kegiatan).
+2. *(Opsional)* Bangun ulang installer Windows `.exe` (`php artisan native:build win x64`) jika ingin menguji versi MVP MADRA lengkap di PC desktop sekarang.
 
 ## Blocker / Catatan
 

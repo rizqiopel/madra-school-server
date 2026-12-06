@@ -1,6 +1,6 @@
 # Plan 05: Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Madrasah Management System)
 
-**Status:** Sedang Dikerjakan  
+**Status:** Selesai  
 **Target Fase:** Fase 1B — Pengayaan Fondasi MVP sebelum Fase 2  
 **Referensi:** `docs/DECISIONS.md` (ADR-010), Product Blueprint v1.0, & Technical Architecture v1.1
 
@@ -70,7 +70,7 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
   - Tulis feature test `tests/Feature/Master/EmployeeAssignmentTest.php` (termasuk test kalkulasi umur & masa tugas).
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 5: Audit Log (P0) & Arsip Digital (`document_categories`, `documents`) + Update Sidebar & Dashboard**
+- [x] **Task 5: Audit Log (P0) & Arsip Digital (`document_categories`, `documents`) + Update Sidebar & Dashboard**
   - Migrasi `audit_logs`, `document_categories`, `documents` + `DocumentCategorySeeder` (9 kategori default madrasah).
   - Buat `AuditService` (otomatis redaksi field sensitif) + listener event Login + pencatatan di controller inti + halaman `/system/audit-logs`.
   - Buat `DocumentController` (upload privat, validasi MIME/ukuran, filter kategori/tahun, pencarian, download terproteksi) + halaman `/archive/documents`.

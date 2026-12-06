@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Models\AcademicPeriod;
+use App\Models\AuditLog;
+use App\Models\Document;
 use App\Models\SchoolClass;
 use App\Models\SchoolProfile;
 use App\Models\Student;
@@ -39,9 +41,27 @@ class DashboardController extends Controller
             ];
         }
 
+        $recentActivities = [];
+        if ($user && $user->hasAnyRole([UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator])) {
+            $recentActivities = AuditLog::query()
+                ->with('user:id,name')
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get()
+                ->map(fn (AuditLog $log): array => [
+                    'id' => $log->id,
+                    'action' => $log->action,
+                    'module' => $log->module,
+                    'user_name' => $log->user?->name ?? 'Sistem',
+                    'created_at' => $log->created_at->format('Y-m-d H:i'),
+                ])
+                ->all();
+        }
+
         return Inertia::render('dashboard', [
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
+                'nsm' => $school->nsm,
                 'npsn' => $school->npsn,
                 'jenjang' => $school->jenjang,
                 'akreditasi' => $school->akreditasi,
@@ -58,9 +78,11 @@ class DashboardController extends Controller
                 'students' => Student::query()->where('status', 'aktif')->count(),
                 'classes' => $classesCount,
                 'subjects' => Subject::query()->count(),
+                'documents' => Document::query()->count(),
                 'active_users' => User::query()->where('is_active', true)->count(),
             ],
             'lan' => $lanInfo,
+            'recentActivities' => $recentActivities,
             'status' => $request->session()->get('status'),
         ]);
     }

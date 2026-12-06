@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Archive\DocumentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicPeriodController;
 use App\Http\Controllers\Master\InstitutionController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\SubjectController;
 use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Setup\SetupWizardController;
+use App\Http\Controllers\System\AuditLogController;
 use App\Http\Controllers\System\BackupController;
 use App\Http\Controllers\System\ServerPanelController;
 use App\Http\Controllers\System\UserManagementController;
@@ -94,6 +96,17 @@ Route::middleware(['auth'])->group(function () {
         Route::post('backups/import-native', [BackupController::class, 'importNative'])->name('backups.import-native');
         Route::get('backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
         Route::delete('backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
+    });
+
+    Route::middleware(['role:super_admin,headmaster,operator'])->prefix('system')->name('system.')->group(function () {
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    });
+
+    Route::prefix('archive')->name('archive.')->group(function () {
+        Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 });
 

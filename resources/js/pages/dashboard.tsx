@@ -30,6 +30,7 @@ import type { Auth, BreadcrumbItem } from '@/types';
 type Props = {
     school: {
         nama_sekolah: string;
+        nsm?: string | null;
         npsn: string;
         jenjang: string;
         akreditasi: string | null;
@@ -46,6 +47,7 @@ type Props = {
         students: number;
         classes: number;
         subjects: number;
+        documents?: number;
         active_users: number;
     };
     lan: {
@@ -54,6 +56,13 @@ type Props = {
         url: string;
         port: number;
     } | null;
+    recentActivities?: {
+        id: number;
+        action: string;
+        module: string;
+        user_name: string;
+        created_at: string;
+    }[];
     status?: string;
 };
 
@@ -62,6 +71,7 @@ export default function Dashboard({
     activePeriod,
     stats,
     lan,
+    recentActivities = [],
     status,
 }: Props) {
     const { auth } = usePage<{ auth: Auth }>().props;
@@ -80,8 +90,8 @@ export default function Dashboard({
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         {school
-                            ? `NPSN ${school.npsn} • Jenjang ${school.jenjang}${school.akreditasi ? ` • Akreditasi ${school.akreditasi}` : ''} • Zona ${school.timezone}`
-                            : 'Ringkasan operasional server sekolah lokal.'}
+                            ? `${school.nsm ? `NSM ${school.nsm} • ` : ''}NPSN ${school.npsn} • Jenjang ${school.jenjang}${school.akreditasi ? ` • Akreditasi ${school.akreditasi}` : ''} • Zona ${school.timezone}`
+                            : 'Ringkasan operasional MADRA — Madrasah Management System.'}
                     </p>
                 </div>
 
@@ -246,6 +256,40 @@ export default function Dashboard({
                     </Card>
                 )}
             </div>
+
+            {recentActivities.length > 0 && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Aktivitas Terbaru (Audit Log)</CardTitle>
+                        <CardDescription>
+                            5 aktivitas terakhir yang tercatat di sistem MADRA.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="divide-y">
+                        {recentActivities.map((act) => (
+                            <div
+                                key={act.id}
+                                className="flex items-center justify-between py-2 text-sm"
+                            >
+                                <div>
+                                    <span className="font-medium">
+                                        {act.user_name}
+                                    </span>{' '}
+                                    <Badge variant="secondary" className="mx-1">
+                                        {act.action}
+                                    </Badge>
+                                    <span className="text-muted-foreground">
+                                        pada modul {act.module}
+                                    </span>
+                                </div>
+                                <span className="font-mono text-xs text-muted-foreground">
+                                    {act.created_at}
+                                </span>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+            )}
         </div>
     );
 }

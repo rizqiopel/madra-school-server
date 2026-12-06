@@ -4,7 +4,9 @@ import {
     Building2,
     CalendarRange,
     DatabaseBackup,
+    FileArchive,
     GraduationCap,
+    History,
     LayoutGrid,
     School,
     Server,
@@ -24,12 +26,14 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as documentsIndex } from '@/routes/archive/documents';
 import { index as periodsIndex } from '@/routes/master/academic-periods';
 import { index as classesIndex } from '@/routes/master/classes';
 import { edit as institutionEdit } from '@/routes/master/institution';
 import { index as studentsIndex } from '@/routes/master/students';
 import { index as subjectsIndex } from '@/routes/master/subjects';
 import { index as teachersIndex } from '@/routes/master/teachers';
+import { index as auditLogsIndex } from '@/routes/system/audit-logs';
 import { index as backupsIndex } from '@/routes/system/backups';
 import { index as serverIndex } from '@/routes/system/server';
 import { index as usersIndex } from '@/routes/system/users';
@@ -40,8 +44,10 @@ export function AppSidebar() {
     const roles = auth?.roles ?? (auth?.user?.role ? [auth.user.role] : []);
     const isSystemAdmin =
         roles.includes('super_admin') || roles.includes('operator');
+    const canViewAudit = isSystemAdmin || roles.includes('headmaster');
     const canManageMaster =
         isSystemAdmin || roles.includes('head_of_administration');
+    const isStaffMember = !roles.every((r) => r === 'siswa');
 
     const mainNavItems: NavItem[] = [
         {
@@ -80,6 +86,24 @@ export function AppSidebar() {
                       title: 'Kelas & Rombel',
                       href: classesIndex(),
                       icon: School,
+                  },
+              ]
+            : []),
+        ...(isStaffMember
+            ? [
+                  {
+                      title: 'Arsip Digital',
+                      href: documentsIndex(),
+                      icon: FileArchive,
+                  },
+              ]
+            : []),
+        ...(canViewAudit
+            ? [
+                  {
+                      title: 'Audit Log',
+                      href: auditLogsIndex(),
+                      icon: History,
                   },
               ]
             : []),
