@@ -28,7 +28,7 @@ class DashboardController extends Controller
             : SchoolClass::query()->count();
 
         $lanInfo = null;
-        if ($user && $user->hasRole(UserRole::Admin)) {
+        if ($user && $user->hasAnyRole([UserRole::SuperAdmin, UserRole::Operator])) {
             $ip = $lanServer->detectLanIp();
             $port = $lanServer->getPort();
             $lanInfo = [

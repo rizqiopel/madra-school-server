@@ -11,6 +11,7 @@ use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Setup\SetupWizardController;
 use App\Http\Controllers\System\BackupController;
 use App\Http\Controllers\System\ServerPanelController;
+use App\Http\Controllers\System\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/setup', [SetupWizardController::class, 'index'])->name('setup.index');
@@ -22,7 +23,7 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-    Route::middleware(['role:admin,staf_tu'])->prefix('master')->name('master.')->group(function () {
+    Route::middleware(['role:super_admin,operator,head_of_administration'])->prefix('master')->name('master.')->group(function () {
         Route::get('institution', [InstitutionController::class, 'edit'])->name('institution.edit');
         Route::post('institution', [InstitutionController::class, 'update'])->name('institution.update');
 
@@ -67,7 +68,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('excel/{type}/commit', [MasterExcelController::class, 'commit'])->name('excel.commit');
     });
 
-    Route::middleware(['role:admin'])->prefix('system')->name('system.')->group(function () {
+    Route::middleware(['role:super_admin,operator'])->prefix('system')->name('system.')->group(function () {
+        Route::get('users', [UserManagementController::class, 'index'])->name('users.index');
+        Route::post('users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::put('users/{user}', [UserManagementController::class, 'update'])->name('users.update');
+        Route::post('users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
+
         Route::get('server', [ServerPanelController::class, 'index'])->name('server.index');
         Route::post('server/start', [ServerPanelController::class, 'start'])->name('server.start');
         Route::post('server/stop', [ServerPanelController::class, 'stop'])->name('server.stop');

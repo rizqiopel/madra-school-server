@@ -17,41 +17,47 @@ class RbacMiddlewareTest extends TestCase
     {
         parent::setUp();
 
-        Route::middleware(['web', 'auth', 'role:admin,staf_tu'])
+        Route::middleware(['web', 'auth', 'role:super_admin,operator'])
             ->get('/_test/admin-only', fn () => response('allowed'));
     }
 
-    public function test_allowed_roles_can_access_protected_route(): void
+    public function test_allowed_roles_and_multi_role_users_can_access_protected_route(): void
     {
-        $admin = User::factory()->admin()->create();
-        $stafTu = User::factory()->stafTu()->create();
+        $admin = User::factory()->superAdmin()->create();
+        $operator = User::factory()->operator()->create();
+
+        $multiRoleTeacher = User::factory()->teacher()->create();
+        $multiRoleTeacher->syncRoles([UserRole::Teacher, UserRole::Operator]);
 
         $this->actingAs($admin)->get('/_test/admin-only')->assertOk()->assertSee('allowed');
-        $this->actingAs($stafTu)->get('/_test/admin-only')->assertOk()->assertSee('allowed');
+        $this->actingAs($operator)->get('/_test/admin-only')->assertOk()->assertSee('allowed');
+        $this->actingAs($multiRoleTeacher)->get('/_test/admin-only')->assertOk()->assertSee('allowed');
     }
 
     public function test_disallowed_roles_receive_forbidden(): void
     {
         $siswa = User::factory()->siswa()->create();
-        $guru = User::factory()->guru()->create();
+        $teacher = User::factory()->teacher()->create();
 
         $this->actingAs($siswa)->get('/_test/admin-only')->assertForbidden();
-        $this->actingAs($guru)->get('/_test/admin-only')->assertForbidden();
+        $this->actingAs($teacher)->get('/_test/admin-only')->assertForbidden();
     }
 
-    public function test_role_permission_seeder_populates_all_five_school_roles(): void
+    public function test_role_permission_seeder_populates_all_eight_madrasah_roles(): void
     {
         $this->seed(RolePermissionSeeder::class);
 
-        $guru = User::factory()->guru()->create();
+        $teacher = User::factory()->teacher()->create();
+        $treasurer = User::factory()->treasurer()->create();
         $siswa = User::factory()->siswa()->create();
-        $admin = User::factory()->admin()->create();
+        $superAdmin = User::factory()->superAdmin()->create();
 
-        $this->assertTrue($admin->hasPermission('system.manage'));
-        $this->assertTrue($guru->hasPermission('academic.manage'));
-        $this->assertFalse($guru->hasPermission('system.manage'));
+        $this->assertTrue($superAdmin->hasPermission('system.manage'));
+        $this->assertTrue($teacher->hasPermission('academic.manage'));
+        $this->assertFalse($teacher->hasPermission('system.manage'));
+        $this->assertTrue($treasurer->hasPermission('finance.manage'));
         $this->assertTrue($siswa->hasPermission('academic.self'));
         $this->assertFalse($siswa->hasPermission('finance.manage'));
-        $this->assertSame(UserRole::Guru, $guru->role);
+        $this->assertSame(UserRole::Teacher, $teacher->role);
     }
 }

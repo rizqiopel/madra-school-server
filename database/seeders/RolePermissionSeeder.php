@@ -10,37 +10,72 @@ use Illuminate\Database\Seeder;
 class RolePermissionSeeder extends Seeder
 {
     /**
-     * Seed core school roles and permissions.
+     * Seed core MADRA madrasah roles and permissions.
      */
     public function run(): void
     {
         $rolePermissions = [
-            UserRole::Admin->value => [
+            UserRole::SuperAdmin->value => [
                 'system.manage',
+                'users.manage',
+                'audit.view',
                 'school.manage',
                 'master.manage',
-                'users.manage',
+                'students.view_nik',
+                'archive.manage',
+                'letters.manage',
                 'attendance.manage',
                 'academic.manage',
                 'finance.manage',
+                'inventory.manage',
             ],
-            UserRole::KepalaSekolah->value => [
+            UserRole::Headmaster->value => [
+                'audit.view',
                 'school.view',
                 'master.view',
+                'archive.view',
+                'letters.approve',
                 'attendance.view',
                 'academic.view',
                 'finance.view',
+                'inventory.view',
             ],
-            UserRole::Guru->value => [
+            UserRole::Operator->value => [
+                'system.manage',
+                'users.manage',
+                'school.manage',
+                'master.manage',
+                'students.view_nik',
+                'archive.manage',
+                'letters.manage',
+                'attendance.manage',
+                'academic.manage',
+                'inventory.manage',
+            ],
+            UserRole::HeadOfAdministration->value => [
+                'school.view',
+                'master.manage',
+                'students.view_nik',
+                'archive.manage',
+                'letters.manage',
+                'inventory.manage',
+            ],
+            UserRole::Teacher->value => [
                 'master.view',
+                'archive.view',
                 'attendance.manage',
                 'academic.manage',
             ],
-            UserRole::StafTu->value => [
-                'master.manage',
-                'users.manage',
-                'attendance.view',
+            UserRole::Treasurer->value => [
+                'master.view',
+                'archive.view',
                 'finance.manage',
+                'inventory.view',
+            ],
+            UserRole::Staff->value => [
+                'master.view',
+                'archive.manage',
+                'letters.manage',
             ],
             UserRole::Siswa->value => [
                 'attendance.self',

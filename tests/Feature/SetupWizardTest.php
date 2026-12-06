@@ -50,11 +50,11 @@ class SetupWizardTest extends TestCase
 
         $admin = User::query()->where('username', 'admin_utama')->first();
         $this->assertNotNull($admin);
-        $this->assertSame(UserRole::Admin, $admin->role);
+        $this->assertSame(UserRole::SuperAdmin, $admin->role);
         $this->assertTrue($admin->is_active);
 
         $this->assertSame('3001', SystemSetting::getValue('lan_port'));
-        $this->assertSame(5, Role::query()->count());
+        $this->assertSame(8, Role::query()->count());
     }
 
     public function test_setup_wizard_redirects_away_once_school_is_configured(): void

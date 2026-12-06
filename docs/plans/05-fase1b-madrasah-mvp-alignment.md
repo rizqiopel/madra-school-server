@@ -49,7 +49,7 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
   - Tulis feature test `tests/Feature/Master/InstitutionProfileTest.php`.
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 2: Multi-Role RBAC Madrasah (`user_roles` M:N, 8 Role) & Manajemen Pengguna**
+- [x] **Task 2: Multi-Role RBAC Madrasah (`user_roles` M:N, 8 Role) & Manajemen Pengguna**
   - Migrasi tabel `user_roles` + kolom `users.last_login_at` + migrasi data role eksisting (`admin`→`super_admin`, `kepala_sekolah`→`headmaster`, `staf_tu`→`operator`, `guru`→`teacher`).
   - Perbarui `UserRole` enum, `User` model (`roles()`, `hasRole()`, `hasAnyRole()`, `hasPermission()`, `syncRoles()`), `RolePermissionSeeder`, `RoleMiddleware`, dan route middleware seluruh aplikasi.
   - Buat `UserManagementController` + halaman `system/users/index.tsx` (CRUD user, assign multi-role, aktif/nonaktif, reset password offline).

@@ -37,7 +37,7 @@ class TeacherAndStudentTest extends TestCase
         $teacher->refresh();
         $this->assertNotNull($teacher->user);
         $this->assertSame('198501012010011001', $teacher->user->username);
-        $this->assertSame(UserRole::Guru, $teacher->user->role);
+        $this->assertSame(UserRole::Teacher, $teacher->user->role);
 
         $this->actingAs($admin)
             ->post(route('master.teachers.reset-password', $teacher), [

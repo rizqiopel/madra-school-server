@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Http\Controllers\System;
+
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class UserManagementController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $users = User::query()
+            ->with('roles:id,name')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (User $user): array => [
+                'id' => $user->id,
+                'username' => $user->username,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role->value,
+                'roles' => $user->roleSlugs(),
+                'is_active' => $user->is_active,
+                'last_login_at' => $user->last_login_at?->format('Y-m-d H:i'),
+            ]);
+
+        return Inertia::render('system/users/index', [
+            'users' => $users,
+            'roleOptions' => UserRole::options(),
+            'status' => $request->session()->get('status'),
+            'error' => $request->session()->get('error'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'username' => Str::lower(trim((string) $request->input('username'))),
+            'email' => $request->filled('email') ? Str::lower(trim((string) $request->input('email'))) : null,
+        ]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'username' => ['required', 'string', 'regex:/^[a-z0-9._-]+$/', 'min:3', 'max:80', Rule::unique('users', 'username')],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')],
+            'password' => ['required', 'string', 'min:8'],
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['required', Rule::in(UserRole::values())],
+            'is_active' => ['sometimes', 'boolean'],
+        ], [
+            'name.required' => 'Nama pengguna wajib diisi.',
+            'username.required' => 'Username wajib diisi.',
+            'username.unique' => 'Username sudah digunakan.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'roles.required' => 'Pilih minimal satu peran (role).',
+        ]);
+
+        DB::transaction(function () use ($validated): void {
+            $user = User::query()->create([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'] ?? null,
+                'password' => $validated['password'],
+                'role' => $validated['roles'][0],
+                'is_active' => (bool) ($validated['is_active'] ?? true),
+            ]);
+
+            $user->syncRoles($validated['roles']);
+        });
+
+        return redirect()
+            ->route('system.users.index')
+            ->with('status', "Pengguna {$validated['name']} berhasil dibuat.");
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $request->merge([
+            'username' => Str::lower(trim((string) $request->input('username'))),
+            'email' => $request->filled('email') ? Str::lower(trim((string) $request->input('email'))) : null,
+        ]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'username' => ['required', 'string', 'regex:/^[a-z0-9._-]+$/', 'min:3', 'max:80', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['required', Rule::in(UserRole::values())],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        if ($request->user()?->id === $user->id && ! $validated['is_active']) {
+            return redirect()
+                ->route('system.users.index')
+                ->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        DB::transaction(function () use ($user, $validated): void {
+            $user->update([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'] ?? null,
+                'is_active' => (bool) $validated['is_active'],
+            ]);
+
+            $user->syncRoles($validated['roles']);
+        });
+
+        return redirect()
+            ->route('system.users.index')
+            ->with('status', "Data pengguna {$user->name} berhasil diperbarui.");
+    }
+
+    public function resetPassword(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:8'],
+        ], [
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+        ]);
+
+        $user->update(['password' => $validated['password']]);
+
+        return redirect()
+            ->route('system.users.index')
+            ->with('status', "Kata sandi untuk {$user->name} berhasil direset.");
+    }
+}

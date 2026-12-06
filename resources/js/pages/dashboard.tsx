@@ -65,9 +65,9 @@ export default function Dashboard({
     status,
 }: Props) {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const role = auth?.user?.role;
-    const canManageMaster = role === 'admin' || role === 'staf_tu';
-    const isAdmin = role === 'admin';
+    const roles = auth?.roles ?? (auth?.user?.role ? [auth.user.role] : []);
+    const isAdmin = roles.includes('super_admin') || roles.includes('operator');
+    const canManageMaster = isAdmin || roles.includes('head_of_administration');
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">

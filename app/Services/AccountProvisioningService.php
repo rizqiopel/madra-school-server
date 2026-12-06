@@ -32,10 +32,11 @@ class AccountProvisioningService
                 'name' => $teacher->nama,
                 'email' => null,
                 'password' => $password,
-                'role' => UserRole::Guru,
+                'role' => UserRole::Teacher,
                 'is_active' => $teacher->status === 'aktif',
             ]);
 
+            $user->syncRoles([UserRole::Teacher]);
             $teacher->update(['user_id' => $user->id]);
 
             return $user;
@@ -66,6 +67,7 @@ class AccountProvisioningService
                 'is_active' => $student->status === 'aktif',
             ]);
 
+            $user->syncRoles([UserRole::Siswa]);
             $student->update(['user_id' => $user->id]);
 
             return $user;

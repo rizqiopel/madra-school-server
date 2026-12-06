@@ -61,14 +61,18 @@ class SetupWizardController extends Controller
             SystemSetting::setValue('lan_port', '3001');
             SystemSetting::setValue('tunnel_enabled', '0');
 
-            return User::query()->create([
+            $admin = User::query()->create([
                 'username' => $validated['admin_username'],
                 'name' => $validated['admin_name'],
                 'email' => $validated['admin_email'] ?? null,
                 'password' => $validated['admin_password'],
-                'role' => UserRole::Admin,
+                'role' => UserRole::SuperAdmin,
                 'is_active' => true,
             ]);
+
+            $admin->syncRoles([UserRole::SuperAdmin]);
+
+            return $admin;
         });
 
         Auth::login($admin);

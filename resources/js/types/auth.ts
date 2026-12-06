@@ -1,8 +1,11 @@
 export type UserRole =
-    | 'admin'
-    | 'kepala_sekolah'
-    | 'guru'
-    | 'staf_tu'
+    | 'super_admin'
+    | 'headmaster'
+    | 'operator'
+    | 'head_of_administration'
+    | 'teacher'
+    | 'treasurer'
+    | 'staff'
     | 'siswa';
 
 export type User = {
@@ -22,13 +25,18 @@ export type User = {
 
 export type SchoolSummary = {
     nama_sekolah: string;
+    nsm: string | null;
     npsn: string;
     jenjang: string;
+    status_madrasah: string;
+    nama_kepala_madrasah: string | null;
     timezone: string;
+    logo_url: string | null;
 };
 
 export type Auth = {
     user: User;
+    roles?: UserRole[];
 };
 
 export type Passkey = {

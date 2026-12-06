@@ -54,6 +54,7 @@ class HandleInertiaRequests extends Middleware
             ] : null,
             'auth' => [
                 'user' => $request->user(),
+                'roles' => $request->user()?->roleSlugs() ?? [],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

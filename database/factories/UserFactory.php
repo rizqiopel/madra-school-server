@@ -13,14 +13,9 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array
@@ -40,64 +35,79 @@ class UserFactory extends Factory
         ];
     }
 
+    public function superAdmin(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::SuperAdmin]);
+    }
+
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Admin,
-        ]);
+        return $this->superAdmin();
+    }
+
+    public function headmaster(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Headmaster]);
     }
 
     public function kepalaSekolah(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::KepalaSekolah,
-        ]);
+        return $this->headmaster();
     }
 
-    public function guru(): static
+    public function operator(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Guru,
-        ]);
+        return $this->state(fn () => ['role' => UserRole::Operator]);
     }
 
     public function stafTu(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::StafTu,
-        ]);
+        return $this->operator();
+    }
+
+    public function headOfAdministration(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::HeadOfAdministration]);
+    }
+
+    public function teacher(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Teacher]);
+    }
+
+    public function guru(): static
+    {
+        return $this->teacher();
+    }
+
+    public function treasurer(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Treasurer]);
+    }
+
+    public function staff(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Staff]);
     }
 
     public function siswa(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Siswa,
-        ]);
+        return $this->state(fn () => ['role' => UserRole::Siswa]);
     }
 
     public function inactive(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'is_active' => false,
-        ]);
+        return $this->state(fn () => ['is_active' => false]);
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['email_verified_at' => null]);
     }
 
-    /**
-     * Indicate that the model has two-factor authentication configured.
-     */
     public function withTwoFactor(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn () => [
             'two_factor_secret' => encrypt('secret'),
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),

@@ -8,6 +8,7 @@ import {
     LayoutGrid,
     School,
     Server,
+    ShieldCheck,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -31,13 +32,16 @@ import { index as subjectsIndex } from '@/routes/master/subjects';
 import { index as teachersIndex } from '@/routes/master/teachers';
 import { index as backupsIndex } from '@/routes/system/backups';
 import { index as serverIndex } from '@/routes/system/server';
+import { index as usersIndex } from '@/routes/system/users';
 import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const role = auth?.user?.role;
-    const isAdmin = role === 'admin';
-    const canManageMaster = role === 'admin' || role === 'staf_tu';
+    const roles = auth?.roles ?? (auth?.user?.role ? [auth.user.role] : []);
+    const isSystemAdmin =
+        roles.includes('super_admin') || roles.includes('operator');
+    const canManageMaster =
+        isSystemAdmin || roles.includes('head_of_administration');
 
     const mainNavItems: NavItem[] = [
         {
@@ -79,8 +83,13 @@ export function AppSidebar() {
                   },
               ]
             : []),
-        ...(isAdmin
+        ...(isSystemAdmin
             ? [
+                  {
+                      title: 'Pengguna & Peran',
+                      href: usersIndex(),
+                      icon: ShieldCheck,
+                  },
                   {
                       title: 'Panel Server LAN',
                       href: serverIndex(),
