@@ -46,7 +46,7 @@ Menyelesaikan seluruh modul **Data Master Sekolah** (Periode Akademik, Mata Pela
   - Install `openspout/openspout` (Composer) serta `@tanstack/react-table`, `react-hook-form`, `zod`, `@hookform/resolvers` (npm).
   - **Verifikasi:** `php artisan migrate:fresh --seed`, `php artisan test`, `npm run types:check`, dan `npm run build` lulus.
 
-- [ ] **Task 2: CRUD Periode Akademik & Mata Pelajaran (Backend + UI TanStack Table & RHF+Zod)**
+- [x] **Task 2: CRUD Periode Akademik & Mata Pelajaran (Backend + UI TanStack Table & RHF+Zod)**
   - Buat komponen tabel reusable (`resources/js/components/school/data-table.tsx`) berbasis TanStack Table (search, sort, pagination).
   - Buat `AcademicPeriodController`, `SubjectController`, FormRequest validasi, dan halaman Inertia `master/academic-periods/index.tsx` & `master/subjects/index.tsx`.
   - Tulis feature test `tests/Feature/Master/AcademicPeriodAndSubjectTest.php` (CRUD, aturan 1 periode aktif, RBAC `admin`/`staf_tu` vs `siswa`).
