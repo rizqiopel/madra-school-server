@@ -52,7 +52,7 @@ Menyelesaikan seluruh modul **Data Master Sekolah** (Periode Akademik, Mata Pela
   - Tulis feature test `tests/Feature/Master/AcademicPeriodAndSubjectTest.php` (CRUD, aturan 1 periode aktif, RBAC `admin`/`staf_tu` vs `siswa`).
   - **Verifikasi:** `php artisan test`, `vendor/bin/pint --test`, `npm run types:check`, dan `npm run build` lulus.
 
-- [ ] **Task 3: CRUD Guru, Siswa, Generate Akun Offline & Reset Password**
+- [x] **Task 3: CRUD Guru, Siswa, Generate Akun Offline & Reset Password**
   - Buat `AccountProvisioningService` untuk generate akun login otomatis (single & massal untuk guru/siswa dengan default password terstandar yang ditampilkan sekali ke admin) serta reset password oleh admin/staf TU.
   - Buat `TeacherController`, `StudentController`, FormRequest validasi, dan halaman Inertia `master/teachers/index.tsx` & `master/students/index.tsx`.
   - Tulis feature test `tests/Feature/Master/TeacherAndStudentTest.php` (CRUD, generate akun massal, reset password, proteksi duplikat NISN/username).
