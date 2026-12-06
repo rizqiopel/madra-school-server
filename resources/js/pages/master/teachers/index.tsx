@@ -8,6 +8,7 @@ import { z } from 'zod';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { DataTable } from '@/components/school/data-table';
+import { ExcelImporter } from '@/components/school/excel-importer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -287,6 +288,7 @@ export default function TeachersIndex({ teachers, status }: Props) {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <ExcelImporter type="teachers" label="Guru" />
                     <Button
                         type="button"
                         variant="outline"

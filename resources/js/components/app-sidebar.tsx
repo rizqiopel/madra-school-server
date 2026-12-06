@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Server } from 'lucide-react';
+import {
+    BookOpen,
+    CalendarRange,
+    GraduationCap,
+    LayoutGrid,
+    School,
+    Server,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,12 +21,19 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as periodsIndex } from '@/routes/master/academic-periods';
+import { index as classesIndex } from '@/routes/master/classes';
+import { index as studentsIndex } from '@/routes/master/students';
+import { index as subjectsIndex } from '@/routes/master/subjects';
+import { index as teachersIndex } from '@/routes/master/teachers';
 import { index as serverIndex } from '@/routes/system/server';
 import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const isAdmin = auth?.user?.role === 'admin';
+    const role = auth?.user?.role;
+    const isAdmin = role === 'admin';
+    const canManageMaster = role === 'admin' || role === 'staf_tu';
 
     const mainNavItems: NavItem[] = [
         {
@@ -26,6 +41,35 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        ...(canManageMaster
+            ? [
+                  {
+                      title: 'Periode Akademik',
+                      href: periodsIndex(),
+                      icon: CalendarRange,
+                  },
+                  {
+                      title: 'Mata Pelajaran',
+                      href: subjectsIndex(),
+                      icon: BookOpen,
+                  },
+                  {
+                      title: 'Data Guru',
+                      href: teachersIndex(),
+                      icon: Users,
+                  },
+                  {
+                      title: 'Data Siswa',
+                      href: studentsIndex(),
+                      icon: GraduationCap,
+                  },
+                  {
+                      title: 'Kelas & Rombel',
+                      href: classesIndex(),
+                      icon: School,
+                  },
+              ]
+            : []),
         ...(isAdmin
             ? [
                   {

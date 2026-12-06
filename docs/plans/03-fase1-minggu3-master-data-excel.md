@@ -1,6 +1,6 @@
 # Plan 03: Fase 1 — Minggu 3 (Data Master & Impor/Ekspor Excel)
 
-**Status:** Sedang Dikerjakan  
+**Status:** Selesai  
 **Target Fase:** Fase 1 — Minggu 3  
 **Referensi Blueprint:** Bagian 2.1, 2.2, 5.2, 6, dan 7 (Fase 1 Minggu 3)
 
@@ -64,7 +64,7 @@ Menyelesaikan seluruh modul **Data Master Sekolah** (Periode Akademik, Mata Pela
   - Tulis feature test `tests/Feature/Master/SchoolClassAndEnrollmentTest.php`.
   - **Verifikasi:** `php artisan test`, `vendor/bin/pint --test`, `npm run types:check`, dan `npm run build` lulus.
 
-- [ ] **Task 5: Impor & Ekspor Excel (`.xlsx`) dengan Pratinjau & Validasi Per Baris**
+- [x] **Task 5: Impor & Ekspor Excel (`.xlsx`) dengan Pratinjau & Validasi Per Baris**
   - Buat `App\Services\ExcelMasterService` berbasis `openspout/openspout` untuk:
     - Generate template `.xlsx` (Guru & Siswa).
     - Parse & validasi baris `.xlsx` → mengembalikan ringkasan valid/error per nomor baris untuk pratinjau UI.

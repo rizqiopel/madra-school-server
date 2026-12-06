@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Master\AcademicPeriodController;
+use App\Http\Controllers\Master\MasterExcelController;
 use App\Http\Controllers\Master\SchoolClassController;
 use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\SubjectController;
@@ -52,6 +53,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('classes/{school_class}/enrollments', [SchoolClassController::class, 'enrollments'])->name('classes.enrollments');
         Route::post('classes/{school_class}/enrollments', [SchoolClassController::class, 'storeEnrollments'])->name('classes.enrollments.store');
         Route::delete('classes/{school_class}/enrollments/{enrollment}', [SchoolClassController::class, 'destroyEnrollment'])->name('classes.enrollments.destroy');
+
+        Route::get('excel/{type}/template', [MasterExcelController::class, 'template'])->name('excel.template');
+        Route::get('excel/{type}/export', [MasterExcelController::class, 'export'])->name('excel.export');
+        Route::post('excel/{type}/preview', [MasterExcelController::class, 'preview'])->name('excel.preview');
+        Route::post('excel/{type}/commit', [MasterExcelController::class, 'commit'])->name('excel.commit');
     });
 
     Route::middleware(['role:admin'])->prefix('system')->name('system.')->group(function () {

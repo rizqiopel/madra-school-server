@@ -52,6 +52,15 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Binary sidecar (`bin/frankenphp.exe`, `bin/cloudflared.exe`) dikecualikan dari Git via `.gitignore` dan didokumentasikan di `bin/README.md`.
 - **Alasan:** Menjaga ketergantungan ringan, bebas konflik versi Laravel 13, dan repo Git tetap ramping.
 
+## ADR-008: OpenSpout v5 untuk Excel (`.xlsx`) & TanStack Table v8 + RHF/Zod
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui
+- **Keputusan:**
+  - Menggunakan `openspout/openspout` v5 untuk baca/tulis `.xlsx` (template, pratinjau validasi per baris, impor chunked 100 baris per transaksi SQLite WAL, dan ekspor).
+  - Mengunci `@tanstack/react-table` di `^8` untuk komponen `DataTable` reusable bersama `react-hook-form` + `zod` + `@hookform/resolvers`.
+  - Menamai model Eloquent untuk tabel `classes` sebagai `App\Models\SchoolClass` (menghindari keyword `Class` di PHP).
+- **Alasan:** OpenSpout berbasis streaming sehingga hemat RAM di PC server sekolah (RAM 4 GB) dan kompatibel penuh dengan PHP 8.5; TanStack Table v8 stabil dan konsisten dengan pola shadcn/ui.
+
 ---
 
 ### Template ADR Baru

@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 2 selesai; siap masuk Minggu 3)  
-**Plan Aktif:** [03-fase1-minggu3-master-data-excel.md](./plans/03-fase1-minggu3-master-data-excel.md) *(Draft — menunggu persetujuan user)*
+**Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 3 selesai; siap masuk Minggu 4)  
+**Plan Aktif:** *(Plan 03 selesai — berikutnya buat `docs/plans/04-fase1-minggu4-backup-restore-build-exe.md`)*
 
 ---
 
@@ -30,9 +30,9 @@
   - [x] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama) & `EnsureSchoolConfigured` middleware
   - [x] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
   - [x] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (`/system/server`: deteksi IP LAN, QR Code SVG offline, Start/Stop, ubah port, panduan Firewall)
-- [ ] **Minggu 3 — Data Master & Impor/Ekspor Excel**
-  - [ ] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments`
-  - [ ] Impor/Ekspor Excel dengan pratinjau & validasi error per baris
+- [x] **Minggu 3 — Data Master & Impor/Ekspor Excel**
+  - [x] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments` dengan TanStack Table v8 + React Hook Form + Zod + Provisioning Akun Offline
+  - [x] Impor/Ekspor Excel (`.xlsx` via `openspout/openspout` v5) lengkap dengan template, pratinjau & validasi error per baris
 - [ ] **Minggu 4 — Backup/Restore, Uji LAN & Build `.exe` Pertama**
   - [ ] Backup & Restore `.sqlite` + folder upload via native file dialog
   - [ ] Uji akses simultan (Desktop Admin + 5–10 HP di Wi-Fi LAN)
@@ -56,8 +56,7 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Review & setujui [docs/plans/03-fase1-minggu3-master-data-excel.md](./plans/03-fase1-minggu3-master-data-excel.md).
-2. Eksekusi **Task 1** Plan 03: migrasi 6 tabel Data Master, model Eloquent, dan instalasi `openspout/openspout` + TanStack Table + React Hook Form + Zod.
+1. Buat plan `docs/plans/04-fase1-minggu4-backup-restore-build-exe.md` untuk **Fase 1 Minggu 4**: Fitur Backup & Restore `.sqlite` + folder upload (native file dialog), uji akses simultan LAN, dan build installer Windows `.exe` pertama (`php artisan native:build win`).
 
 ## Blocker / Catatan
 
