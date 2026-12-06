@@ -4,7 +4,7 @@
 
 **Terakhir diperbarui:** 2026-12-06  
 **Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 2 selesai; siap masuk Minggu 3)  
-**Plan Aktif:** *(Plan 02 selesai — berikutnya buat `docs/plans/03-fase1-minggu3-master-data-excel.md`)*
+**Plan Aktif:** [03-fase1-minggu3-master-data-excel.md](./plans/03-fase1-minggu3-master-data-excel.md) *(Draft — menunggu persetujuan user)*
 
 ---
 
@@ -56,8 +56,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/03-fase1-minggu3-master-data-excel.md` untuk **Fase 1 Minggu 3**: CRUD Data Master (Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, `class_enrollments`) + Impor/Ekspor Excel dengan pratinjau & validasi error per baris.
-2. *(Opsional untuk uji LAN nyata)* Unduh `frankenphp.exe` ke folder `bin/` lalu jalankan aplikasi dan klik **Mulai Server LAN** di `/system/server`.
+1. Review & setujui [docs/plans/03-fase1-minggu3-master-data-excel.md](./plans/03-fase1-minggu3-master-data-excel.md).
+2. Eksekusi **Task 1** Plan 03: migrasi 6 tabel Data Master, model Eloquent, dan instalasi `openspout/openspout` + TanStack Table + React Hook Form + Zod.
 
 ## Blocker / Catatan
 
