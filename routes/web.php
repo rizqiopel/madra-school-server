@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Master\AcademicPeriodController;
+use App\Http\Controllers\Master\SchoolClassController;
 use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\SubjectController;
 use App\Http\Controllers\Master\TeacherController;
@@ -43,6 +44,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('students/generate-accounts', [StudentController::class, 'generateAllAccounts'])->name('students.generate-all-accounts');
         Route::post('students/{student}/generate-account', [StudentController::class, 'generateAccount'])->name('students.generate-account');
         Route::post('students/{student}/reset-password', [StudentController::class, 'resetPassword'])->name('students.reset-password');
+
+        Route::get('classes', [SchoolClassController::class, 'index'])->name('classes.index');
+        Route::post('classes', [SchoolClassController::class, 'store'])->name('classes.store');
+        Route::put('classes/{school_class}', [SchoolClassController::class, 'update'])->name('classes.update');
+        Route::delete('classes/{school_class}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
+        Route::get('classes/{school_class}/enrollments', [SchoolClassController::class, 'enrollments'])->name('classes.enrollments');
+        Route::post('classes/{school_class}/enrollments', [SchoolClassController::class, 'storeEnrollments'])->name('classes.enrollments.store');
+        Route::delete('classes/{school_class}/enrollments/{enrollment}', [SchoolClassController::class, 'destroyEnrollment'])->name('classes.enrollments.destroy');
     });
 
     Route::middleware(['role:admin'])->prefix('system')->name('system.')->group(function () {

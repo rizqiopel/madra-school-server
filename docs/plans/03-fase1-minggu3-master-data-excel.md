@@ -58,7 +58,7 @@ Menyelesaikan seluruh modul **Data Master Sekolah** (Periode Akademik, Mata Pela
   - Tulis feature test `tests/Feature/Master/TeacherAndStudentTest.php` (CRUD, generate akun massal, reset password, proteksi duplikat NISN/username).
   - **Verifikasi:** `php artisan test`, `vendor/bin/pint --test`, `npm run types:check`, dan `npm run build` lulus.
 
-- [ ] **Task 4: CRUD Kelas/Rombel & Penempatan Siswa (`class_enrollments`)**
+- [x] **Task 4: CRUD Kelas/Rombel & Penempatan Siswa (`class_enrollments`)**
   - Buat `SchoolClassController` & `ClassEnrollmentController` (CRUD kelas per periode akademik, assign wali kelas, tambah/keluarkan siswa ke kelas dengan validasi unik per periode).
   - Buat halaman Inertia `master/classes/index.tsx` & `master/classes/enrollments.tsx` (atau dialog penempatan siswa massal per kelas).
   - Tulis feature test `tests/Feature/Master/SchoolClassAndEnrollmentTest.php`.
