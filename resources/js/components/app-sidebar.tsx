@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     CalendarRange,
+    DatabaseBackup,
     GraduationCap,
     LayoutGrid,
     School,
@@ -26,6 +27,7 @@ import { index as classesIndex } from '@/routes/master/classes';
 import { index as studentsIndex } from '@/routes/master/students';
 import { index as subjectsIndex } from '@/routes/master/subjects';
 import { index as teachersIndex } from '@/routes/master/teachers';
+import { index as backupsIndex } from '@/routes/system/backups';
 import { index as serverIndex } from '@/routes/system/server';
 import type { Auth, NavItem } from '@/types';
 
@@ -76,6 +78,11 @@ export function AppSidebar() {
                       title: 'Panel Server LAN',
                       href: serverIndex(),
                       icon: Server,
+                  },
+                  {
+                      title: 'Backup & Restore',
+                      href: backupsIndex(),
+                      icon: DatabaseBackup,
                   },
               ]
             : []),

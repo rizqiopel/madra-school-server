@@ -45,7 +45,7 @@ Menyelesaikan penutup **Fase 1 (MVP Core & Fondasi Server)** dengan fitur **Back
   - Tulis feature test `tests/Feature/System/BackupRestoreTest.php` (create zip, validasi file corrupt ditolak, restore memulihkan data yang terhapus + membuat safety backup).
   - **Verifikasi:** `php artisan test` & `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 2: Controller, Native File Dialog & UI Halaman Backup & Restore (`/system/backups`)**
+- [x] **Task 2: Controller, Native File Dialog & UI Halaman Backup & Restore (`/system/backups`)**
   - Buat `app/Http/Controllers/System/BackupController.php` (`index`, `store`, `download`, `destroy`, `restore`, `exportNative`, `importNative` menggunakan `Native\Desktop\Dialog` saat running di desktop NativePHP).
   - Daftarkan route `/system/backups/*` di bawah `role:admin`.
   - Buat halaman Inertia `resources/js/pages/system/backups.tsx` & tambahkan menu **Backup & Restore** di `AppSidebar`.

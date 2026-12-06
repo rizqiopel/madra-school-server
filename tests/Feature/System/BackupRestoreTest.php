@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\System;
 
+use App\Models\User;
 use App\Services\BackupRestoreService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -11,6 +14,8 @@ use Tests\TestCase;
 
 class BackupRestoreTest extends TestCase
 {
+    use RefreshDatabase;
+
     private string $tempDir;
 
     protected function setUp(): void
@@ -78,5 +83,21 @@ class BackupRestoreTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $service->validateBackupFile($badFile);
+    }
+
+    public function test_backup_panel_is_restricted_to_admin_and_rejects_invalid_upload(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $guru = User::factory()->guru()->create();
+
+        $this->actingAs($guru)->get(route('system.backups.index'))->assertForbidden();
+        $this->actingAs($admin)->get(route('system.backups.index'))->assertOk();
+
+        $fakeFile = UploadedFile::fake()->createWithContent('corrupt.zip', 'not-a-valid-backup');
+
+        $this->actingAs($admin)
+            ->post(route('system.backups.restore'), ['backup_file' => $fakeFile])
+            ->assertRedirect(route('system.backups.index'))
+            ->assertSessionHas('error');
     }
 }

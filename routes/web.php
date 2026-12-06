@@ -7,6 +7,7 @@ use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\SubjectController;
 use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Setup\SetupWizardController;
+use App\Http\Controllers\System\BackupController;
 use App\Http\Controllers\System\ServerPanelController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('server/start', [ServerPanelController::class, 'start'])->name('server.start');
         Route::post('server/stop', [ServerPanelController::class, 'stop'])->name('server.stop');
         Route::patch('server/port', [ServerPanelController::class, 'updatePort'])->name('server.port');
+
+        Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('backups', [BackupController::class, 'store'])->name('backups.store');
+        Route::post('backups/export-native', [BackupController::class, 'exportNative'])->name('backups.export-native');
+        Route::post('backups/restore', [BackupController::class, 'restore'])->name('backups.restore');
+        Route::post('backups/import-native', [BackupController::class, 'importNative'])->name('backups.import-native');
+        Route::get('backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::delete('backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
     });
 });
 
