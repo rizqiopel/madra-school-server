@@ -18,12 +18,15 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
     - Tambah tabel pivot `user_roles` (`user_id`, `role_id`) & kolom `users.last_login_at`.
     - Standarisasi 8 role di `UserRole` & `RolePermissionSeeder`: `super_admin`, `headmaster`, `operator`, `head_of_administration`, `teacher`, `treasurer`, `staff`, `siswa` (tetap kompatibel dengan akun `admin` lama melalui migrasi data otomatis ke `super_admin`).
     - Halaman **Manajemen Pengguna & Role** (tambah user, assign multi-role / rangkap jabatan, aktif/nonaktifkan akun, reset password offline).
-  - **Data Siswa Lengkap + Orang Tua/Wali + Soft Delete:**
-    - Tambah kolom `students`: `nik` (dengan pembatasan akses), `tempat_lahir`, `tanggal_lahir`, `agama`, `alamat`, `telepon`, `tanggal_masuk`, `status_masuk`, `deleted_at` (soft delete).
+  - **Data Siswa Lengkap + NISM 18 Digit + Deteksi Umur + Orang Tua/Wali + Soft Delete:**
+    - Tambah kolom `students`: `nism` (18 digit unik — SK Dirjen Pendis No. 363/2017: `12 digit NSM + 2 digit tahun masuk + 4 digit nomor urut`), `nik` (dengan pembatasan akses), `tempat_lahir`, `tanggal_lahir`, `agama`, `alamat`, `telepon`, `tanggal_masuk`, `status_masuk`, `deleted_at` (soft delete).
+    - `NismGeneratorService` untuk generate NISM otomatis (single & massal, tetap mendukung input/impor manual dari EMIS, cek `withTrashed()` agar nomor urut buku induk tidak pernah bentrok).
+    - Deteksi **umur otomatis** siswa dari `tanggal_lahir` (ditampilkan di daftar & halaman detail).
     - Tambah tabel `guardians` & `student_guardians` (`relationship`: Ayah/Ibu/Wali, `is_primary`).
     - Tambah halaman **Detail Siswa** (`/master/students/{student}`: tab Profil, Data Orang Tua/Wali, Riwayat Kelas) serta filter kelas & status di daftar siswa.
-  - **Guru & Tenaga Kependidikan + Riwayat Penugasan + Soft Delete:**
-    - Perluas tabel `teachers` agar mencakup Guru & Tendik: `jenis_kelamin`, `tanggal_lahir`, `email`, `jenis_kepegawaian` (ASN/Non-ASN/GTY/GTT), `jabatan`, `pendidikan`, `alamat`, `deleted_at` (soft delete).
+  - **Guru & Tenaga Kependidikan + Deteksi Umur & Masa Tugas + Riwayat Penugasan + Soft Delete:**
+    - Perluas tabel `teachers` agar mencakup Guru & Tendik: `jenis_kelamin`, `tanggal_lahir`, `tanggal_mulai_tugas` (TMT mulai tercatat sebagai warga madrasah), `email`, `jenis_kepegawaian` (ASN/Non-ASN/GTY/GTT), `jabatan`, `pendidikan`, `alamat`, `deleted_at` (soft delete).
+    - Deteksi otomatis **umur** (dari `tanggal_lahir`) dan **lama pengabdian / masa tugas** di madrasah (dari `tanggal_mulai_tugas`, mis. `5 tahun 4 bulan`), ditampilkan di daftar & halaman detail.
     - Tambah tabel `employee_assignments` (`teacher_id`, `academic_period_id`, `position`, `assignment_type`, `start_date`, `end_date`) + halaman **Detail Pegawai & Riwayat Penugasan**.
   - **Audit Log (`audit_logs`) — Wajib P0:**
     - Tabel `audit_logs` (`user_id`, `action`, `module`, `entity_type`, `entity_id`, `old_values` JSON, `new_values` JSON, `ip_address`, `user_agent`).
@@ -53,17 +56,18 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
   - Perbarui test RBAC & tambah `tests/Feature/System/UserManagementTest.php`.
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 3: Pengayaan Data Siswa (NIK, TTL, Orang Tua/Wali, Soft Delete) & Halaman Detail Siswa**
-  - Migrasi tambah kolom identitas lengkap + `deleted_at` di `students`, serta buat tabel `guardians` & `student_guardians`.
-  - Buat model `Guardian`, relasi `Student::guardians()`, soft delete pada `Student`, dan pembatasan tampil NIK hanya untuk role berwenang (`super_admin`, `operator`, `head_of_administration`).
-  - Perbarui `StudentController`, `ExcelMasterService`, halaman daftar siswa (tambah filter status), dan buat halaman **Detail Siswa** (`master/students/show.tsx`: Profil, Orang Tua/Wali, Riwayat Kelas).
-  - Tulis feature test `tests/Feature/Master/StudentGuardianAndDetailTest.php`.
+- [ ] **Task 3: Pengayaan Data Siswa (NISM 18 Digit, NIK, TTL & Umur, Orang Tua/Wali, Soft Delete) & Detail Siswa**
+  - Migrasi tambah kolom `nism` (18 char unique), identitas lengkap (`nik`, `tempat_lahir`, `tanggal_lahir`, `agama`, `alamat`, `telepon`, `tanggal_masuk`, `status_masuk`), + `deleted_at` di `students`, serta buat tabel `guardians` & `student_guardians`.
+  - Buat `NismGeneratorService` (format 18 digit `NSM12 + YY + 0001`, aman terhadap soft delete & transaksi DB, single & massal, tetap dukung input/impor manual).
+  - Buat model `Guardian`, relasi `Student::guardians()`, soft delete pada `Student`, deteksi umur otomatis dari `tanggal_lahir`, dan pembatasan tampil NIK hanya untuk role berwenang (`super_admin`, `operator`, `head_of_administration`).
+  - Perbarui `StudentController`, `ExcelMasterService`, halaman daftar siswa (filter status, kolom NISM & umur, tombol Generate NISM), dan buat halaman **Detail Siswa** (`master/students/show.tsx`: Profil, Orang Tua/Wali, Riwayat Kelas).
+  - Tulis feature test `tests/Feature/Master/StudentGuardianAndDetailTest.php` (termasuk test `NismGeneratorService` & kalkulasi umur).
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 4: Pengayaan Data Guru & Pegawai (`teachers` + `employee_assignments` + Soft Delete)**
-  - Migrasi tambah kolom kepegawaian + `deleted_at` di `teachers` dan buat tabel `employee_assignments`.
-  - Buat model `EmployeeAssignment`, relasi di `Teacher`, perbarui `TeacherController` & `ExcelMasterService`, dan buat halaman **Detail Pegawai & Riwayat Penugasan** (`master/teachers/show.tsx`).
-  - Tulis feature test `tests/Feature/Master/EmployeeAssignmentTest.php`.
+- [ ] **Task 4: Pengayaan Data Guru & Pegawai (Umur, Mulai Tugas & Lama Pengabdian, `employee_assignments`, Soft Delete)**
+  - Migrasi tambah kolom kepegawaian (`jenis_kelamin`, `tanggal_lahir`, `tanggal_mulai_tugas`, `email`, `jenis_kepegawaian`, `jabatan`, `pendidikan`, `alamat`) + `deleted_at` di `teachers` dan buat tabel `employee_assignments`.
+  - Buat model `EmployeeAssignment`, relasi di `Teacher`, deteksi otomatis **umur** (`tanggal_lahir`) dan **lama pengabdian / masa tugas** (`tanggal_mulai_tugas`), perbarui `TeacherController` & `ExcelMasterService`, dan buat halaman **Detail Pegawai & Riwayat Penugasan** (`master/teachers/show.tsx`).
+  - Tulis feature test `tests/Feature/Master/EmployeeAssignmentTest.php` (termasuk test kalkulasi umur & masa tugas).
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
 - [ ] **Task 5: Audit Log (P0) & Arsip Digital (`document_categories`, `documents`) + Update Sidebar & Dashboard**
