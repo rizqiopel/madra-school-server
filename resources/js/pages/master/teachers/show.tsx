@@ -31,8 +31,10 @@ type TeacherDetail = {
     id: number;
     nip: string | null;
     nuptk: string | null;
+    nik: string | null;
     nama: string;
     jenis_kelamin: string | null;
+    tempat_lahir: string | null;
     tanggal_lahir: string | null;
     umur_label: string | null;
     tanggal_mulai_tugas: string | null;
@@ -40,6 +42,7 @@ type TeacherDetail = {
     telepon: string | null;
     email: string | null;
     jenis_kepegawaian: string | null;
+    kategori_gtk: 'guru' | 'tenaga_kependidikan';
     jabatan: string | null;
     pendidikan: string | null;
     alamat: string | null;
@@ -66,6 +69,7 @@ type Props = {
     teacher: TeacherDetail;
     assignments: AssignmentItem[];
     periods: PeriodOption[];
+    canViewNik: boolean;
     status?: string;
 };
 
@@ -73,6 +77,7 @@ export default function TeacherShowPage({
     teacher,
     assignments,
     periods,
+    canViewNik,
     status,
 }: Props) {
     const [position, setPosition] = useState('');
@@ -126,7 +131,10 @@ export default function TeacherShowPage({
                         {teacher.nama}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        {teacher.jabatan ?? 'Guru / Pegawai'}
+                        {teacher.kategori_gtk === 'tenaga_kependidikan'
+                            ? 'Tenaga Kependidikan'
+                            : 'Guru'}
+                        {teacher.jabatan ? ` • ${teacher.jabatan}` : ''}
                         {teacher.jenis_kepegawaian
                             ? ` • ${teacher.jenis_kepegawaian}`
                             : ''}
@@ -158,6 +166,12 @@ export default function TeacherShowPage({
                         <p className="text-xs text-muted-foreground">NUPTK</p>
                         <p className="font-mono">{teacher.nuptk ?? '—'}</p>
                     </div>
+                    {canViewNik && (
+                        <div>
+                            <p className="text-xs text-muted-foreground">NIK</p>
+                            <p className="font-mono">{teacher.nik ?? '—'}</p>
+                        </div>
+                    )}
                     <div>
                         <p className="text-xs text-muted-foreground">
                             Pendidikan
@@ -166,10 +180,12 @@ export default function TeacherShowPage({
                     </div>
                     <div>
                         <p className="text-xs text-muted-foreground">
-                            Tanggal Lahir &amp; Umur
+                            Tempat, Tanggal Lahir &amp; Umur
                         </p>
                         <p className="font-medium">
-                            {teacher.tanggal_lahir ?? '—'}
+                            {[teacher.tempat_lahir, teacher.tanggal_lahir]
+                                .filter(Boolean)
+                                .join(', ') || '—'}
                             {teacher.umur_label
                                 ? ` (${teacher.umur_label})`
                                 : ''}

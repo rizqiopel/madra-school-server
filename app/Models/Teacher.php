@@ -17,13 +17,16 @@ use Illuminate\Support\Carbon;
  * @property int|null $user_id
  * @property string|null $nip
  * @property string|null $nuptk
+ * @property string|null $nik
  * @property string $nama
  * @property string|null $jenis_kelamin
+ * @property string|null $tempat_lahir
  * @property Carbon|null $tanggal_lahir
  * @property Carbon|null $tanggal_mulai_tugas
  * @property string|null $telepon
  * @property string|null $email
  * @property string|null $jenis_kepegawaian
+ * @property string $kategori_gtk
  * @property string|null $jabatan
  * @property string|null $pendidikan
  * @property string|null $alamat
@@ -34,13 +37,16 @@ use Illuminate\Support\Carbon;
     'user_id',
     'nip',
     'nuptk',
+    'nik',
     'nama',
     'jenis_kelamin',
+    'tempat_lahir',
     'tanggal_lahir',
     'tanggal_mulai_tugas',
     'telepon',
     'email',
     'jenis_kepegawaian',
+    'kategori_gtk',
     'jabatan',
     'pendidikan',
     'alamat',

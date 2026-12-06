@@ -52,8 +52,10 @@ type TeacherItem = {
     id: number;
     nip: string | null;
     nuptk: string | null;
+    nik: string | null;
     nama: string;
     jenis_kelamin: 'L' | 'P' | null;
+    tempat_lahir: string | null;
     tanggal_lahir: string | null;
     umur_tahun: number | null;
     umur_label: string | null;
@@ -62,6 +64,7 @@ type TeacherItem = {
     telepon: string | null;
     email: string | null;
     jenis_kepegawaian: string | null;
+    kategori_gtk: 'guru' | 'tenaga_kependidikan';
     jabatan: string | null;
     pendidikan: string | null;
     alamat: string | null;
@@ -72,19 +75,23 @@ type TeacherItem = {
 
 type Props = {
     teachers: TeacherItem[];
+    canViewNik: boolean;
     status?: string;
 };
 
 const teacherSchema = z.object({
     nip: z.string().max(32).optional(),
     nuptk: z.string().max(32).optional(),
+    nik: z.string().max(16).optional(),
     nama: z.string().min(1, 'Nama guru/pegawai wajib diisi').max(150),
     jenis_kelamin: z.enum(['L', 'P']).optional(),
+    tempat_lahir: z.string().max(100).optional(),
     tanggal_lahir: z.string().optional(),
     tanggal_mulai_tugas: z.string().optional(),
     telepon: z.string().max(32).optional(),
     email: z.string().max(150).optional(),
     jenis_kepegawaian: z.string().max(50).optional(),
+    kategori_gtk: z.enum(['guru', 'tenaga_kependidikan']),
     jabatan: z.string().max(120).optional(),
     pendidikan: z.string().max(100).optional(),
     alamat: z.string().max(500).optional(),
@@ -93,7 +100,11 @@ const teacherSchema = z.object({
 
 type TeacherFormValues = z.infer<typeof teacherSchema>;
 
-export default function TeachersIndex({ teachers, status }: Props) {
+export default function TeachersIndex({
+    teachers,
+    canViewNik,
+    status,
+}: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<TeacherItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
@@ -115,13 +126,16 @@ export default function TeachersIndex({ teachers, status }: Props) {
         defaultValues: {
             nip: '',
             nuptk: '',
+            nik: '',
             nama: '',
             jenis_kelamin: 'L',
+            tempat_lahir: '',
             tanggal_lahir: '',
             tanggal_mulai_tugas: '',
             telepon: '',
             email: '',
             jenis_kepegawaian: 'Non-ASN',
+            kategori_gtk: 'guru',
             jabatan: 'Guru',
             pendidikan: 'S1',
             alamat: '',
@@ -135,13 +149,16 @@ export default function TeachersIndex({ teachers, status }: Props) {
         reset({
             nip: '',
             nuptk: '',
+            nik: '',
             nama: '',
             jenis_kelamin: 'L',
+            tempat_lahir: '',
             tanggal_lahir: '',
             tanggal_mulai_tugas: '',
             telepon: '',
             email: '',
             jenis_kepegawaian: 'Non-ASN',
+            kategori_gtk: 'guru',
             jabatan: 'Guru',
             pendidikan: 'S1',
             alamat: '',
@@ -156,13 +173,16 @@ export default function TeachersIndex({ teachers, status }: Props) {
         reset({
             nip: item.nip ?? '',
             nuptk: item.nuptk ?? '',
+            nik: item.nik ?? '',
             nama: item.nama,
             jenis_kelamin: item.jenis_kelamin ?? 'L',
+            tempat_lahir: item.tempat_lahir ?? '',
             tanggal_lahir: item.tanggal_lahir ?? '',
             tanggal_mulai_tugas: item.tanggal_mulai_tugas ?? '',
             telepon: item.telepon ?? '',
             email: item.email ?? '',
             jenis_kepegawaian: item.jenis_kepegawaian ?? 'Non-ASN',
+            kategori_gtk: item.kategori_gtk ?? 'guru',
             jabatan: item.jabatan ?? '',
             pendidikan: item.pendidikan ?? '',
             alamat: item.alamat ?? '',
@@ -219,7 +239,12 @@ export default function TeachersIndex({ teachers, status }: Props) {
                         {row.original.nama}
                     </Link>
                     <p className="text-xs text-muted-foreground">
-                        {row.original.jabatan ?? 'Guru / Pegawai'}
+                        {row.original.kategori_gtk === 'tenaga_kependidikan'
+                            ? 'Tendik'
+                            : 'Guru'}
+                        {row.original.jabatan
+                            ? ` • ${row.original.jabatan}`
+                            : ''}
                         {row.original.jenis_kepegawaian
                             ? ` • ${row.original.jenis_kepegawaian}`
                             : ''}
@@ -436,6 +461,49 @@ export default function TeachersIndex({ teachers, status }: Props) {
                                 <Input id="nuptk" {...register('nuptk')} />
                                 <InputError message={serverErrors.nuptk} />
                             </div>
+                            {canViewNik ? (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="nik">NIK (16 Digit)</Label>
+                                    <Input
+                                        id="nik"
+                                        maxLength={16}
+                                        {...register('nik')}
+                                    />
+                                    <InputError message={serverErrors.nik} />
+                                </div>
+                            ) : (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="kategori_gtk">
+                                        Kategori GTK *
+                                    </Label>
+                                    <Select
+                                        value={watch('kategori_gtk')}
+                                        onValueChange={(v) =>
+                                            setValue(
+                                                'kategori_gtk',
+                                                v as
+                                                    | 'guru'
+                                                    | 'tenaga_kependidikan',
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger id="kategori_gtk">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="guru">
+                                                Guru
+                                            </SelectItem>
+                                            <SelectItem value="tenaga_kependidikan">
+                                                Tenaga Kependidikan
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div className="grid gap-2">
                                 <Label htmlFor="jenis_kelamin">
                                     Jenis Kelamin
@@ -462,6 +530,46 @@ export default function TeachersIndex({ teachers, status }: Props) {
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="tempat_lahir">
+                                    Tempat Lahir
+                                </Label>
+                                <Input
+                                    id="tempat_lahir"
+                                    placeholder="Kota / Kabupaten"
+                                    {...register('tempat_lahir')}
+                                />
+                            </div>
+                            {canViewNik && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="kategori_gtk_full">
+                                        Kategori GTK *
+                                    </Label>
+                                    <Select
+                                        value={watch('kategori_gtk')}
+                                        onValueChange={(v) =>
+                                            setValue(
+                                                'kategori_gtk',
+                                                v as
+                                                    | 'guru'
+                                                    | 'tenaga_kependidikan',
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger id="kategori_gtk_full">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="guru">
+                                                Guru
+                                            </SelectItem>
+                                            <SelectItem value="tenaga_kependidikan">
+                                                Tenaga Kependidikan
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Master;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\TeacherRequest;
 use App\Models\AcademicPeriod;
@@ -29,8 +30,10 @@ class TeacherController extends Controller
                 'id' => $teacher->id,
                 'nip' => $teacher->nip,
                 'nuptk' => $teacher->nuptk,
+                'nik' => $this->canViewNik($request) ? $teacher->nik : null,
                 'nama' => $teacher->nama,
                 'jenis_kelamin' => $teacher->jenis_kelamin,
+                'tempat_lahir' => $teacher->tempat_lahir,
                 'tanggal_lahir' => $teacher->tanggal_lahir?->format('Y-m-d'),
                 'umur_tahun' => $teacher->ageYears(),
                 'umur_label' => $teacher->ageLabel(),
@@ -39,6 +42,7 @@ class TeacherController extends Controller
                 'telepon' => $teacher->telepon,
                 'email' => $teacher->email,
                 'jenis_kepegawaian' => $teacher->jenis_kepegawaian,
+                'kategori_gtk' => $teacher->kategori_gtk ?? 'guru',
                 'jabatan' => $teacher->jabatan,
                 'pendidikan' => $teacher->pendidikan,
                 'alamat' => $teacher->alamat,
@@ -49,6 +53,7 @@ class TeacherController extends Controller
 
         return Inertia::render('master/teachers/index', [
             'teachers' => $teachers,
+            'canViewNik' => $this->canViewNik($request),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -70,8 +75,10 @@ class TeacherController extends Controller
                 'id' => $teacher->id,
                 'nip' => $teacher->nip,
                 'nuptk' => $teacher->nuptk,
+                'nik' => $this->canViewNik($request) ? $teacher->nik : null,
                 'nama' => $teacher->nama,
                 'jenis_kelamin' => $teacher->jenis_kelamin,
+                'tempat_lahir' => $teacher->tempat_lahir,
                 'tanggal_lahir' => $teacher->tanggal_lahir?->format('Y-m-d'),
                 'umur_label' => $teacher->ageLabel(),
                 'tanggal_mulai_tugas' => $teacher->tanggal_mulai_tugas?->format('Y-m-d'),
@@ -79,12 +86,14 @@ class TeacherController extends Controller
                 'telepon' => $teacher->telepon,
                 'email' => $teacher->email,
                 'jenis_kepegawaian' => $teacher->jenis_kepegawaian,
+                'kategori_gtk' => $teacher->kategori_gtk ?? 'guru',
                 'jabatan' => $teacher->jabatan,
                 'pendidikan' => $teacher->pendidikan,
                 'alamat' => $teacher->alamat,
                 'status' => $teacher->status,
                 'username' => $teacher->user?->username,
             ],
+            'canViewNik' => $this->canViewNik($request),
             'assignments' => $teacher->assignments
                 ->sortByDesc('start_date')
                 ->values()
@@ -105,7 +114,12 @@ class TeacherController extends Controller
 
     public function store(TeacherRequest $request): RedirectResponse
     {
-        Teacher::query()->create($request->validated());
+        $validated = $request->validated();
+        if (! $this->canViewNik($request)) {
+            unset($validated['nik']);
+        }
+
+        Teacher::query()->create($validated);
 
         return redirect()
             ->route('master.teachers.index')
@@ -115,6 +129,10 @@ class TeacherController extends Controller
     public function update(TeacherRequest $request, Teacher $teacher): RedirectResponse
     {
         $validated = $request->validated();
+        if (! $this->canViewNik($request)) {
+            unset($validated['nik']);
+        }
+
         $teacher->update($validated);
 
         if ($teacher->user !== null) {
@@ -213,5 +231,14 @@ class TeacherController extends Controller
         return redirect()
             ->route('master.teachers.index')
             ->with('status', "Kata sandi untuk {$teacher->nama} berhasil diperbarui.");
+    }
+
+    protected function canViewNik(Request $request): bool
+    {
+        return $request->user()?->hasAnyRole([
+            UserRole::SuperAdmin,
+            UserRole::Operator,
+            UserRole::HeadOfAdministration,
+        ]) ?? false;
     }
 }

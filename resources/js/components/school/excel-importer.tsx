@@ -23,9 +23,13 @@ type PreviewResponse = {
     total: number;
     valid_count: number;
     error_count: number;
+    sheets_read: number;
+    detected_format: 'emis' | 'madra';
+    classes_detected: string[];
     valid_rows: Record<string, string | null>[];
     error_rows: {
         row: number;
+        sheet?: string;
         errors: string[];
         raw: Record<string, string>;
     }[];
@@ -135,9 +139,9 @@ export function ExcelImporter({ type, label }: Props) {
                     <DialogHeader>
                         <DialogTitle>Impor Data {label} (.xlsx)</DialogTitle>
                         <DialogDescription>
-                            Unduh template resmi, isi data, lalu unggah untuk
-                            melihat pratinjau validasi per baris sebelum
-                            disimpan.
+                            Mendukung unggah langsung file export{' '}
+                            <strong>EMIS 4.0</strong> (multi-sheet) maupun
+                            template resmi MADRA.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -145,7 +149,11 @@ export function ExcelImporter({ type, label }: Props) {
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3">
                             <div className="flex items-center gap-2 text-sm">
                                 <FileSpreadsheet className="h-4 w-4 text-primary" />
-                                <span>Gunakan template resmi agar kolom sesuai</span>
+                                <span>
+                                    {type === 'students'
+                                        ? 'File EMIS Siswa akan otomatis membuat rombel & menautkan orang tua/wali'
+                                        : 'File EMIS GTK (sheet Guru & Tendik) otomatis dibaca sekaligus'}
+                                </span>
                             </div>
                             <Button variant="outline" size="sm" asChild>
                                 <a href={excelTemplate.url(type)}>
@@ -180,8 +188,15 @@ export function ExcelImporter({ type, label }: Props) {
                         {previewData && (
                             <div className="space-y-3">
                                 <div className="flex flex-wrap items-center gap-2 text-sm">
+                                    <Badge variant="outline">
+                                        Format:{' '}
+                                        {previewData.detected_format === 'emis'
+                                            ? 'EMIS 4.0'
+                                            : 'Template MADRA'}
+                                    </Badge>
                                     <Badge variant="secondary">
-                                        Total: {previewData.total} baris
+                                        {previewData.sheets_read} Sheet •{' '}
+                                        {previewData.total} baris
                                     </Badge>
                                     <Badge>
                                         Valid: {previewData.valid_count}
@@ -193,6 +208,27 @@ export function ExcelImporter({ type, label }: Props) {
                                     )}
                                 </div>
 
+                                {previewData.classes_detected.length > 0 && (
+                                    <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+                                        <p className="mb-1.5 font-medium">
+                                            Rombel terdeteksi (otomatis dibuat
+                                            &amp; diisi pada periode aktif):
+                                        </p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {previewData.classes_detected.map(
+                                                (cls) => (
+                                                    <Badge
+                                                        key={cls}
+                                                        variant="secondary"
+                                                    >
+                                                        {cls}
+                                                    </Badge>
+                                                ),
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
                                 {previewData.error_rows.length > 0 && (
                                     <div className="max-h-48 overflow-y-auto rounded-lg border border-destructive/30 p-3 text-xs">
                                         <p className="mb-2 font-semibold text-destructive">
@@ -200,9 +236,14 @@ export function ExcelImporter({ type, label }: Props) {
                                         </p>
                                         <ul className="space-y-1">
                                             {previewData.error_rows.map(
-                                                (err) => (
-                                                    <li key={err.row}>
+                                                (err, idx) => (
+                                                    <li
+                                                        key={`${err.sheet ?? 'sheet'}-${err.row}-${idx}`}
+                                                    >
                                                         <strong>
+                                                            {err.sheet
+                                                                ? `[${err.sheet}] `
+                                                                : ''}
                                                             Baris {err.row}:
                                                         </strong>{' '}
                                                         {err.errors.join(' ')}

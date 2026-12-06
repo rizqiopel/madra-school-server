@@ -84,6 +84,15 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
      - **Fase 4:** Keuangan Madrasah (BOS/Komite/SPP, Anggaran, Transaksi), Inventaris Sarpras, & Cloudflare Tunnel (`cloudflared`).
 - **Alasan:** Menyatukan kebutuhan nyata tata usaha & administrasi madrasah (tanpa biaya VPS bulanan dan 100% offline-ready) dengan kapabilitas LAN sekolah (Presensi QR & CBT).
 
+## ADR-011: Kompatibilitas Langsung Impor Multi-Sheet EMIS 4.0 (GTK & Siswa)
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui
+- **Keputusan:**
+  - `ExcelMasterService` mendukung dua format secara otomatis (*auto-detect*): template resmi MADRA dan file export langsung **EMIS 4.0** (`Daftar_GTK.xlsx` & `Daftar_Siswa_*.xlsx`) lintas seluruh sheet.
+  - Menambahkan kolom minimal yang relevan pada `teachers` (`nik` dengan proteksi role, `tempat_lahir`, `kategori_gtk` = `guru` | `tenaga_kependidikan`), tanpa menambah kolom operasional EMIS yang tidak dipakai (`penempatan`, `total_jtm`, `email_madrasah_digital`, `kebutuhan_khusus`, `disabilitas`, `nomor_kip_pip`, dan mengabaikan `Password Awal`).
+  - Saat impor siswa EMIS, rombel pada kolom `Tingkat - Rombel` otomatis dibuatkan di `classes` dan siswa langsung didaftarkan ke `class_enrollments` pada periode akademik aktif (kecuali sheet/status `Tanpa Kelas atau Rombel`), serta orang tua/wali (`Ayah`, `Ibu`, `Wali` non-duplikat) otomatis ditautkan ke `guardians`.
+- **Alasan:** Memangkas waktu input awal operator madrasah secara drastis karena file unduhan EMIS dapat langsung diunggah ke MADRA tanpa edit manual di Excel, sambil menjaga skema tetap ramping dan aman.
+
 ---
 
 ### Template ADR Baru
