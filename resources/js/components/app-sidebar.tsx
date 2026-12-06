@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    Building2,
     CalendarRange,
     DatabaseBackup,
     GraduationCap,
@@ -24,6 +25,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as periodsIndex } from '@/routes/master/academic-periods';
 import { index as classesIndex } from '@/routes/master/classes';
+import { edit as institutionEdit } from '@/routes/master/institution';
 import { index as studentsIndex } from '@/routes/master/students';
 import { index as subjectsIndex } from '@/routes/master/subjects';
 import { index as teachersIndex } from '@/routes/master/teachers';
@@ -45,6 +47,11 @@ export function AppSidebar() {
         },
         ...(canManageMaster
             ? [
+                  {
+                      title: 'Identitas Madrasah',
+                      href: institutionEdit(),
+                      icon: Building2,
+                  },
                   {
                       title: 'Periode Akademik',
                       href: periodsIndex(),

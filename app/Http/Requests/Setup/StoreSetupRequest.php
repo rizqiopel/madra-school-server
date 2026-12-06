@@ -15,6 +15,12 @@ class StoreSetupRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->has('nsm')) {
+            $this->merge([
+                'nsm' => $this->filled('nsm') ? preg_replace('/\s+/', '', (string) $this->input('nsm')) : null,
+            ]);
+        }
+
         if ($this->has('admin_username')) {
             $this->merge([
                 'admin_username' => Str::lower(trim((string) $this->input('admin_username'))),
@@ -34,10 +40,12 @@ class StoreSetupRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama_sekolah' => ['required', 'string', 'max:150'],
+            'nama_sekolah' => ['required', 'string', 'max:200'],
+            'nsm' => ['nullable', 'digits:12', Rule::unique('school_profiles', 'nsm')],
             'npsn' => ['required', 'string', 'max:32', Rule::unique('school_profiles', 'npsn')],
-            'jenjang' => ['required', Rule::in(['SD', 'MI', 'SMP', 'MTs', 'SMA', 'MA', 'SMK', 'SLB', 'Lainnya'])],
+            'jenjang' => ['required', Rule::in(['RA', 'MI', 'MTs', 'MA', 'SD', 'SMP', 'SMA', 'SMK', 'SLB', 'Lainnya'])],
             'akreditasi' => ['nullable', Rule::in(['A', 'B', 'C', 'Belum Terakreditasi'])],
+            'status_madrasah' => ['nullable', Rule::in(['Negeri', 'Swasta'])],
             'alamat' => ['nullable', 'string', 'max:500'],
             'telepon' => ['nullable', 'string', 'max:32'],
             'timezone' => ['required', Rule::in(['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'])],

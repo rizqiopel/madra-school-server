@@ -8,21 +8,39 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $id
  * @property string $nama_sekolah
+ * @property string|null $nsm
  * @property string $npsn
  * @property string $jenjang
  * @property string|null $akreditasi
+ * @property string $status_madrasah
+ * @property string|null $nama_kepala_madrasah
  * @property string|null $alamat
+ * @property string|null $desa
+ * @property string|null $kecamatan
+ * @property string|null $kabupaten
+ * @property string|null $provinsi
+ * @property string|null $kode_pos
  * @property string|null $telepon
+ * @property string|null $email
  * @property string $timezone
  * @property string|null $logo_path
  */
 #[Fillable([
     'nama_sekolah',
+    'nsm',
     'npsn',
     'jenjang',
     'akreditasi',
+    'status_madrasah',
+    'nama_kepala_madrasah',
     'alamat',
+    'desa',
+    'kecamatan',
+    'kabupaten',
+    'provinsi',
+    'kode_pos',
     'telepon',
+    'email',
     'timezone',
     'logo_path',
 ])]
@@ -31,5 +49,14 @@ class SchoolProfile extends Model
     public static function current(): ?self
     {
         return self::query()->first();
+    }
+
+    public function logoUrl(): ?string
+    {
+        if (! $this->logo_path) {
+            return null;
+        }
+
+        return route('institution.logo', ['v' => $this->updated_at?->timestamp ?? 1]);
     }
 }

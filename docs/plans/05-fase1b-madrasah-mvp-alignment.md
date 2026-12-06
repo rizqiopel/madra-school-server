@@ -1,6 +1,6 @@
 # Plan 05: Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Madrasah Management System)
 
-**Status:** Draft (Menunggu Persetujuan User)  
+**Status:** Sedang Dikerjakan  
 **Target Fase:** Fase 1B — Pengayaan Fondasi MVP sebelum Fase 2  
 **Referensi:** `docs/DECISIONS.md` (ADR-010), Product Blueprint v1.0, & Technical Architecture v1.1
 
@@ -43,7 +43,7 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
 
 ## Daftar Task
 
-- [ ] **Task 1: Identitas Madrasah (NSM, Alamat Lengkap, Logo, Halaman Edit) & Branding MADRA**
+- [x] **Task 1: Identitas Madrasah (NSM, Alamat Lengkap, Logo, Halaman Edit) & Branding MADRA**
   - Migrasi tambah kolom madrasah di `school_profiles` (`nsm`, `desa`, `kecamatan`, `kabupaten`, `provinsi`, `kode_pos`, `email`, `status_madrasah`, `nama_kepala_madrasah`).
   - Perbarui `SetupWizardController` + `setup/index.tsx` (termasuk input NSM & status madrasah) dan buat `InstitutionController` + halaman `master/institution/edit.tsx` (termasuk upload logo ke `uploads/public/logo`).
   - Tulis feature test `tests/Feature/Master/InstitutionProfileTest.php`.

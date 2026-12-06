@@ -44,9 +44,13 @@ class HandleInertiaRequests extends Middleware
             'name' => $school?->nama_sekolah ?? config('app.name'),
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
+                'nsm' => $school->nsm,
                 'npsn' => $school->npsn,
                 'jenjang' => $school->jenjang,
+                'status_madrasah' => $school->status_madrasah,
+                'nama_kepala_madrasah' => $school->nama_kepala_madrasah,
                 'timezone' => $school->timezone,
+                'logo_url' => $school->logoUrl(),
             ] : null,
             'auth' => [
                 'user' => $request->user(),

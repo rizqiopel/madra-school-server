@@ -37,9 +37,11 @@ export default function SetupWizard({
 
     const { data, setData, post, processing, errors } = useForm({
         nama_sekolah: '',
+        nsm: '',
         npsn: '',
-        jenjang: 'SMA',
+        jenjang: 'MTs',
         akreditasi: 'A',
+        status_madrasah: 'Swasta',
         alamat: '',
         telepon: '',
         timezone: 'Asia/Jakarta',
@@ -84,12 +86,12 @@ export default function SetupWizard({
                         )}
                     </div>
                     <h1 className="text-xl font-semibold tracking-tight">
-                        Setup Awal MADRA School Server
+                        Setup Awal MADRA — Madrasah Management System
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         {step === 1
-                            ? 'Langkah 1 dari 2: Lengkapi identitas dan zona waktu sekolah.'
-                            : 'Langkah 2 dari 2: Buat akun Super Admin pertama untuk mengelola server.'}
+                            ? 'Langkah 1 dari 2: Lengkapi identitas madrasah (NSM/NPSN) dan zona waktu.'
+                            : 'Langkah 2 dari 2: Buat akun Super Admin pertama untuk mengelola MADRA.'}
                     </p>
                 </div>
 
@@ -143,6 +145,21 @@ export default function SetupWizard({
 
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="grid gap-2">
+                                    <Label htmlFor="nsm">
+                                        NSM (12 Digit — Opsional)
+                                    </Label>
+                                    <Input
+                                        id="nsm"
+                                        maxLength={12}
+                                        value={data.nsm}
+                                        onChange={(e) =>
+                                            setData('nsm', e.target.value)
+                                        }
+                                        placeholder="121235040001"
+                                    />
+                                    <InputError message={errors.nsm} />
+                                </div>
+                                <div className="grid gap-2">
                                     <Label htmlFor="npsn">NPSN *</Label>
                                     <Input
                                         id="npsn"
@@ -150,12 +167,14 @@ export default function SetupWizard({
                                         onChange={(e) =>
                                             setData('npsn', e.target.value)
                                         }
-                                        placeholder="Contoh: 20100001"
+                                        placeholder="Contoh: 20581234"
                                         required
                                     />
                                     <InputError message={errors.npsn} />
                                 </div>
+                            </div>
 
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="jenjang">Jenjang *</Label>
                                     <Select
@@ -179,6 +198,29 @@ export default function SetupWizard({
                                         </SelectContent>
                                     </Select>
                                     <InputError message={errors.jenjang} />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="status_madrasah">
+                                        Status Lembaga
+                                    </Label>
+                                    <Select
+                                        value={data.status_madrasah}
+                                        onValueChange={(value) =>
+                                            setData('status_madrasah', value)
+                                        }
+                                    >
+                                        <SelectTrigger id="status_madrasah">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Swasta">
+                                                Swasta
+                                            </SelectItem>
+                                            <SelectItem value="Negeri">
+                                                Negeri
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
 

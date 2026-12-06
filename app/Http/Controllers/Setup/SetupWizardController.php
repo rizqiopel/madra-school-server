@@ -24,8 +24,9 @@ class SetupWizardController extends Controller
         }
 
         return Inertia::render('setup/index', [
-            'jenjangOptions' => ['SD', 'MI', 'SMP', 'MTs', 'SMA', 'MA', 'SMK', 'SLB', 'Lainnya'],
+            'jenjangOptions' => ['RA', 'MI', 'MTs', 'MA', 'SD', 'SMP', 'SMA', 'SMK', 'SLB', 'Lainnya'],
             'akreditasiOptions' => ['A', 'B', 'C', 'Belum Terakreditasi'],
+            'statusOptions' => ['Negeri', 'Swasta'],
             'timezoneOptions' => [
                 ['value' => 'Asia/Jakarta', 'label' => 'WIB — Asia/Jakarta (UTC+7)'],
                 ['value' => 'Asia/Makassar', 'label' => 'WITA — Asia/Makassar (UTC+8)'],
@@ -47,9 +48,11 @@ class SetupWizardController extends Controller
 
             SchoolProfile::query()->create([
                 'nama_sekolah' => $validated['nama_sekolah'],
+                'nsm' => $validated['nsm'] ?? null,
                 'npsn' => $validated['npsn'],
                 'jenjang' => $validated['jenjang'],
                 'akreditasi' => $validated['akreditasi'] ?? null,
+                'status_madrasah' => $validated['status_madrasah'] ?? 'Swasta',
                 'alamat' => $validated['alamat'] ?? null,
                 'telepon' => $validated['telepon'] ?? null,
                 'timezone' => $validated['timezone'],

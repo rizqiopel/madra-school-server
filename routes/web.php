@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicPeriodController;
+use App\Http\Controllers\Master\InstitutionController;
 use App\Http\Controllers\Master\MasterExcelController;
 use App\Http\Controllers\Master\SchoolClassController;
 use App\Http\Controllers\Master\StudentController;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/setup', [SetupWizardController::class, 'index'])->name('setup.index');
 Route::post('/setup', [SetupWizardController::class, 'store'])->name('setup.store');
+Route::get('/institution/logo', [InstitutionController::class, 'logo'])->name('institution.logo');
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -21,6 +23,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::middleware(['role:admin,staf_tu'])->prefix('master')->name('master.')->group(function () {
+        Route::get('institution', [InstitutionController::class, 'edit'])->name('institution.edit');
+        Route::post('institution', [InstitutionController::class, 'update'])->name('institution.update');
+
         Route::get('academic-periods', [AcademicPeriodController::class, 'index'])->name('academic-periods.index');
         Route::post('academic-periods', [AcademicPeriodController::class, 'store'])->name('academic-periods.store');
         Route::put('academic-periods/{academic_period}', [AcademicPeriodController::class, 'update'])->name('academic-periods.update');
