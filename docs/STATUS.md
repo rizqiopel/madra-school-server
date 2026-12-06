@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1 selesai (MVP Core siap uji LAN & build `.exe`) — siap masuk **Fase 2 — Operasional Harian Sekolah (Minggu 5–7)**  
-**Plan Aktif:** *(Plan 04 selesai — berikutnya buat `docs/plans/05-fase2-presensi-qr-jadwal.md` atau jalankan build `.exe`)*
+**Fase Aktif:** Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Madrasah Management System, ADR-010)  
+**Plan Aktif:** [05-fase1b-madrasah-mvp-alignment.md](./plans/05-fase1b-madrasah-mvp-alignment.md) *(Draft — menunggu persetujuan user)*
 
 ---
 
@@ -38,26 +38,33 @@
   - [x] Dashboard Ringkasan Sekolah (`/dashboard`) dengan data nyata & aksi cepat sesuai role
   - [x] Checklist uji LAN simultan & build Windows `.exe` ([TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md)) — build pertama berhasil (`nativephp/electron/dist/MADRA School Server-0.1.0-setup.exe`, 143.87 MB)
 
-### Fase 2 — Operasional Harian Sekolah (Minggu 5–7)
-- [ ] Presensi Siswa & Guru (QR card, `@zxing/browser`, jam masuk/telat, hari libur, rekap)
-- [ ] Jadwal Pelajaran & Pengumuman berbasis role
+### Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Plan 05)
+- [ ] Identitas Madrasah lengkap (NSM, alamat terstruktur, kepala madrasah, logo, halaman edit)
+- [ ] Multi-Role RBAC 8 role madrasah (`user_roles` M:N) & Manajemen Pengguna/Role
+- [ ] Data Siswa lengkap (NIK terproteksi, TTL, Orang Tua/Wali, soft delete, Detail Siswa)
+- [ ] Data Guru & Pegawai + Riwayat Penugasan (`employee_assignments`) + soft delete
+- [ ] Audit Log (`audit_logs`) & Arsip Digital (`document_categories`, `documents`)
 
-### Fase 3 — Akademik, LMS & CBT (Minggu 8–11)
-- [ ] Bank Soal & Ujian CBT (impor soal, timer, acak, auto-save, log pindah tab)
-- [ ] LMS Ringan (materi & tugas)
-- [ ] Penilaian Kurikulum Merdeka, Rapor & Kenaikan Kelas massal
+### Fase 2 — Administrasi & Persuratan TU
+- [ ] Surat Masuk, Surat Keluar (penomoran otomatis + template + PDF), Disposisi Kepala Madrasah
+- [ ] Layanan Surat (Surat Aktif, Keterangan, Tugas) & Agenda Kegiatan Madrasah
 
-### Fase 4 — Administrasi & Akses Internet (Minggu 12–14)
-- [ ] Keuangan / SPP (jenis tagihan, generate massal, pembayaran, kwitansi, laporan)
-- [ ] Persuratan & modul tambahan (perpustakaan/koperasi/ekskul)
+### Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian
+- [ ] Jadwal Pelajaran, Pembagian Tugas Mengajar & Presensi QR Siswa/Guru (`@zxing/browser`)
+- [ ] Bank Soal & Ujian CBT + LMS Ringan
+- [ ] Penilaian, Rapor, Kenaikan Kelas Massal & Cuti/Izin Pegawai
+
+### Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet
+- [ ] Keuangan Madrasah (Sumber Dana BOS/Komite/SPP, Anggaran, Transaksi + Bukti, Laporan)
+- [ ] Inventaris Sarpras (Barang, Lokasi, Peminjaman, Pemeliharaan)
 - [ ] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel)
 
 ---
 
 ## Next Step (Langkah Berikutnya)
 
-1. *(Opsional)* Uji langsung di desktop (`php artisan native:run`) atau jalankan build installer Windows pertama (`php artisan native:build win`) mengikuti [docs/TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
-2. Buat plan `docs/plans/05-fase2-presensi-qr-jadwal.md` untuk memulai **Fase 2 — Operasional Harian Sekolah** (Presensi QR Siswa & Guru dengan `@zxing/browser`, aturan jam masuk/telat, hari libur, rekap bulanan, Jadwal Pelajaran, dan Pengumuman).
+1. Review & setujui [docs/plans/05-fase1b-madrasah-mvp-alignment.md](./plans/05-fase1b-madrasah-mvp-alignment.md).
+2. Eksekusi **Task 1** Plan 05: Identitas Madrasah lengkap (NSM, alamat terstruktur, kepala madrasah, logo, halaman edit) & branding MADRA.
 
 ## Blocker / Catatan
 

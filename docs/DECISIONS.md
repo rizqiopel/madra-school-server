@@ -70,6 +70,20 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Integrasi `Native\Desktop\Dialog` di desktop NativePHP dengan fallback download/upload HTTP untuk akses browser LAN.
 - **Alasan:** Menghindari error file-lock Windows saat menimpa `.sqlite`, memastikan data sekolah aman jika file backup korup, dan menjaga ukuran installer tetap ringan.
 
+## ADR-010: Penyelarasan Produk MADRA — Madrasah Management System (Local-First + Roadmap Gabungan)
+- **Tanggal:** 2026-12-06
+- **Status:** Disetujui
+- **Keputusan:**
+  1. **Identitas Produk:** Dikunci sebagai **MADRA — Madrasah Management System** (*Manage Smarter. Educate Better.*), dengan target penggunaan awal **MTs Darussalam Ariyojeding – Rejotangan**.
+  2. **Arsitektur Tetap Local-First Desktop:** Tetap menggunakan NativePHP Desktop (`.exe`) + SQLite WAL + FrankenPHP LAN (`0.0.0.0:3001`), namun seluruh migrasi dan query Eloquent wajib dijaga portable agar sewaktu-waktu dapat dipindah ke PostgreSQL Cloud tanpa bongkar skema.
+  3. **Multi-Role RBAC Madrasah:** Memperluas RBAC menjadi relasi M:N (`user_roles`) dengan 8 role terstandar: `super_admin`, `headmaster` (Kepala Madrasah), `operator`, `head_of_administration` (Kepala TU), `teacher` (Guru/Wali Kelas), `treasurer` (Bendahara), `staff` (Staf Administrasi), dan `siswa` (untuk Presensi QR & CBT).
+  4. **Roadmap Gabungan:**
+     - **Fase 1B (Plan 05):** Pengayaan MVP Madrasah (Identitas Madrasah + NSM, Multi-Role & Manajemen User, Siswa Lengkap + Orang Tua/Wali + Soft Delete, Pegawai/Guru + Riwayat Penugasan, Audit Log, Arsip Digital).
+     - **Fase 2:** Administrasi & Persuratan TU (Surat Masuk, Surat Keluar PDF, Disposisi, Layanan Surat, Agenda).
+     - **Fase 3:** Akademik, Presensi QR (`@zxing/browser`), CBT/LMS Ringan, Penilaian/Rapor, & Kepegawaian.
+     - **Fase 4:** Keuangan Madrasah (BOS/Komite/SPP, Anggaran, Transaksi), Inventaris Sarpras, & Cloudflare Tunnel (`cloudflared`).
+- **Alasan:** Menyatukan kebutuhan nyata tata usaha & administrasi madrasah (tanpa biaya VPS bulanan dan 100% offline-ready) dengan kapabilitas LAN sekolah (Presensi QR & CBT).
+
 ---
 
 ### Template ADR Baru

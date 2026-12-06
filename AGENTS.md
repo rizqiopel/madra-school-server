@@ -16,7 +16,7 @@ Sebelum menulis kode, membuat rencana, atau mengubah konfigurasi, baca secara be
 
 ## 2. Ringkasan Proyek & Batasan Arsitektur (Non-Negotiable)
 
-- **Produk:** All-in-One **Local-First School Server & LMS** berbasis Desktop (`.exe`) yang melayani admin di PC server sekaligus multi-user guru & siswa via Wi-Fi LAN sekolah (dan opsional internet via Cloudflare Tunnel).
+- **Produk:** **MADRA — Madrasah Management System** (*Manage Smarter. Educate Better.*), All-in-One **Local-First Desktop Server (`.exe`)** untuk administrasi, tata usaha, akademik, presensi QR, CBT, keuangan, dan arsip madrasah via PC server & Wi-Fi LAN (serta opsional Cloudflare Tunnel).
 - **Tech Stack Utama:**
   - Backend: **Laravel 13** + **Laravel Fortify** + **NativePHP (Desktop / Electron)**
   - Frontend: **Inertia.js** + **React 19** + **TypeScript** + **Tailwind CSS v4** + **shadcn/ui (Radix UI)**
@@ -30,7 +30,7 @@ Sebelum menulis kode, membuat rencana, atau mengubah konfigurasi, baca secara be
   3. **Jangan Pakai `php artisan serve` untuk LAN:** Gunakan binary sidecar **FrankenPHP** untuk akses multi-user LAN agar request paralel tidak saling antre.
   4. **Data Persisten di `userData`:** `database.sqlite`, `uploads/`, dan `backups/` wajib disimpan di direktori `userData` NativePHP (di luar folder instalasi aplikasi) agar aman saat update `.exe`.
   5. **Lokalisasi & Ringan untuk HP Siswa:** Bahasa default **Bahasa Indonesia (`id`)**, timezone mengikuti lokasi sekolah (`Asia/Jakarta` / `Asia/Makassar` / `Asia/Jayapura`). UI klien (presensi, CBT) harus ringan, mobile-first, dan minim animasi berat.
-  6. **RBAC Sejak Awal:** Role inti adalah `admin`, `kepala_sekolah`, `guru`, `staf_tu`, dan `siswa`.
+  6. **RBAC Multi-Role Madrasah:** Role inti adalah `super_admin`, `headmaster`, `operator`, `head_of_administration`, `teacher`, `treasurer`, `staff`, dan `siswa` (mendukung multi-role `user_roles` untuk rangkap jabatan staf madrasah). Data inti (siswa, pegawai, surat, transaksi) menggunakan **soft delete** dan **audit log**.
 
 ---
 
