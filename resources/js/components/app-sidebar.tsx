@@ -2,13 +2,19 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     Building2,
+    CalendarDays,
     CalendarRange,
+    ClipboardList,
     DatabaseBackup,
     FileArchive,
+    FileCheck2,
+    FileText,
     GraduationCap,
     History,
     LayoutGrid,
+    Mail,
     School,
+    Send,
     Server,
     ShieldCheck,
     Users,
@@ -47,6 +53,10 @@ export function AppSidebar() {
     const canViewAudit = isSystemAdmin || roles.includes('headmaster');
     const canManageMaster =
         isSystemAdmin || roles.includes('head_of_administration');
+    const canManageCorrespondence =
+        canManageMaster ||
+        roles.includes('headmaster') ||
+        roles.includes('staff');
     const isStaffMember = !roles.every((r) => r === 'siswa');
 
     const utamaItems: NavItem[] = [
@@ -91,6 +101,55 @@ export function AppSidebar() {
               },
           ]
         : [];
+
+    const administrasiItems: NavItem[] = [
+        ...(canManageCorrespondence
+            ? [
+                  {
+                      title: 'Surat Masuk',
+                      href: '/administration/incoming-letters',
+                      icon: Mail,
+                  },
+              ]
+            : []),
+        ...(isStaffMember
+            ? [
+                  {
+                      title: 'Disposisi',
+                      href: '/administration/dispositions',
+                      icon: ClipboardList,
+                  },
+              ]
+            : []),
+        ...(canManageCorrespondence
+            ? [
+                  {
+                      title: 'Surat Keluar',
+                      href: '/administration/outgoing-letters',
+                      icon: Send,
+                  },
+              ]
+            : []),
+        {
+            title: 'Layanan Surat',
+            href: '/administration/letter-requests',
+            icon: FileCheck2,
+        },
+        ...(canManageCorrespondence
+            ? [
+                  {
+                      title: 'Kop & Template Surat',
+                      href: '/administration/templates',
+                      icon: FileText,
+                  },
+              ]
+            : []),
+        {
+            title: 'Agenda Kegiatan',
+            href: '/administration/agendas',
+            icon: CalendarDays,
+        },
+    ];
 
     const arsipItems: NavItem[] = isStaffMember
         ? [
@@ -149,6 +208,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain label="Utama" items={utamaItems} />
+                <NavMain label="Administrasi TU" items={administrasiItems} />
                 <NavMain label="Data Master" items={masterItems} />
                 <NavMain label="Arsip & Dokumen" items={arsipItems} />
                 <NavMain label="Sistem & Server" items={systemItems} />

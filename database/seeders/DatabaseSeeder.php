@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolePermissionSeeder::class,
             DocumentCategorySeeder::class,
+            LetterDefaultsSeeder::class,
         ]);
     }
 }

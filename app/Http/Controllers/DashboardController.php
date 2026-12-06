@@ -6,6 +6,11 @@ use App\Enums\UserRole;
 use App\Models\AcademicPeriod;
 use App\Models\AuditLog;
 use App\Models\Document;
+use App\Models\IncomingLetter;
+use App\Models\LetterDisposition;
+use App\Models\LetterRequest;
+use App\Models\OutgoingLetter;
+use App\Models\SchoolAgenda;
 use App\Models\SchoolClass;
 use App\Models\SchoolProfile;
 use App\Models\Student;
@@ -58,6 +63,57 @@ class DashboardController extends Controller
                 ->all();
         }
 
+        $allowedAgendaVisibilities = ['all'];
+        if ($user && ! $user->hasRole(UserRole::Siswa)) {
+            $allowedAgendaVisibilities = $user->hasAnyRole([
+                UserRole::SuperAdmin,
+                UserRole::Headmaster,
+                UserRole::Operator,
+                UserRole::HeadOfAdministration,
+                UserRole::Staff,
+            ]) ? ['all', 'staff_only', 'leaders_only'] : ['all', 'staff_only'];
+        }
+
+        $upcomingAgendas = SchoolAgenda::query()
+            ->whereIn('visibility', $allowedAgendaVisibilities)
+            ->where('start_at', '>=', now()->startOfDay())
+            ->orderBy('start_at')
+            ->limit(5)
+            ->get()
+            ->map(fn (SchoolAgenda $a): array => [
+                'id' => $a->id,
+                'title' => $a->title,
+                'category' => $a->category,
+                'start_display' => $a->start_at->format('d/m/Y H:i'),
+                'location' => $a->location,
+            ])
+            ->all();
+
+        $pendingDispositions = $user && ! $user->hasRole(UserRole::Siswa)
+            ? LetterDisposition::query()
+                ->where('to_user_id', $user->id)
+                ->where('status', '!=', 'completed')
+                ->count()
+            : 0;
+
+        $pendingLetterRequests = $user && $user->hasAnyRole([
+            UserRole::SuperAdmin,
+            UserRole::Headmaster,
+            UserRole::Operator,
+            UserRole::HeadOfAdministration,
+            UserRole::Staff,
+        ])
+            ? LetterRequest::query()->where('status', 'pending')->count()
+            : 0;
+
+        $monthStart = now()->startOfMonth()->toDateString();
+        $administrationStats = [
+            'incoming_month' => IncomingLetter::query()->where('received_date', '>=', $monthStart)->count(),
+            'outgoing_month' => OutgoingLetter::query()->where('letter_date', '>=', $monthStart)->count(),
+            'pending_dispositions' => $pendingDispositions,
+            'pending_requests' => $pendingLetterRequests,
+        ];
+
         return Inertia::render('dashboard', [
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
@@ -82,6 +138,8 @@ class DashboardController extends Controller
                 'active_users' => User::query()->where('is_active', true)->count(),
             ],
             'lan' => $lanInfo,
+            'administrationStats' => $administrationStats,
+            'upcomingAgendas' => $upcomingAgendas,
             'recentActivities' => $recentActivities,
             'status' => $request->session()->get('status'),
         ]);

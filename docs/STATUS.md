@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-07  
-**Fase Aktif:** Fase 1B + Penyesuaian EMIS & UX Madrasah selesai (MVP MADRA Lengkap) — siap masuk **Fase 2 — Administrasi & Persuratan TU**  
-**Plan Aktif:** *(Plan 07 Penyempurnaan UX Madrasah selesai — berikutnya buat `docs/plans/08-fase2-administrasi-persuratan-tu.md`)*
+**Fase Aktif:** Fase 2 — Administrasi & Persuratan TU **Selesai** — siap masuk **Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian**  
+**Plan Aktif:** *(Plan 08 Fase 2 Administrasi & Persuratan TU selesai — berikutnya buat `docs/plans/09-fase3-akademik-presensi-qr.md`)*
 
 ---
 
@@ -47,9 +47,9 @@
 - [x] Penyesuaian Impor Excel EMIS 4.0 (Plan 06): penambahan `nik` (terproteksi), `tempat_lahir`, `kategori_gtk` pada GTK; pembacaan multi-sheet EMIS (`Daftar_GTK.xlsx` & `Daftar_Siswa_*.xlsx`), sanitasi format EMIS, auto-create kelas + `class_enrollments`, dan auto-link `guardians` (64/64 test lulus)
 - [x] Penyempurnaan UX Madrasah & White-Label Branding (Plan 07): Landing Page pra-setup, logo madrasah menggantikan branding MADRA (sidebar, login, favicon, setup upload), jenjang khusus madrasah (`RA`/`MI`/`MTs`/`MA`/`MAK`), integrasi Kepala Madrasah & Pengguna/Peran dengan Data Guru, tingkat kelas dinamis per jenjang, Ekspor/Impor Excel & preset kurikulum Mata Pelajaran Kemenag (KMA 450/2024 & 1503/2025), status Lulus/Mutasi siswa (+ lulus massal per rombel) & Pensiun/Mutasi guru, serta sidebar dikelompokkan per modul (69/69 test lulus)
 
-### Fase 2 — Administrasi & Persuratan TU
-- [ ] Surat Masuk, Surat Keluar (penomoran otomatis + template + PDF), Disposisi Kepala Madrasah
-- [ ] Layanan Surat (Surat Aktif, Keterangan, Tugas) & Agenda Kegiatan Madrasah
+### Fase 2 — Administrasi & Persuratan TU (Plan 08 — Selesai)
+- [x] Surat Masuk (`incoming_letters`), Disposisi Kepala Madrasah (`letter_dispositions` + cetak Lembar Disposisi), Surat Keluar (`outgoing_letters` dengan penomoran otomatis Kemenag + 6 template bawaan + Kop Surat Dinamis Negeri/Swasta + PDF offline DomPDF + QR verifikasi + 1-klik simpan ke Arsip Digital)
+- [x] Layanan Surat (`letter_requests`: penerbitan cepat TU & pengajuan mandiri Siswa/Guru via LAN) & Agenda Kegiatan Madrasah (`school_agendas` bervisibilitas role + ringkasan di Dashboard) — 78/78 test lulus, PHPStan 0 error pada modul Fase 2, `tsc --noEmit` & `npm run build` bersih
 
 ### Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian
 - [ ] Jadwal Pelajaran, Pembagian Tugas Mengajar & Presensi QR Siswa/Guru (`@zxing/browser`)
@@ -61,12 +61,16 @@
 - [ ] Inventaris Sarpras (Barang, Lokasi, Peminjaman, Pemeliharaan)
 - [ ] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel)
 
+### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi)
+- [ ] Pengaturan Provider AI Pluggable (Cloud BYOK & Local LLM OpenAI-compatible / Ollama) dengan mode default nonaktif (100% offline-first)
+- [ ] Asisten Data & Produktivitas berbasis Tool Calling RBAC-aware + Redaksi PII + Human-in-the-Loop (draft surat dinas, ringkasan disposisi, draf soal CBT, tanya-jawab data madrasah & arsip)
+
 ---
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/08-fase2-administrasi-persuratan-tu.md` untuk memulai **Fase 2 — Administrasi & Persuratan TU** (Surat Masuk, Surat Keluar dengan penomoran otomatis + template + PDF, Disposisi Kepala Madrasah, Layanan Surat, dan Agenda Kegiatan).
-2. *(Opsional)* Bangun ulang installer Windows `.exe` (`php artisan native:build win x64`) jika ingin menguji versi MVP MADRA lengkap di PC desktop sekarang.
+1. Buat plan `docs/plans/09-fase3-akademik-presensi-qr.md` untuk memulai **Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian** (Jadwal Pelajaran, Pembagian Tugas Mengajar, Presensi QR Siswa/Guru dengan `@zxing/browser`, dst.).
+2. *(Opsional)* Bangun ulang installer Windows `.exe` (`php artisan native:build win x64`) untuk menguji versi MADRA dengan modul Fase 2 lengkap di PC desktop.
 
 ## Blocker / Catatan
 

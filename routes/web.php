@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Administration\IncomingLetterController;
+use App\Http\Controllers\Administration\LetterDispositionController;
+use App\Http\Controllers\Administration\LetterRequestController;
+use App\Http\Controllers\Administration\LetterTemplateController;
+use App\Http\Controllers\Administration\OutgoingLetterController;
+use App\Http\Controllers\Administration\SchoolAgendaController;
 use App\Http\Controllers\Archive\DocumentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicPeriodController;
@@ -109,6 +115,55 @@ Route::middleware(['auth'])->group(function () {
         Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
         Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
         Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+    });
+
+    Route::prefix('administration')->name('administration.')->group(function () {
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff'])->group(function () {
+            Route::get('incoming-letters', [IncomingLetterController::class, 'index'])->name('incoming-letters.index');
+            Route::post('incoming-letters', [IncomingLetterController::class, 'store'])->name('incoming-letters.store');
+            Route::post('incoming-letters/{incoming_letter}', [IncomingLetterController::class, 'update'])->name('incoming-letters.update');
+            Route::delete('incoming-letters/{incoming_letter}', [IncomingLetterController::class, 'destroy'])->name('incoming-letters.destroy');
+            Route::post('incoming-letters/{incoming_letter}/dispositions', [LetterDispositionController::class, 'store'])->name('incoming-letters.dispositions.store');
+
+            Route::get('templates', [LetterTemplateController::class, 'index'])->name('templates.index');
+            Route::post('templates/seed-defaults', [LetterTemplateController::class, 'seedDefaults'])->name('templates.seed-defaults');
+            Route::post('templates/classifications', [LetterTemplateController::class, 'storeClassification'])->name('templates.classifications.store');
+            Route::put('templates/classifications/{classification}', [LetterTemplateController::class, 'updateClassification'])->name('templates.classifications.update');
+            Route::delete('templates/classifications/{classification}', [LetterTemplateController::class, 'destroyClassification'])->name('templates.classifications.destroy');
+            Route::post('templates/numbering', [LetterTemplateController::class, 'updateNumbering'])->name('templates.numbering.update');
+            Route::post('templates/letterhead', [LetterTemplateController::class, 'updateLetterhead'])->name('templates.letterhead.update');
+            Route::post('templates', [LetterTemplateController::class, 'storeTemplate'])->name('templates.store');
+            Route::put('templates/{template}', [LetterTemplateController::class, 'updateTemplate'])->name('templates.update');
+            Route::delete('templates/{template}', [LetterTemplateController::class, 'destroyTemplate'])->name('templates.destroy');
+
+            Route::get('outgoing-letters', [OutgoingLetterController::class, 'index'])->name('outgoing-letters.index');
+            Route::post('outgoing-letters', [OutgoingLetterController::class, 'store'])->name('outgoing-letters.store');
+            Route::put('outgoing-letters/{outgoing_letter}', [OutgoingLetterController::class, 'update'])->name('outgoing-letters.update');
+            Route::post('outgoing-letters/{outgoing_letter}/issue', [OutgoingLetterController::class, 'issue'])->name('outgoing-letters.issue');
+            Route::post('outgoing-letters/{outgoing_letter}/archive', [OutgoingLetterController::class, 'archive'])->name('outgoing-letters.archive');
+            Route::delete('outgoing-letters/{outgoing_letter}', [OutgoingLetterController::class, 'destroy'])->name('outgoing-letters.destroy');
+        });
+
+        Route::get('outgoing-letters/{outgoing_letter}/pdf', [OutgoingLetterController::class, 'pdf'])->name('outgoing-letters.pdf');
+
+        Route::get('letter-requests', [LetterRequestController::class, 'index'])->name('letter-requests.index');
+        Route::post('letter-requests', [LetterRequestController::class, 'store'])->name('letter-requests.store');
+        Route::post('letter-requests/{letter_request}/approve', [LetterRequestController::class, 'approve'])->name('letter-requests.approve');
+        Route::post('letter-requests/{letter_request}/reject', [LetterRequestController::class, 'reject'])->name('letter-requests.reject');
+
+        Route::get('agendas', [SchoolAgendaController::class, 'index'])->name('agendas.index');
+        Route::post('agendas', [SchoolAgendaController::class, 'store'])->name('agendas.store');
+        Route::put('agendas/{school_agenda}', [SchoolAgendaController::class, 'update'])->name('agendas.update');
+        Route::delete('agendas/{school_agenda}', [SchoolAgendaController::class, 'destroy'])->name('agendas.destroy');
+
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->group(function () {
+            Route::get('incoming-letters/{incoming_letter}/download', [IncomingLetterController::class, 'download'])->name('incoming-letters.download');
+            Route::get('incoming-letters/{incoming_letter}/disposition-sheet', [IncomingLetterController::class, 'dispositionSheet'])->name('incoming-letters.disposition-sheet');
+
+            Route::get('dispositions', [LetterDispositionController::class, 'index'])->name('dispositions.index');
+            Route::patch('dispositions/{disposition}', [LetterDispositionController::class, 'updateStatus'])->name('dispositions.update');
+            Route::delete('dispositions/{disposition}', [LetterDispositionController::class, 'destroy'])->name('dispositions.destroy');
+        });
     });
 });
 

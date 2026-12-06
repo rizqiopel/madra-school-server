@@ -93,6 +93,27 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Saat impor siswa EMIS, rombel pada kolom `Tingkat - Rombel` otomatis dibuatkan di `classes` dan siswa langsung didaftarkan ke `class_enrollments` pada periode akademik aktif (kecuali sheet/status `Tanpa Kelas atau Rombel`), serta orang tua/wali (`Ayah`, `Ibu`, `Wali` non-duplikat) otomatis ditautkan ke `guardians`.
 - **Alasan:** Memangkas waktu input awal operator madrasah secara drastis karena file unduhan EMIS dapat langsung diunggah ke MADRA tanpa edit manual di Excel, sambil menjaga skema tetap ramping dan aman.
 
+## ADR-012: Modul AI sebagai Fase Terpisah (Add-on Opsional, Bukan Dependensi Inti)
+- **Tanggal:** 2026-12-07
+- **Status:** Disetujui
+- **Keputusan:**
+  - Modul AI ditempatkan sebagai **Fase 5 (Add-on Opsional)** setelah fondasi sistem inti (Fase 1–4) matang, bukan disisipkan lebih awal atau menjadi dependensi wajib.
+  - Seluruh fitur inti MADRA wajib 100% berjalan normal secara offline tanpa AI.
+  - Ketika dibangun nanti, modul AI menggunakan arsitektur **Provider Pluggable** (Cloud BYOK atau Local LLM OpenAI-compatible seperti Ollama di LAN), akses data melalui **Tool Calling terkurasi yang mewarisi RBAC user** (bukan SQL bebas), **redaksi PII otomatis** untuk mode cloud, **Human-in-the-Loop** untuk aksi tulis, serta pencatatan di `audit_logs`.
+  - Mulai Fase 2 dan seterusnya, logika bisnis tetap dipisahkan bersih di `app/Services/` dan konten surat/dokumen disimpan secara terstruktur (perihal, isi teks/HTML, ringkasan) agar siap diintegrasikan sebagai *AI Tools* di Fase 5 tanpa refactor besar.
+- **Alasan:** AI berperan sebagai alat bantu untuk mempercepat dan mempermudah kerja pengguna, bukan menggantikan sistem administrasi inti yang harus kokoh, deterministik, dan offline-first sejak awal.
+
+## ADR-013: Engine PDF Offline (`dompdf/dompdf` v3.1) & Kop Surat Dinamis Negeri/Swasta
+- **Tanggal:** 2026-12-07
+- **Status:** Disetujui
+- **Keputusan:**
+  - Menggunakan `dompdf/dompdf` (`^3.1`) secara langsung melalui `App\Services\LetterPdfService` (dengan `isRemoteEnabled = false`, font standar `Times-Roman`, logo & QR verifikasi di-embed sebagai data URI base64) tanpa wrapper pihak ketiga agar 100% kompatibel dengan Laravel 13 + PHP 8.5 dan offline-first.
+  - Pengaturan Kop Surat (`App\Services\LetterheadService`) disimpan terstruktur di `system_settings` (`letterhead_config`) dengan dua auto-preset sesuai `SchoolProfile->status_madrasah`:
+    - **Preset Negeri:** Baris 1 Kementerian Agama RI, Baris 2 Kantor Kemenag Kab/Kota, Baris 3 Utama Nama Madrasah, 1 logo kiri default.
+    - **Preset Swasta:** Baris 1 Nama Yayasan/Lembaga Penyelenggara, Baris 2 Utama Nama Madrasah, Baris 3 opsional Sub-lembaga / SK Kemenkumham / Akta Notaris, Baris Identitas (NSM/NPSN/Akreditasi), mendukung 1 atau 2 logo (kiri & kanan).
+  - Menyediakan juga **Mode Upload Gambar Kop Jadi** (`PNG`/`JPG`) sebagai alternatif bagi madrasah yang sudah memiliki desain kop sendiri.
+- **Alasan:** Menjawab kebutuhan nyata perbedaan tata naskah dinas Madrasah Negeri (Kemenag) dan Madrasah Swasta (Yayasan) secara fleksibel dan bebas ketergantungan internet.
+
 ---
 
 ### Template ADR Baru

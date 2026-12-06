@@ -1,10 +1,15 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    CalendarDays,
     CalendarRange,
+    ClipboardList,
     DatabaseBackup,
+    FileCheck2,
     GraduationCap,
+    Mail,
     School,
+    Send,
     Server,
     Users,
 } from 'lucide-react';
@@ -56,6 +61,19 @@ type Props = {
         url: string;
         port: number;
     } | null;
+    administrationStats?: {
+        incoming_month: number;
+        outgoing_month: number;
+        pending_dispositions: number;
+        pending_requests: number;
+    };
+    upcomingAgendas?: {
+        id: number;
+        title: string;
+        category: string;
+        start_display: string;
+        location: string | null;
+    }[];
     recentActivities?: {
         id: number;
         action: string;
@@ -71,6 +89,8 @@ export default function Dashboard({
     activePeriod,
     stats,
     lan,
+    administrationStats,
+    upcomingAgendas = [],
     recentActivities = [],
     status,
 }: Props) {
@@ -255,6 +275,131 @@ export default function Dashboard({
                         </CardContent>
                     </Card>
                 )}
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+                {administrationStats && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Mail className="h-4 w-4 text-primary" />
+                                Ringkasan Persuratan TU
+                            </CardTitle>
+                            <CardDescription>
+                                Aktivitas surat bulan ini serta disposisi dan
+                                layanan menunggu tindak lanjut.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                <div className="rounded-lg border p-2.5">
+                                    <div className="text-xs text-muted-foreground">
+                                        Surat Masuk
+                                    </div>
+                                    <div className="text-xl font-bold">
+                                        {administrationStats.incoming_month}
+                                    </div>
+                                </div>
+                                <div className="rounded-lg border p-2.5">
+                                    <div className="text-xs text-muted-foreground">
+                                        Surat Keluar
+                                    </div>
+                                    <div className="text-xl font-bold">
+                                        {administrationStats.outgoing_month}
+                                    </div>
+                                </div>
+                                <div className="rounded-lg border p-2.5">
+                                    <div className="text-xs text-muted-foreground">
+                                        Disposisi Saya
+                                    </div>
+                                    <div className="text-xl font-bold">
+                                        {
+                                            administrationStats.pending_dispositions
+                                        }
+                                    </div>
+                                </div>
+                                <div className="rounded-lg border p-2.5">
+                                    <div className="text-xs text-muted-foreground">
+                                        Layanan Baru
+                                    </div>
+                                    <div className="text-xl font-bold">
+                                        {administrationStats.pending_requests}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href="/administration/dispositions">
+                                        <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
+                                        Disposisi
+                                    </Link>
+                                </Button>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href="/administration/letter-requests">
+                                        <FileCheck2 className="mr-1.5 h-3.5 w-3.5" />
+                                        Layanan Surat
+                                    </Link>
+                                </Button>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href="/administration/outgoing-letters">
+                                        <Send className="mr-1.5 h-3.5 w-3.5" />
+                                        Surat Keluar
+                                    </Link>
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between gap-2">
+                        <div>
+                            <CardTitle className="flex items-center gap-2">
+                                <CalendarDays className="h-4 w-4 text-primary" />
+                                Agenda Mendatang
+                            </CardTitle>
+                            <CardDescription>
+                                Jadwal kegiatan madrasah terdekat sesuai hak
+                                akses Anda.
+                            </CardDescription>
+                        </div>
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href="/administration/agendas">
+                                Lihat Semua
+                            </Link>
+                        </Button>
+                    </CardHeader>
+                    <CardContent>
+                        {upcomingAgendas.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                                Belum ada agenda kegiatan mendatang.
+                            </p>
+                        ) : (
+                            <div className="divide-y">
+                                {upcomingAgendas.map((agenda) => (
+                                    <div
+                                        key={agenda.id}
+                                        className="flex items-center justify-between gap-3 py-2 text-sm"
+                                    >
+                                        <div>
+                                            <div className="font-medium">
+                                                {agenda.title}
+                                            </div>
+                                            {agenda.location && (
+                                                <div className="text-xs text-muted-foreground">
+                                                    {agenda.location}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                                            {agenda.start_display}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
 
             {recentActivities.length > 0 && (
