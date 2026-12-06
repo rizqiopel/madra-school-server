@@ -18,6 +18,7 @@ class UpdateInstitutionRequest extends FormRequest
         $this->merge([
             'nsm' => $this->filled('nsm') ? preg_replace('/\s+/', '', (string) $this->input('nsm')) : null,
             'npsn' => trim((string) $this->input('npsn')),
+            'headmaster_teacher_id' => $this->filled('headmaster_teacher_id') ? (int) $this->input('headmaster_teacher_id') : null,
             'email' => $this->filled('email') ? strtolower(trim((string) $this->input('email'))) : null,
         ]);
     }
@@ -33,10 +34,11 @@ class UpdateInstitutionRequest extends FormRequest
             'nama_sekolah' => ['required', 'string', 'max:200'],
             'nsm' => ['nullable', 'digits:12', Rule::unique('school_profiles', 'nsm')->ignore($currentId)],
             'npsn' => ['required', 'string', 'max:32', Rule::unique('school_profiles', 'npsn')->ignore($currentId)],
-            'jenjang' => ['required', Rule::in(['RA', 'MI', 'MTs', 'MA', 'SD', 'SMP', 'SMA', 'SMK', 'SLB', 'Lainnya'])],
+            'jenjang' => ['required', Rule::in(['RA', 'MI', 'MTs', 'MA', 'MAK'])],
             'akreditasi' => ['nullable', Rule::in(['A', 'B', 'C', 'Belum Terakreditasi'])],
             'status_madrasah' => ['required', Rule::in(['Negeri', 'Swasta'])],
             'nama_kepala_madrasah' => ['nullable', 'string', 'max:150'],
+            'headmaster_teacher_id' => ['nullable', 'integer', 'exists:teachers,id'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'desa' => ['nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],

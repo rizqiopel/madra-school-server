@@ -47,6 +47,8 @@ type StudentDetail = {
     tanggal_masuk: string | null;
     status_masuk: string | null;
     status: string;
+    tanggal_keluar: string | null;
+    keterangan_keluar: string | null;
     username: string | null;
 };
 
@@ -240,6 +242,22 @@ export default function StudentShowPage({
                             </p>
                             <p>{student.alamat ?? '—'}</p>
                         </div>
+                        {student.status !== 'aktif' && (
+                            <>
+                                <div>
+                                    <p className="text-xs text-muted-foreground">
+                                        Tanggal Lulus / Mutasi
+                                    </p>
+                                    <p>{student.tanggal_keluar ?? '—'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-muted-foreground">
+                                        Keterangan Keluar
+                                    </p>
+                                    <p>{student.keterangan_keluar ?? '—'}</p>
+                                </div>
+                            </>
+                        )}
                     </CardContent>
                 </Card>
 

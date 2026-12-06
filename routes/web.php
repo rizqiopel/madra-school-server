@@ -55,6 +55,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('students', [StudentController::class, 'store'])->name('students.store');
         Route::post('students/generate-accounts', [StudentController::class, 'generateAllAccounts'])->name('students.generate-all-accounts');
         Route::post('students/generate-nism', [StudentController::class, 'generateAllNism'])->name('students.generate-all-nism');
+        Route::post('students/bulk-graduate', [StudentController::class, 'bulkGraduate'])->name('students.bulk-graduate');
         Route::get('students/{student}', [StudentController::class, 'show'])->name('students.show');
         Route::put('students/{student}', [StudentController::class, 'update'])->name('students.update');
         Route::delete('students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');

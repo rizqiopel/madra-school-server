@@ -30,9 +30,19 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @php
+            $madrasahLogo = \Illuminate\Support\Facades\Schema::hasTable('school_profiles')
+                ? \App\Models\SchoolProfile::current()?->logoUrl()
+                : null;
+        @endphp
+        @if ($madrasahLogo)
+            <link rel="icon" href="{{ $madrasahLogo }}">
+            <link rel="apple-touch-icon" href="{{ $madrasahLogo }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @endif
 
         @fonts
 

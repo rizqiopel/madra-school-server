@@ -64,6 +64,8 @@ type Props = {
     periods: PeriodOption[];
     selectedPeriodId: number | null;
     teachers: TeacherOption[];
+    jenjang: string;
+    tingkatOptions: string[];
     status?: string;
 };
 
@@ -82,6 +84,8 @@ export default function SchoolClassesIndex({
     periods,
     selectedPeriodId,
     teachers,
+    jenjang,
+    tingkatOptions,
     status,
 }: Props) {
     const [open, setOpen] = useState(false);
@@ -90,6 +94,7 @@ export default function SchoolClassesIndex({
     const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
     const defaultPeriod = selectedPeriodId ? String(selectedPeriodId) : '';
+    const defaultTingkat = tingkatOptions[0] ?? 'Kelas 7';
 
     const {
         register,
@@ -103,7 +108,7 @@ export default function SchoolClassesIndex({
         defaultValues: {
             academic_period_id: defaultPeriod,
             nama: '',
-            tingkat: 'X',
+            tingkat: defaultTingkat,
             jurusan: '',
             wali_kelas_id: '',
         },
@@ -115,12 +120,18 @@ export default function SchoolClassesIndex({
         reset({
             academic_period_id: defaultPeriod,
             nama: '',
-            tingkat: 'X',
+            tingkat: defaultTingkat,
             jurusan: '',
             wali_kelas_id: '',
         });
         setOpen(true);
     };
+
+    const currentTingkat = watch('tingkat');
+    const availableTingkatOptions =
+        currentTingkat && !tingkatOptions.includes(currentTingkat)
+            ? [currentTingkat, ...tingkatOptions]
+            : tingkatOptions;
 
     const openEdit = (item: SchoolClassItem) => {
         setEditing(item);
@@ -373,12 +384,24 @@ export default function SchoolClassesIndex({
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="tingkat">Tingkat *</Label>
-                                <Input
-                                    id="tingkat"
-                                    placeholder="X / 7 / 1"
-                                    {...register('tingkat')}
-                                />
+                                <Label htmlFor="tingkat">
+                                    Tingkat ({jenjang}) *
+                                </Label>
+                                <Select
+                                    value={watch('tingkat')}
+                                    onValueChange={(v) => setValue('tingkat', v)}
+                                >
+                                    <SelectTrigger id="tingkat">
+                                        <SelectValue placeholder="Pilih tingkat" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {availableTingkatOptions.map((opt) => (
+                                            <SelectItem key={opt} value={opt}>
+                                                {opt}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError
                                     message={
                                         errors.tingkat?.message ??

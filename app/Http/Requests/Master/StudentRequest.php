@@ -26,6 +26,9 @@ class StudentRequest extends FormRequest
             'telepon' => $this->filled('telepon') ? trim((string) $this->input('telepon')) : null,
             'tanggal_masuk' => $this->filled('tanggal_masuk') ? (string) $this->input('tanggal_masuk') : null,
             'status_masuk' => $this->filled('status_masuk') ? trim((string) $this->input('status_masuk')) : 'Baru',
+            'status' => $this->input('status') === 'pindah' ? 'mutasi' : $this->input('status'),
+            'tanggal_keluar' => $this->filled('tanggal_keluar') ? (string) $this->input('tanggal_keluar') : null,
+            'keterangan_keluar' => $this->filled('keterangan_keluar') ? trim((string) $this->input('keterangan_keluar')) : null,
         ]);
     }
 
@@ -50,7 +53,9 @@ class StudentRequest extends FormRequest
             'telepon' => ['nullable', 'string', 'max:32'],
             'tanggal_masuk' => ['nullable', 'date'],
             'status_masuk' => ['nullable', 'string', 'max:30'],
-            'status' => ['required', Rule::in(['aktif', 'lulus', 'pindah', 'nonaktif'])],
+            'status' => ['required', Rule::in(['aktif', 'lulus', 'mutasi', 'nonaktif'])],
+            'tanggal_keluar' => ['nullable', 'date'],
+            'keterangan_keluar' => ['nullable', 'string', 'max:255'],
             'auto_generate_nism' => ['sometimes', 'boolean'],
         ];
     }

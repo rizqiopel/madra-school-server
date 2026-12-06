@@ -31,6 +31,12 @@ type TimezoneOption = {
     label: string;
 };
 
+type TeacherOption = {
+    id: number;
+    nama: string;
+    jabatan: string | null;
+};
+
 type InstitutionData = {
     nama_sekolah: string;
     nsm: string;
@@ -39,6 +45,7 @@ type InstitutionData = {
     akreditasi: string;
     status_madrasah: string;
     nama_kepala_madrasah: string;
+    headmaster_teacher_id: number | null;
     alamat: string;
     desa: string;
     kecamatan: string;
@@ -54,6 +61,7 @@ type InstitutionData = {
 type Props = {
     institution: InstitutionData;
     jenjangOptions: string[];
+    teacherOptions: TeacherOption[];
     akreditasiOptions: string[];
     statusOptions: string[];
     timezoneOptions: TimezoneOption[];
@@ -63,6 +71,7 @@ type Props = {
 export default function InstitutionEditPage({
     institution,
     jenjangOptions,
+    teacherOptions,
     akreditasiOptions,
     statusOptions,
     timezoneOptions,
@@ -76,6 +85,7 @@ export default function InstitutionEditPage({
         akreditasi: string;
         status_madrasah: string;
         nama_kepala_madrasah: string;
+        headmaster_teacher_id: string;
         alamat: string;
         desa: string;
         kecamatan: string;
@@ -94,6 +104,9 @@ export default function InstitutionEditPage({
         akreditasi: institution.akreditasi,
         status_madrasah: institution.status_madrasah,
         nama_kepala_madrasah: institution.nama_kepala_madrasah,
+        headmaster_teacher_id: institution.headmaster_teacher_id
+            ? String(institution.headmaster_teacher_id)
+            : '',
         alamat: institution.alamat,
         desa: institution.desa,
         kecamatan: institution.kecamatan,
@@ -257,12 +270,62 @@ export default function InstitutionEditPage({
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
+                                <Label htmlFor="headmaster_teacher_id">
+                                    Kepala Madrasah (dari Data Guru)
+                                </Label>
+                                <Select
+                                    value={
+                                        data.headmaster_teacher_id || 'manual'
+                                    }
+                                    onValueChange={(v) => {
+                                        if (v === 'manual') {
+                                            setData(
+                                                'headmaster_teacher_id',
+                                                '',
+                                            );
+                                        } else {
+                                            const picked = teacherOptions.find(
+                                                (t) => String(t.id) === v,
+                                            );
+                                            setData((prev) => ({
+                                                ...prev,
+                                                headmaster_teacher_id: v,
+                                                nama_kepala_madrasah:
+                                                    picked?.nama ??
+                                                    prev.nama_kepala_madrasah,
+                                            }));
+                                        }
+                                    }}
+                                >
+                                    <SelectTrigger id="headmaster_teacher_id">
+                                        <SelectValue placeholder="Pilih dari data guru atau ketik manual" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="manual">
+                                            — Input Manual —
+                                        </SelectItem>
+                                        {teacherOptions.map((t) => (
+                                            <SelectItem
+                                                key={t.id}
+                                                value={String(t.id)}
+                                            >
+                                                {t.nama}
+                                                {t.jabatan
+                                                    ? ` (${t.jabatan})`
+                                                    : ''}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="grid gap-2">
                                 <Label htmlFor="nama_kepala_madrasah">
-                                    Nama Kepala Madrasah
+                                    Nama Kepala Madrasah (Tercetak)
                                 </Label>
                                 <Input
                                     id="nama_kepala_madrasah"
                                     value={data.nama_kepala_madrasah}
+                                    readOnly={data.headmaster_teacher_id !== ''}
                                     onChange={(e) =>
                                         setData(
                                             'nama_kepala_madrasah',
@@ -271,29 +334,28 @@ export default function InstitutionEditPage({
                                     }
                                 />
                             </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="timezone">Zona Waktu *</Label>
-                                <Select
-                                    value={data.timezone}
-                                    onValueChange={(v) =>
-                                        setData('timezone', v)
-                                    }
-                                >
-                                    <SelectTrigger id="timezone">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {timezoneOptions.map((tz) => (
-                                            <SelectItem
-                                                key={tz.value}
-                                                value={tz.value}
-                                            >
-                                                {tz.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="timezone">Zona Waktu *</Label>
+                            <Select
+                                value={data.timezone}
+                                onValueChange={(v) => setData('timezone', v)}
+                            >
+                                <SelectTrigger id="timezone">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {timezoneOptions.map((tz) => (
+                                        <SelectItem
+                                            key={tz.value}
+                                            value={tz.value}
+                                        >
+                                            {tz.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         <div className="grid gap-2">

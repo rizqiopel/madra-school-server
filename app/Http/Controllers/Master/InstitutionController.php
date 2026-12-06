@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\UpdateInstitutionRequest;
 use App\Models\SchoolProfile;
+use App\Models\Teacher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -27,6 +28,7 @@ class InstitutionController extends Controller
                 'akreditasi' => $school->akreditasi ?? 'A',
                 'status_madrasah' => $school->status_madrasah ?? 'Swasta',
                 'nama_kepala_madrasah' => $school->nama_kepala_madrasah ?? '',
+                'headmaster_teacher_id' => $school->headmaster_teacher_id,
                 'alamat' => $school->alamat ?? '',
                 'desa' => $school->desa ?? '',
                 'kecamatan' => $school->kecamatan ?? '',
@@ -38,7 +40,11 @@ class InstitutionController extends Controller
                 'timezone' => $school->timezone,
                 'logo_url' => $school->logoUrl(),
             ] : null,
-            'jenjangOptions' => ['RA', 'MI', 'MTs', 'MA', 'SD', 'SMP', 'SMA', 'SMK', 'SLB', 'Lainnya'],
+            'jenjangOptions' => ['RA', 'MI', 'MTs', 'MA', 'MAK'],
+            'teacherOptions' => Teacher::query()
+                ->where('status', 'aktif')
+                ->orderBy('nama')
+                ->get(['id', 'nama', 'jabatan']),
             'akreditasiOptions' => ['A', 'B', 'C', 'Belum Terakreditasi'],
             'statusOptions' => ['Negeri', 'Swasta'],
             'timezoneOptions' => [
@@ -59,6 +65,13 @@ class InstitutionController extends Controller
 
         $validated = $request->validated();
         unset($validated['logo']);
+
+        if (! empty($validated['headmaster_teacher_id'])) {
+            $headmaster = Teacher::query()->find($validated['headmaster_teacher_id']);
+            if ($headmaster !== null) {
+                $validated['nama_kepala_madrasah'] = $headmaster->nama;
+            }
+        }
 
         if ($request->hasFile('logo')) {
             $dir = storage_path('app/public/uploads/logo');

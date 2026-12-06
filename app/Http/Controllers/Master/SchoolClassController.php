@@ -7,6 +7,7 @@ use App\Http\Requests\Master\SchoolClassRequest;
 use App\Models\AcademicPeriod;
 use App\Models\ClassEnrollment;
 use App\Models\SchoolClass;
+use App\Models\SchoolProfile;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\RedirectResponse;
@@ -53,11 +54,22 @@ class SchoolClassController extends Controller
             ->orderBy('nama')
             ->get(['id', 'nama']);
 
+        $jenjang = SchoolProfile::current()?->jenjang ?? 'MTs';
+        $tingkatOptions = match ($jenjang) {
+            'RA' => ['Kelompok A', 'Kelompok B'],
+            'MI' => ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
+            'MTs' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'MA', 'MAK' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            default => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+        };
+
         return Inertia::render('master/classes/index', [
             'classes' => $classes,
             'periods' => $periods,
             'selectedPeriodId' => $selectedPeriodId,
             'teachers' => $teachers,
+            'jenjang' => $jenjang,
+            'tingkatOptions' => $tingkatOptions,
             'status' => $request->session()->get('status'),
         ]);
     }

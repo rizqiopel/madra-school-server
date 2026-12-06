@@ -30,6 +30,8 @@ class TeacherRequest extends FormRequest
             'jabatan' => $this->filled('jabatan') ? trim((string) $this->input('jabatan')) : null,
             'pendidikan' => $this->filled('pendidikan') ? trim((string) $this->input('pendidikan')) : null,
             'alamat' => $this->filled('alamat') ? trim((string) $this->input('alamat')) : null,
+            'tanggal_keluar' => $this->filled('tanggal_keluar') ? (string) $this->input('tanggal_keluar') : null,
+            'keterangan_keluar' => $this->filled('keterangan_keluar') ? trim((string) $this->input('keterangan_keluar')) : null,
         ]);
     }
 
@@ -57,7 +59,9 @@ class TeacherRequest extends FormRequest
             'jabatan' => ['nullable', 'string', 'max:120'],
             'pendidikan' => ['nullable', 'string', 'max:100'],
             'alamat' => ['nullable', 'string', 'max:500'],
-            'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+            'status' => ['required', Rule::in(['aktif', 'pensiun', 'mutasi', 'nonaktif'])],
+            'tanggal_keluar' => ['nullable', 'date'],
+            'keterangan_keluar' => ['nullable', 'string', 'max:255'],
         ];
     }
 

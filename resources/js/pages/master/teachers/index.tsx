@@ -68,13 +68,16 @@ type TeacherItem = {
     jabatan: string | null;
     pendidikan: string | null;
     alamat: string | null;
-    status: 'aktif' | 'nonaktif';
+    status: 'aktif' | 'pensiun' | 'mutasi' | 'nonaktif';
+    tanggal_keluar: string | null;
+    keterangan_keluar: string | null;
     user_id: number | null;
     username: string | null;
 };
 
 type Props = {
     teachers: TeacherItem[];
+    statusFilter: string;
     canViewNik: boolean;
     status?: string;
 };
@@ -95,13 +98,16 @@ const teacherSchema = z.object({
     jabatan: z.string().max(120).optional(),
     pendidikan: z.string().max(100).optional(),
     alamat: z.string().max(500).optional(),
-    status: z.enum(['aktif', 'nonaktif']),
+    status: z.enum(['aktif', 'pensiun', 'mutasi', 'nonaktif']),
+    tanggal_keluar: z.string().optional(),
+    keterangan_keluar: z.string().max(255).optional(),
 });
 
 type TeacherFormValues = z.infer<typeof teacherSchema>;
 
 export default function TeachersIndex({
     teachers,
+    statusFilter,
     canViewNik,
     status,
 }: Props) {
@@ -140,6 +146,8 @@ export default function TeachersIndex({
             pendidikan: 'S1',
             alamat: '',
             status: 'aktif',
+            tanggal_keluar: '',
+            keterangan_keluar: '',
         },
     });
 
@@ -163,6 +171,8 @@ export default function TeachersIndex({
             pendidikan: 'S1',
             alamat: '',
             status: 'aktif',
+            tanggal_keluar: '',
+            keterangan_keluar: '',
         });
         setOpen(true);
     };
@@ -187,6 +197,8 @@ export default function TeachersIndex({
             pendidikan: item.pendidikan ?? '',
             alamat: item.alamat ?? '',
             status: item.status,
+            tanggal_keluar: item.tanggal_keluar ?? '',
+            keterangan_keluar: item.keterangan_keluar ?? '',
         });
         setOpen(true);
     };
@@ -302,7 +314,13 @@ export default function TeachersIndex({
                             : 'secondary'
                     }
                 >
-                    {row.original.status === 'aktif' ? 'Aktif' : 'Nonaktif'}
+                    {row.original.status === 'aktif'
+                        ? 'Aktif'
+                        : row.original.status === 'pensiun'
+                          ? 'Pensiun'
+                          : row.original.status === 'mutasi'
+                            ? 'Mutasi'
+                            : 'Nonaktif'}
                 </Badge>
             ),
         },
@@ -386,6 +404,27 @@ export default function TeachersIndex({
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <Select
+                        value={statusFilter}
+                        onValueChange={(value) =>
+                            router.get(
+                                teachersIndex.url(),
+                                { status: value },
+                                { preserveState: true },
+                            )
+                        }
+                    >
+                        <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="semua">Semua Status</SelectItem>
+                            <SelectItem value="aktif">Aktif</SelectItem>
+                            <SelectItem value="pensiun">Pensiun</SelectItem>
+                            <SelectItem value="mutasi">Mutasi</SelectItem>
+                            <SelectItem value="nonaktif">Nonaktif</SelectItem>
+                        </SelectContent>
+                    </Select>
                     <ExcelImporter type="teachers" label="Guru" />
                     <Button
                         type="button"
@@ -651,7 +690,11 @@ export default function TeachersIndex({
                                     onValueChange={(v) =>
                                         setValue(
                                             'status',
-                                            v as 'aktif' | 'nonaktif',
+                                            v as
+                                                | 'aktif'
+                                                | 'pensiun'
+                                                | 'mutasi'
+                                                | 'nonaktif',
                                         )
                                     }
                                 >
@@ -662,6 +705,12 @@ export default function TeachersIndex({
                                         <SelectItem value="aktif">
                                             Aktif
                                         </SelectItem>
+                                        <SelectItem value="pensiun">
+                                            Pensiun
+                                        </SelectItem>
+                                        <SelectItem value="mutasi">
+                                            Mutasi / Pindah Tugas
+                                        </SelectItem>
                                         <SelectItem value="nonaktif">
                                             Nonaktif
                                         </SelectItem>
@@ -669,6 +718,31 @@ export default function TeachersIndex({
                                 </Select>
                             </div>
                         </div>
+
+                        {watch('status') !== 'aktif' && (
+                            <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/30 p-3 sm:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="tanggal_keluar">
+                                        Tanggal Pensiun / Mutasi
+                                    </Label>
+                                    <Input
+                                        id="tanggal_keluar"
+                                        type="date"
+                                        {...register('tanggal_keluar')}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="keterangan_keluar">
+                                        Keterangan / Tujuan Mutasi
+                                    </Label>
+                                    <Input
+                                        id="keterangan_keluar"
+                                        placeholder="Contoh: Pensiun / Mutasi ke MAN..."
+                                        {...register('keterangan_keluar')}
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         <div className="grid gap-2">
                             <Label htmlFor="alamat">Alamat</Label>

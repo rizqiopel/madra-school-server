@@ -20,6 +20,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
     index as usersIndex,
     resetPassword as resetUserPassword,
     store as storeUser,
@@ -32,6 +39,14 @@ type RoleOption = {
     label: string;
 };
 
+type TeacherOption = {
+    id: number;
+    user_id: number | null;
+    nama: string;
+    jabatan: string | null;
+    email: string | null;
+};
+
 type UserRow = {
     id: number;
     username: string;
@@ -41,10 +56,13 @@ type UserRow = {
     roles: string[];
     is_active: boolean;
     last_login_at: string | null;
+    teacher_id: number | null;
+    linked_profile: string | null;
 };
 
 type Props = {
     users: UserRow[];
+    teachers: TeacherOption[];
     roleOptions: RoleOption[];
     status?: string;
     error?: string;
@@ -52,6 +70,7 @@ type Props = {
 
 export default function UsersManagementPage({
     users,
+    teachers,
     roleOptions,
     status,
     error,
@@ -65,6 +84,7 @@ export default function UsersManagementPage({
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [teacherId, setTeacherId] = useState('');
     const [selectedRoles, setSelectedRoles] = useState<string[]>(['operator']);
     const [isActive, setIsActive] = useState(true);
 
@@ -83,6 +103,7 @@ export default function UsersManagementPage({
         setUsername('');
         setEmail('');
         setPassword('');
+        setTeacherId('');
         setSelectedRoles(['staff']);
         setIsActive(true);
         setOpen(true);
@@ -95,10 +116,16 @@ export default function UsersManagementPage({
         setUsername(item.username);
         setEmail(item.email ?? '');
         setPassword('');
+        setTeacherId(item.teacher_id ? String(item.teacher_id) : '');
         setSelectedRoles(item.roles.length > 0 ? item.roles : [item.role]);
         setIsActive(item.is_active);
         setOpen(true);
     };
+
+    const selectableTeachers = teachers.filter(
+        (t) =>
+            t.user_id === null || (editing !== null && t.user_id === editing.id),
+    );
 
     const toggleRole = (roleValue: string) => {
         setSelectedRoles((prev) =>
@@ -129,6 +156,7 @@ export default function UsersManagementPage({
                     email: email || null,
                     roles: selectedRoles,
                     is_active: isActive,
+                    teacher_id: teacherId ? Number(teacherId) : null,
                 },
                 options,
             );
@@ -142,6 +170,7 @@ export default function UsersManagementPage({
                     password,
                     roles: selectedRoles,
                     is_active: isActive,
+                    teacher_id: teacherId ? Number(teacherId) : null,
                 },
                 options,
             );
@@ -175,6 +204,11 @@ export default function UsersManagementPage({
                     <p className="font-mono text-xs text-muted-foreground">
                         @{row.original.username}
                     </p>
+                    {row.original.linked_profile && (
+                        <p className="text-xs text-primary">
+                            {row.original.linked_profile}
+                        </p>
+                    )}
                 </div>
             ),
         },
@@ -298,6 +332,48 @@ export default function UsersManagementPage({
                     </DialogHeader>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="teacher_id">
+                                Tautkan ke Data Guru / Tendik (Opsional)
+                            </Label>
+                            <Select
+                                value={teacherId || 'none'}
+                                onValueChange={(v) => {
+                                    if (v === 'none') {
+                                        setTeacherId('');
+                                    } else {
+                                        setTeacherId(v);
+                                        const picked = selectableTeachers.find(
+                                            (t) => String(t.id) === v,
+                                        );
+                                        if (picked) {
+                                            if (!name) setName(picked.nama);
+                                            if (!email && picked.email)
+                                                setEmail(picked.email);
+                                        }
+                                    }
+                                }}
+                            >
+                                <SelectTrigger id="teacher_id">
+                                    <SelectValue placeholder="Tidak tertaut" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">
+                                        — Tidak tertaut ke pegawai —
+                                    </SelectItem>
+                                    {selectableTeachers.map((t) => (
+                                        <SelectItem
+                                            key={t.id}
+                                            value={String(t.id)}
+                                        >
+                                            {t.nama}
+                                            {t.jabatan ? ` (${t.jabatan})` : ''}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
                         <div className="grid gap-2">
                             <Label htmlFor="name">Nama Lengkap *</Label>
                             <Input

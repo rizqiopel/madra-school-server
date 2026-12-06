@@ -30,6 +30,8 @@ use Illuminate\Support\Carbon;
  * @property string $status_masuk
  * @property string|null $foto_path
  * @property string $status
+ * @property Carbon|null $tanggal_keluar
+ * @property string|null $keterangan_keluar
  */
 #[Fillable([
     'user_id',
@@ -47,6 +49,8 @@ use Illuminate\Support\Carbon;
     'status_masuk',
     'foto_path',
     'status',
+    'tanggal_keluar',
+    'keterangan_keluar',
 ])]
 class Student extends Model
 {
@@ -61,6 +65,7 @@ class Student extends Model
         return [
             'tanggal_lahir' => 'date:Y-m-d',
             'tanggal_masuk' => 'date:Y-m-d',
+            'tanggal_keluar' => 'date:Y-m-d',
         ];
     }
 

@@ -7,6 +7,7 @@ use App\Models\ClassEnrollment;
 use App\Models\Guardian;
 use App\Models\SchoolClass;
 use App\Models\Student;
+use App\Models\Subject;
 use App\Models\Teacher;
 use Carbon\Carbon;
 use DateTimeInterface;
@@ -22,6 +23,8 @@ class ExcelMasterService
     public const TYPE_TEACHERS = 'teachers';
 
     public const TYPE_STUDENTS = 'students';
+
+    public const TYPE_SUBJECTS = 'subjects';
 
     public function buildTemplate(string $type): string
     {
@@ -62,6 +65,10 @@ class ExcelMasterService
                 'Wali Kelas',
                 'aktif',
             ]));
+        } elseif ($type === self::TYPE_SUBJECTS) {
+            $writer->addRow(Row::fromValues(['kode', 'nama', 'kelompok', 'kkm']));
+            $writer->addRow(Row::fromValues(['MTK', 'Matematika', 'Wajib', '75']));
+            $writer->addRow(Row::fromValues(['FIQ', 'Fikih', 'PAI', '75']));
         } else {
             $writer->addRow(Row::fromValues([
                 'nisn',
@@ -143,6 +150,19 @@ class ExcelMasterService
                         $teacher->kategori_gtk ?? 'guru',
                         $teacher->jabatan ?? '',
                         $teacher->status,
+                    ]));
+                }
+            });
+        } elseif ($type === self::TYPE_SUBJECTS) {
+            $writer->addRow(Row::fromValues(['kode', 'nama', 'kelompok', 'kkm']));
+
+            Subject::query()->orderBy('kode')->chunk(200, function ($subjects) use ($writer): void {
+                foreach ($subjects as $subject) {
+                    $writer->addRow(Row::fromValues([
+                        $subject->kode,
+                        $subject->nama,
+                        $subject->kelompok ?? '',
+                        (string) $subject->kkm,
                     ]));
                 }
             });
@@ -234,21 +254,26 @@ class ExcelMasterService
         $detectedFormat = 'madra';
         $classesDetected = [];
 
-        $existingState = $type === self::TYPE_STUDENTS
-            ? [
+        $existingState = match ($type) {
+            self::TYPE_STUDENTS => [
                 'nisns' => Student::withTrashed()->pluck('nisn')->flip()->all(),
                 'niks' => Student::withTrashed()->whereNotNull('nik')->pluck('nik')->flip()->all(),
                 'seen_nisns' => [],
                 'seen_niks' => [],
-            ]
-            : [
+            ],
+            self::TYPE_SUBJECTS => [
+                'kodes' => Subject::query()->pluck('kode')->map(fn (string $k): string => strtoupper($k))->flip()->all(),
+                'seen_kodes' => [],
+            ],
+            default => [
                 'nips' => Teacher::withTrashed()->whereNotNull('nip')->pluck('nip')->flip()->all(),
                 'nuptks' => Teacher::withTrashed()->whereNotNull('nuptk')->pluck('nuptk')->flip()->all(),
                 'niks' => Teacher::withTrashed()->whereNotNull('nik')->pluck('nik')->flip()->all(),
                 'seen_nips' => [],
                 'seen_nuptks' => [],
                 'seen_niks' => [],
-            ];
+            ],
+        };
 
         foreach ($reader->getSheetIterator() as $sheet) {
             $sheetName = trim($sheet->getName());
@@ -284,9 +309,11 @@ class ExcelMasterService
                     }
                 }
 
-                [$normalized, $errors] = $type === self::TYPE_STUDENTS
-                    ? $this->validateStudentRow($mapped, $sheetName, $existingState)
-                    : $this->validateTeacherRow($mapped, $sheetName, $existingState);
+                [$normalized, $errors] = match ($type) {
+                    self::TYPE_STUDENTS => $this->validateStudentRow($mapped, $sheetName, $existingState),
+                    self::TYPE_SUBJECTS => $this->validateSubjectRow($mapped, $existingState),
+                    default => $this->validateTeacherRow($mapped, $sheetName, $existingState),
+                };
 
                 if ($errors !== []) {
                     $errorRows[] = [
@@ -374,7 +401,7 @@ class ExcelMasterService
                             'tanggal_lahir' => $this->normalizeDate((string) ($row['tanggal_lahir'] ?? '')),
                             'alamat' => $this->nullableTrim($row['alamat'] ?? null),
                             'telepon' => $this->nullableTrim($this->cleanPhone((string) ($row['telepon'] ?? ''))),
-                            'status' => in_array($row['status'] ?? 'aktif', ['aktif', 'lulus', 'pindah', 'nonaktif'], true)
+                            'status' => in_array($row['status'] ?? 'aktif', ['aktif', 'lulus', 'mutasi', 'nonaktif'], true)
                                 ? (string) $row['status']
                                 : 'aktif',
                         ]);
@@ -422,6 +449,19 @@ class ExcelMasterService
                             $this->nullableTrim($row['nama_ibu'] ?? null),
                             $this->nullableTrim($row['nama_wali'] ?? null),
                         );
+                    } elseif ($type === self::TYPE_SUBJECTS) {
+                        $kode = strtoupper(trim((string) ($row['kode'] ?? '')));
+                        if ($kode === '' || Subject::query()->where('kode', $kode)->exists()) {
+                            continue;
+                        }
+
+                        Subject::query()->create([
+                            'kode' => $kode,
+                            'nama' => trim((string) ($row['nama'] ?? '')),
+                            'kelompok' => $this->nullableTrim($row['kelompok'] ?? null),
+                            'kkm' => max(0, min(100, (int) ($row['kkm'] ?? 75))),
+                        ]);
+                        $inserted++;
                     } else {
                         $nip = $this->cleanNumericId((string) ($row['nip'] ?? ''));
                         $nuptk = $this->cleanNumericId((string) ($row['nuptk'] ?? ''));
@@ -456,7 +496,9 @@ class ExcelMasterService
                             'jenis_kepegawaian' => $this->nullableTrim($row['jenis_kepegawaian'] ?? null),
                             'kategori_gtk' => $kategoriGtk,
                             'jabatan' => $this->nullableTrim($row['jabatan'] ?? null),
-                            'status' => ($row['status'] ?? 'aktif') === 'nonaktif' ? 'nonaktif' : 'aktif',
+                            'status' => in_array($row['status'] ?? 'aktif', ['aktif', 'pensiun', 'mutasi', 'nonaktif'], true)
+                                ? (string) $row['status']
+                                : 'aktif',
                         ]);
                         $inserted++;
                     }
@@ -629,8 +671,8 @@ class ExcelMasterService
             $errors[] = "Format tanggal lahir tidak valid ({$tanggalLahirRaw}).";
         }
 
-        if (! in_array($status, ['aktif', 'nonaktif'], true)) {
-            $errors[] = 'Status harus aktif atau nonaktif.';
+        if (! in_array($status, ['aktif', 'pensiun', 'mutasi', 'nonaktif'], true)) {
+            $errors[] = 'Status harus salah satu dari: aktif, pensiun, mutasi, nonaktif.';
         }
 
         if ($errors === []) {
@@ -855,7 +897,8 @@ class ExcelMasterService
 
         return match (true) {
             $clean === '', $clean === 'aktif', str_starts_with($clean, 'aktif ') => 'aktif',
-            in_array($clean, ['lulus', 'pindah', 'nonaktif'], true) => $clean,
+            $clean === 'pindah' => 'mutasi',
+            in_array($clean, ['lulus', 'mutasi', 'nonaktif'], true) => $clean,
             default => null,
         };
     }
@@ -900,9 +943,51 @@ class ExcelMasterService
         return $trimmed !== '' && $trimmed !== '-' ? $trimmed : null;
     }
 
+    /**
+     * @param  array<string, string>  $row
+     * @param  array<string, array<string, mixed>>  $state
+     * @return array{0: array<string, string|null>, 1: list<string>}
+     */
+    protected function validateSubjectRow(array $row, array &$state): array
+    {
+        $errors = [];
+        $kode = strtoupper(trim($this->pick($row, ['kode', 'kode mapel', 'kode_mapel'])));
+        $nama = trim($this->pick($row, ['nama', 'nama mapel', 'nama mata pelajaran', 'mata pelajaran']));
+        $kelompok = trim($this->pick($row, ['kelompok', 'kategori']));
+        $kkmRaw = trim($this->pick($row, ['kkm']));
+        $kkm = $kkmRaw === '' ? '75' : $kkmRaw;
+
+        if ($kode === '') {
+            $errors[] = 'Kolom kode wajib diisi.';
+        } elseif (isset($state['kodes'][$kode])) {
+            $errors[] = "Kode mapel {$kode} sudah terdaftar di database.";
+        } elseif (isset($state['seen_kodes'][$kode])) {
+            $errors[] = "Kode mapel {$kode} duplikat di dalam file Excel.";
+        }
+
+        if ($nama === '') {
+            $errors[] = 'Kolom nama mata pelajaran wajib diisi.';
+        }
+
+        if (! ctype_digit($kkm) || (int) $kkm < 0 || (int) $kkm > 100) {
+            $errors[] = 'Kolom KKM harus berupa angka 0 sampai 100.';
+        }
+
+        if ($errors === [] && $kode !== '') {
+            $state['seen_kodes'][$kode] = true;
+        }
+
+        return [[
+            'kode' => $kode,
+            'nama' => $nama,
+            'kelompok' => $kelompok !== '' ? $kelompok : null,
+            'kkm' => $kkm,
+        ], $errors];
+    }
+
     protected function assertValidType(string $type): void
     {
-        if (! in_array($type, [self::TYPE_TEACHERS, self::TYPE_STUDENTS], true)) {
+        if (! in_array($type, [self::TYPE_TEACHERS, self::TYPE_STUDENTS, self::TYPE_SUBJECTS], true)) {
             throw new InvalidArgumentException("Tipe master Excel tidak valid: {$type}");
         }
     }

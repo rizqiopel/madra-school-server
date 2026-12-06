@@ -27,9 +27,10 @@ class EnsureSchoolConfigured
 
         $school = SchoolProfile::current();
         $isSetupRoute = $request->routeIs('setup.*');
+        $isPublicPreSetupRoute = $isSetupRoute || $request->routeIs('home', 'institution.logo');
 
         if ($school === null) {
-            if ($isSetupRoute) {
+            if ($isPublicPreSetupRoute) {
                 return $next($request);
             }
 

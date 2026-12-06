@@ -34,8 +34,25 @@ export default function SetupWizard({
     timezoneOptions,
 }: Props) {
     const [step, setStep] = useState<1 | 2>(1);
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm<{
+        nama_sekolah: string;
+        nsm: string;
+        npsn: string;
+        jenjang: string;
+        akreditasi: string;
+        status_madrasah: string;
+        alamat: string;
+        telepon: string;
+        timezone: string;
+        logo: File | null;
+        admin_name: string;
+        admin_username: string;
+        admin_email: string;
+        admin_password: string;
+        admin_password_confirmation: string;
+    }>({
         nama_sekolah: '',
         nsm: '',
         npsn: '',
@@ -45,6 +62,7 @@ export default function SetupWizard({
         alamat: '',
         telepon: '',
         timezone: 'Asia/Jakarta',
+        logo: null,
         admin_name: '',
         admin_username: 'admin',
         admin_email: '',
@@ -59,12 +77,14 @@ export default function SetupWizard({
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         post(store.url(), {
+            forceFormData: true,
             onError: (formErrors) => {
                 if (
                     formErrors.nama_sekolah ||
                     formErrors.npsn ||
                     formErrors.jenjang ||
-                    formErrors.timezone
+                    formErrors.timezone ||
+                    formErrors.logo
                 ) {
                     setStep(1);
                 }
@@ -294,7 +314,7 @@ export default function SetupWizard({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="alamat">Alamat Sekolah</Label>
+                                <Label htmlFor="alamat">Alamat Madrasah</Label>
                                 <Input
                                     id="alamat"
                                     value={data.alamat}
@@ -304,6 +324,38 @@ export default function SetupWizard({
                                     placeholder="Jl. Pendidikan No. 1"
                                 />
                                 <InputError message={errors.alamat} />
+                            </div>
+
+                            <div className="grid gap-2 rounded-lg border bg-muted/30 p-3">
+                                <Label htmlFor="logo">
+                                    Logo Madrasah (Opsional — menggantikan
+                                    branding aplikasi)
+                                </Label>
+                                <div className="flex items-center gap-3">
+                                    {logoPreview && (
+                                        <img
+                                            src={logoPreview}
+                                            alt="Pratinjau logo"
+                                            className="h-12 w-12 rounded-md border bg-background object-contain p-1"
+                                        />
+                                    )}
+                                    <Input
+                                        id="logo"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        onChange={(e) => {
+                                            const file =
+                                                e.target.files?.[0] ?? null;
+                                            setData('logo', file);
+                                            setLogoPreview(
+                                                file
+                                                    ? URL.createObjectURL(file)
+                                                    : null,
+                                            );
+                                        }}
+                                    />
+                                </div>
+                                <InputError message={errors.logo} />
                             </div>
 
                             <Button

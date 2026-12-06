@@ -13,6 +13,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,7 +26,7 @@ class SetupWizardController extends Controller
         }
 
         return Inertia::render('setup/index', [
-            'jenjangOptions' => ['RA', 'MI', 'MTs', 'MA', 'SD', 'SMP', 'SMA', 'SMK', 'SLB', 'Lainnya'],
+            'jenjangOptions' => ['RA', 'MI', 'MTs', 'MA', 'MAK'],
             'akreditasiOptions' => ['A', 'B', 'C', 'Belum Terakreditasi'],
             'statusOptions' => ['Negeri', 'Swasta'],
             'timezoneOptions' => [
@@ -43,8 +44,19 @@ class SetupWizardController extends Controller
         }
 
         $validated = $request->validated();
+        $logoPath = null;
 
-        $admin = DB::transaction(function () use ($validated): User {
+        if ($request->hasFile('logo')) {
+            $dir = storage_path('app/public/uploads/logo');
+            File::ensureDirectoryExists($dir);
+
+            $file = $request->file('logo');
+            $filename = 'madrasah-logo-'.time().'.'.$file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $logoPath = 'uploads/logo/'.$filename;
+        }
+
+        $admin = DB::transaction(function () use ($validated, $logoPath): User {
             (new RolePermissionSeeder)->run();
             (new DocumentCategorySeeder)->run();
 
@@ -58,6 +70,7 @@ class SetupWizardController extends Controller
                 'alamat' => $validated['alamat'] ?? null,
                 'telepon' => $validated['telepon'] ?? null,
                 'timezone' => $validated['timezone'],
+                'logo_path' => $logoPath,
             ]);
 
             SystemSetting::setValue('lan_port', '3001');

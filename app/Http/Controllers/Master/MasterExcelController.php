@@ -62,9 +62,11 @@ class MasterExcelController extends Controller
         ]);
 
         $summary = $this->excelService->commitImportWithSummary($type, $validated['rows']);
-        $targetRoute = $type === ExcelMasterService::TYPE_TEACHERS
-            ? 'master.teachers.index'
-            : 'master.students.index';
+        $targetRoute = match ($type) {
+            ExcelMasterService::TYPE_TEACHERS => 'master.teachers.index',
+            ExcelMasterService::TYPE_SUBJECTS => 'master.subjects.index',
+            default => 'master.students.index',
+        };
 
         $parts = ["Berhasil mengimpor {$summary['inserted']} data dari Excel"];
         if ($summary['classes_created'] > 0) {
@@ -84,7 +86,7 @@ class MasterExcelController extends Controller
 
     protected function ensureValidType(string $type): void
     {
-        if (! in_array($type, [ExcelMasterService::TYPE_TEACHERS, ExcelMasterService::TYPE_STUDENTS], true)) {
+        if (! in_array($type, [ExcelMasterService::TYPE_TEACHERS, ExcelMasterService::TYPE_STUDENTS, ExcelMasterService::TYPE_SUBJECTS], true)) {
             abort(404);
         }
     }

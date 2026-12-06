@@ -22,7 +22,10 @@ class TeacherController extends Controller
 
     public function index(Request $request): Response
     {
+        $statusFilter = $request->string('status')->toString();
+
         $teachers = Teacher::query()
+            ->when($statusFilter !== '' && $statusFilter !== 'semua', fn ($q) => $q->where('status', $statusFilter))
             ->with('user:id,username,is_active')
             ->orderBy('nama')
             ->get()
@@ -47,12 +50,15 @@ class TeacherController extends Controller
                 'pendidikan' => $teacher->pendidikan,
                 'alamat' => $teacher->alamat,
                 'status' => $teacher->status,
+                'tanggal_keluar' => $teacher->tanggal_keluar?->format('Y-m-d'),
+                'keterangan_keluar' => $teacher->keterangan_keluar,
                 'user_id' => $teacher->user_id,
                 'username' => $teacher->user?->username,
             ]);
 
         return Inertia::render('master/teachers/index', [
             'teachers' => $teachers,
+            'statusFilter' => $statusFilter !== '' ? $statusFilter : 'semua',
             'canViewNik' => $this->canViewNik($request),
             'status' => $request->session()->get('status'),
         ]);
@@ -91,6 +97,8 @@ class TeacherController extends Controller
                 'pendidikan' => $teacher->pendidikan,
                 'alamat' => $teacher->alamat,
                 'status' => $teacher->status,
+                'tanggal_keluar' => $teacher->tanggal_keluar?->format('Y-m-d'),
+                'keterangan_keluar' => $teacher->keterangan_keluar,
                 'username' => $teacher->user?->username,
             ],
             'canViewNik' => $this->canViewNik($request),

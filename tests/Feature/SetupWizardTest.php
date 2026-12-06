@@ -16,9 +16,9 @@ class SetupWizardTest extends TestCase
 
     protected bool $withDefaultSchoolProfile = false;
 
-    public function test_unconfigured_app_redirects_to_setup_wizard(): void
+    public function test_unconfigured_app_shows_landing_and_redirects_protected_routes_to_setup(): void
     {
-        $this->get('/')->assertRedirect(route('setup.index'));
+        $this->get('/')->assertOk();
         $this->get('/login')->assertRedirect(route('setup.index'));
         $this->get(route('setup.index'))->assertOk();
     }
@@ -26,9 +26,9 @@ class SetupWizardTest extends TestCase
     public function test_setup_wizard_creates_school_profile_admin_roles_and_logs_in(): void
     {
         $response = $this->post(route('setup.store'), [
-            'nama_sekolah' => 'SMA Negeri 1 Nusantara',
+            'nama_sekolah' => 'MA Negeri 1 Nusantara',
             'npsn' => '20100001',
-            'jenjang' => 'SMA',
+            'jenjang' => 'MA',
             'akreditasi' => 'A',
             'alamat' => 'Jl. Pendidikan No. 1',
             'telepon' => '0215551234',
@@ -45,7 +45,7 @@ class SetupWizardTest extends TestCase
 
         $school = SchoolProfile::current();
         $this->assertNotNull($school);
-        $this->assertSame('SMA Negeri 1 Nusantara', $school->nama_sekolah);
+        $this->assertSame('MA Negeri 1 Nusantara', $school->nama_sekolah);
         $this->assertSame('Asia/Makassar', $school->timezone);
 
         $admin = User::query()->where('username', 'admin_utama')->first();

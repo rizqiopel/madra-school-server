@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
     Eye,
+    GraduationCap,
     Hash,
     KeyRound,
     Pencil,
@@ -52,6 +53,12 @@ import {
 } from '@/routes/master/students';
 import type { BreadcrumbItem } from '@/types';
 
+type ClassOption = {
+    id: number;
+    nama: string;
+    tingkat: string;
+};
+
 type StudentItem = {
     id: number;
     nisn: string;
@@ -68,13 +75,16 @@ type StudentItem = {
     telepon: string | null;
     tanggal_masuk: string | null;
     status_masuk: string | null;
-    status: 'aktif' | 'lulus' | 'pindah' | 'nonaktif';
+    status: 'aktif' | 'lulus' | 'mutasi' | 'nonaktif';
+    tanggal_keluar: string | null;
+    keterangan_keluar: string | null;
     user_id: number | null;
     username: string | null;
 };
 
 type Props = {
     students: StudentItem[];
+    classes: ClassOption[];
     statusFilter: string;
     hasValidNsm: boolean;
     status?: string;
@@ -94,7 +104,9 @@ const studentSchema = z.object({
     telepon: z.string().max(32).optional(),
     tanggal_masuk: z.string().optional(),
     status_masuk: z.string().max(30).optional(),
-    status: z.enum(['aktif', 'lulus', 'pindah', 'nonaktif']),
+    status: z.enum(['aktif', 'lulus', 'mutasi', 'nonaktif']),
+    tanggal_keluar: z.string().optional(),
+    keterangan_keluar: z.string().max(255).optional(),
     auto_generate_nism: z.boolean().optional(),
 });
 
@@ -102,6 +114,7 @@ type StudentFormValues = z.infer<typeof studentSchema>;
 
 export default function StudentsIndex({
     students,
+    classes,
     statusFilter,
     hasValidNsm,
     status,
@@ -115,6 +128,16 @@ export default function StudentsIndex({
     const [resetTarget, setResetTarget] = useState<StudentItem | null>(null);
     const [newPassword, setNewPassword] = useState('');
     const [resetError, setResetError] = useState<string | undefined>();
+
+    const [graduateOpen, setGraduateOpen] = useState(false);
+    const [graduateClassId, setGraduateClassId] = useState(
+        classes[0] ? String(classes[0].id) : '',
+    );
+    const [graduateDate, setGraduateDate] = useState(
+        new Date().toISOString().slice(0, 10),
+    );
+    const [graduateNote, setGraduateNote] = useState('Lulus madrasah');
+    const [graduating, setGraduating] = useState(false);
 
     const {
         register,
@@ -139,6 +162,8 @@ export default function StudentsIndex({
             tanggal_masuk: new Date().toISOString().slice(0, 10),
             status_masuk: 'Baru',
             status: 'aktif',
+            tanggal_keluar: '',
+            keterangan_keluar: '',
             auto_generate_nism: hasValidNsm,
         },
     });
@@ -160,6 +185,8 @@ export default function StudentsIndex({
             tanggal_masuk: new Date().toISOString().slice(0, 10),
             status_masuk: 'Baru',
             status: 'aktif',
+            tanggal_keluar: '',
+            keterangan_keluar: '',
             auto_generate_nism: hasValidNsm,
         });
         setOpen(true);
@@ -182,9 +209,29 @@ export default function StudentsIndex({
             tanggal_masuk: item.tanggal_masuk ?? '',
             status_masuk: item.status_masuk ?? 'Baru',
             status: item.status,
+            tanggal_keluar: item.tanggal_keluar ?? '',
+            keterangan_keluar: item.keterangan_keluar ?? '',
             auto_generate_nism: false,
         });
         setOpen(true);
+    };
+
+    const handleBulkGraduate = () => {
+        if (!graduateClassId) return;
+        setGraduating(true);
+        router.post(
+            '/master/students/bulk-graduate',
+            {
+                class_id: Number(graduateClassId),
+                tanggal_keluar: graduateDate,
+                keterangan_keluar: graduateNote || null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setGraduateOpen(false),
+                onFinish: () => setGraduating(false),
+            },
+        );
     };
 
     const onSubmit = (values: StudentFormValues) => {
@@ -413,11 +460,21 @@ export default function StudentsIndex({
                             <SelectItem value="semua">Semua Status</SelectItem>
                             <SelectItem value="aktif">Aktif</SelectItem>
                             <SelectItem value="lulus">Lulus</SelectItem>
-                            <SelectItem value="pindah">Pindah</SelectItem>
+                            <SelectItem value="mutasi">Mutasi</SelectItem>
                             <SelectItem value="nonaktif">Nonaktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <ExcelImporter type="students" label="Siswa" />
+                    {classes.length > 0 && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setGraduateOpen(true)}
+                        >
+                            <GraduationCap className="mr-2 h-4 w-4" />
+                            Luluskan Rombel
+                        </Button>
+                    )}
                     {hasValidNsm && (
                         <Button
                             type="button"
@@ -630,7 +687,7 @@ export default function StudentsIndex({
                                             v as
                                                 | 'aktif'
                                                 | 'lulus'
-                                                | 'pindah'
+                                                | 'mutasi'
                                                 | 'nonaktif',
                                         )
                                     }
@@ -645,8 +702,8 @@ export default function StudentsIndex({
                                         <SelectItem value="lulus">
                                             Lulus
                                         </SelectItem>
-                                        <SelectItem value="pindah">
-                                            Pindah
+                                        <SelectItem value="mutasi">
+                                            Mutasi / Pindah
                                         </SelectItem>
                                         <SelectItem value="nonaktif">
                                             Nonaktif
@@ -655,6 +712,31 @@ export default function StudentsIndex({
                                 </Select>
                             </div>
                         </div>
+
+                        {watch('status') !== 'aktif' && (
+                            <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/30 p-3 sm:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="tanggal_keluar">
+                                        Tanggal Lulus / Mutasi
+                                    </Label>
+                                    <Input
+                                        id="tanggal_keluar"
+                                        type="date"
+                                        {...register('tanggal_keluar')}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="keterangan_keluar">
+                                        Keterangan / Tujuan Mutasi
+                                    </Label>
+                                    <Input
+                                        id="keterangan_keluar"
+                                        placeholder="Contoh: Lulus 2026 / Pindah ke MTs..."
+                                        {...register('keterangan_keluar')}
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         <div className="grid gap-2">
                             <Label htmlFor="alamat">Alamat</Label>
@@ -711,6 +793,82 @@ export default function StudentsIndex({
                         </Button>
                         <Button type="button" onClick={handleResetPassword}>
                             Simpan Kata Sandi
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={graduateOpen} onOpenChange={setGraduateOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Luluskan Siswa per Rombel</DialogTitle>
+                        <DialogDescription>
+                            Seluruh siswa berstatus aktif pada rombel terpilih
+                            akan diubah statusnya menjadi <strong>Lulus</strong>{' '}
+                            dan akun loginnya dinonaktifkan.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="grad_class">Pilih Rombel *</Label>
+                            <Select
+                                value={graduateClassId}
+                                onValueChange={setGraduateClassId}
+                            >
+                                <SelectTrigger id="grad_class">
+                                    <SelectValue placeholder="Pilih rombel" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {classes.map((c) => (
+                                        <SelectItem
+                                            key={c.id}
+                                            value={String(c.id)}
+                                        >
+                                            {c.nama} ({c.tingkat})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="grad_date">
+                                Tanggal Kelulusan *
+                            </Label>
+                            <Input
+                                id="grad_date"
+                                type="date"
+                                value={graduateDate}
+                                onChange={(e) =>
+                                    setGraduateDate(e.target.value)
+                                }
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="grad_note">Keterangan</Label>
+                            <Input
+                                id="grad_note"
+                                value={graduateNote}
+                                onChange={(e) =>
+                                    setGraduateNote(e.target.value)
+                                }
+                                placeholder="Lulus Tahun Ajaran 2026/2027"
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setGraduateOpen(false)}
+                        >
+                            Batal
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={!graduateClassId || graduating}
+                            onClick={handleBulkGraduate}
+                        >
+                            Luluskan Sekarang
                         </Button>
                     </DialogFooter>
                 </DialogContent>

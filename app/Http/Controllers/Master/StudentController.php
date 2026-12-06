@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Master;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\StudentRequest;
+use App\Models\AcademicPeriod;
 use App\Models\Guardian;
+use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Services\AccountProvisioningService;
 use App\Services\NismGeneratorService;
@@ -48,12 +50,22 @@ class StudentController extends Controller
                 'tanggal_masuk' => $student->tanggal_masuk?->format('Y-m-d'),
                 'status_masuk' => $student->status_masuk,
                 'status' => $student->status,
+                'tanggal_keluar' => $student->tanggal_keluar?->format('Y-m-d'),
+                'keterangan_keluar' => $student->keterangan_keluar,
                 'user_id' => $student->user_id,
                 'username' => $student->user?->username,
             ]);
 
+        $activePeriodId = AcademicPeriod::query()->where('is_active', true)->value('id');
+        $classes = SchoolClass::query()
+            ->when($activePeriodId !== null, fn ($q) => $q->where('academic_period_id', $activePeriodId))
+            ->orderBy('tingkat')
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'tingkat']);
+
         return Inertia::render('master/students/index', [
             'students' => $students,
+            'classes' => $classes,
             'statusFilter' => $statusFilter !== '' ? $statusFilter : 'semua',
             'hasValidNsm' => $this->nismGenerator->hasValidNsm(),
             'canViewNik' => $this->canViewNik($request),
@@ -89,6 +101,8 @@ class StudentController extends Controller
                 'tanggal_masuk' => $student->tanggal_masuk?->format('Y-m-d'),
                 'status_masuk' => $student->status_masuk,
                 'status' => $student->status,
+                'tanggal_keluar' => $student->tanggal_keluar?->format('Y-m-d'),
+                'keterangan_keluar' => $student->keterangan_keluar,
                 'username' => $student->user?->username,
             ],
             'guardians' => $student->guardians->map(fn (Guardian $g): array => [
@@ -281,6 +295,50 @@ class StudentController extends Controller
         return redirect()
             ->route('master.students.index')
             ->with('status', "Kata sandi untuk {$student->nama} berhasil diperbarui.");
+    }
+
+    public function bulkGraduate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'tanggal_keluar' => ['required', 'date'],
+            'keterangan_keluar' => ['nullable', 'string', 'max:255'],
+        ], [
+            'class_id.required' => 'Pilih rombel yang akan diluluskan.',
+            'tanggal_keluar.required' => 'Tanggal kelulusan wajib diisi.',
+        ]);
+
+        $schoolClass = SchoolClass::query()->findOrFail($validated['class_id']);
+        $studentIds = $schoolClass->enrollments()->pluck('student_id');
+
+        $count = 0;
+        DB::transaction(function () use ($studentIds, $validated, &$count): void {
+            $students = Student::query()
+                ->with('user')
+                ->whereIn('id', $studentIds)
+                ->where('status', 'aktif')
+                ->get();
+
+            foreach ($students as $student) {
+                $student->update([
+                    'status' => 'lulus',
+                    'tanggal_keluar' => $validated['tanggal_keluar'],
+                    'keterangan_keluar' => $validated['keterangan_keluar'] ?? 'Lulus madrasah',
+                ]);
+
+                if ($student->user !== null) {
+                    $student->user->update(['is_active' => false]);
+                }
+
+                $count++;
+            }
+        });
+
+        return redirect()
+            ->route('master.students.index')
+            ->with('status', $count > 0
+                ? "{$count} siswa dari {$schoolClass->nama} berhasil diluluskan."
+                : "Tidak ada siswa berstatus aktif di {$schoolClass->nama}.");
     }
 
     protected function canViewNik(Request $request): bool

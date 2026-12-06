@@ -36,7 +36,7 @@ type PreviewResponse = {
 };
 
 type Props = {
-    type: 'teachers' | 'students';
+    type: 'teachers' | 'students' | 'subjects';
     label: string;
 };
 
@@ -152,7 +152,9 @@ export function ExcelImporter({ type, label }: Props) {
                                 <span>
                                     {type === 'students'
                                         ? 'File EMIS Siswa akan otomatis membuat rombel & menautkan orang tua/wali'
-                                        : 'File EMIS GTK (sheet Guru & Tendik) otomatis dibaca sekaligus'}
+                                        : type === 'teachers'
+                                          ? 'File EMIS GTK (sheet Guru & Tendik) otomatis dibaca sekaligus'
+                                          : 'Gunakan template resmi (kode, nama, kelompok, kkm) untuk impor massal'}
                                 </span>
                             </div>
                             <Button variant="outline" size="sm" asChild>

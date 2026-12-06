@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-06  
-**Fase Aktif:** Fase 1B + Penyesuaian EMIS selesai (MVP MADRA Lengkap) — siap masuk **Fase 2 — Administrasi & Persuratan TU**  
-**Plan Aktif:** *(Plan 06 Penyesuaian EMIS selesai — berikutnya buat `docs/plans/07-fase2-administrasi-persuratan-tu.md`)*
+**Terakhir diperbarui:** 2026-12-07  
+**Fase Aktif:** Fase 1B + Penyesuaian EMIS & UX Madrasah selesai (MVP MADRA Lengkap) — siap masuk **Fase 2 — Administrasi & Persuratan TU**  
+**Plan Aktif:** *(Plan 07 Penyempurnaan UX Madrasah selesai — berikutnya buat `docs/plans/08-fase2-administrasi-persuratan-tu.md`)*
 
 ---
 
@@ -45,6 +45,7 @@
 - [x] Data Guru & Pegawai (deteksi umur otomatis, TMT mulai tugas & lama pengabdian di madrasah, Riwayat Penugasan `employee_assignments`, soft delete, Detail Pegawai)
 - [x] Audit Log (`audit_logs` dengan redaksi field sensitif di `/system/audit-logs`) & Arsip Digital (`document_categories` 9 kategori + `documents` storage privat di `/archive/documents`)
 - [x] Penyesuaian Impor Excel EMIS 4.0 (Plan 06): penambahan `nik` (terproteksi), `tempat_lahir`, `kategori_gtk` pada GTK; pembacaan multi-sheet EMIS (`Daftar_GTK.xlsx` & `Daftar_Siswa_*.xlsx`), sanitasi format EMIS, auto-create kelas + `class_enrollments`, dan auto-link `guardians` (64/64 test lulus)
+- [x] Penyempurnaan UX Madrasah & White-Label Branding (Plan 07): Landing Page pra-setup, logo madrasah menggantikan branding MADRA (sidebar, login, favicon, setup upload), jenjang khusus madrasah (`RA`/`MI`/`MTs`/`MA`/`MAK`), integrasi Kepala Madrasah & Pengguna/Peran dengan Data Guru, tingkat kelas dinamis per jenjang, Ekspor/Impor Excel Mata Pelajaran, status Lulus/Mutasi siswa (+ lulus massal per rombel) & Pensiun/Mutasi guru, serta sidebar dikelompokkan per modul (68/68 test lulus)
 
 ### Fase 2 — Administrasi & Persuratan TU
 - [ ] Surat Masuk, Surat Keluar (penomoran otomatis + template + PDF), Disposisi Kepala Madrasah
@@ -64,7 +65,7 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/07-fase2-administrasi-persuratan-tu.md` untuk memulai **Fase 2 — Administrasi & Persuratan TU** (Surat Masuk, Surat Keluar dengan penomoran otomatis + template + PDF, Disposisi Kepala Madrasah, Layanan Surat, dan Agenda Kegiatan).
+1. Buat plan `docs/plans/08-fase2-administrasi-persuratan-tu.md` untuk memulai **Fase 2 — Administrasi & Persuratan TU** (Surat Masuk, Surat Keluar dengan penomoran otomatis + template + PDF, Disposisi Kepala Madrasah, Layanan Surat, dan Agenda Kegiatan).
 2. *(Opsional)* Bangun ulang installer Windows `.exe` (`php artisan native:build win x64`) jika ingin menguji versi MVP MADRA lengkap di PC desktop sekarang.
 
 ## Blocker / Catatan

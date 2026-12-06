@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import InputError from '@/components/input-error';
 import { DataTable } from '@/components/school/data-table';
+import { ExcelImporter } from '@/components/school/excel-importer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -184,10 +185,13 @@ export default function SubjectsIndex({ subjects, status }: Props) {
                         Kelola daftar mata pelajaran, kelompok, dan nilai KKM.
                     </p>
                 </div>
-                <Button onClick={openCreate}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Tambah Mapel
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <ExcelImporter type="subjects" label="Mata Pelajaran" />
+                    <Button onClick={openCreate}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Tambah Mapel
+                    </Button>
+                </div>
             </div>
 
             {status && (

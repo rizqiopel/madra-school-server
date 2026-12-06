@@ -47,6 +47,8 @@ type TeacherDetail = {
     pendidikan: string | null;
     alamat: string | null;
     status: string;
+    tanggal_keluar: string | null;
+    keterangan_keluar: string | null;
     username: string | null;
 };
 
@@ -217,6 +219,22 @@ export default function TeacherShowPage({
                         <p className="text-xs text-muted-foreground">Alamat</p>
                         <p>{teacher.alamat ?? '—'}</p>
                     </div>
+                    {teacher.status !== 'aktif' && (
+                        <>
+                            <div>
+                                <p className="text-xs text-muted-foreground">
+                                    Tanggal Pensiun / Mutasi
+                                </p>
+                                <p>{teacher.tanggal_keluar ?? '—'}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-muted-foreground">
+                                    Keterangan Keluar
+                                </p>
+                                <p>{teacher.keterangan_keluar ?? '—'}</p>
+                            </div>
+                        </>
+                    )}
                 </CardContent>
             </Card>
 

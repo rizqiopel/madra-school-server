@@ -32,6 +32,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $alamat
  * @property string|null $foto_path
  * @property string $status
+ * @property Carbon|null $tanggal_keluar
+ * @property string|null $keterangan_keluar
  */
 #[Fillable([
     'user_id',
@@ -52,6 +54,8 @@ use Illuminate\Support\Carbon;
     'alamat',
     'foto_path',
     'status',
+    'tanggal_keluar',
+    'keterangan_keluar',
 ])]
 class Teacher extends Model
 {
@@ -66,6 +70,7 @@ class Teacher extends Model
         return [
             'tanggal_lahir' => 'date:Y-m-d',
             'tanggal_mulai_tugas' => 'date:Y-m-d',
+            'tanggal_keluar' => 'date:Y-m-d',
         ];
     }
 
@@ -105,6 +110,10 @@ class Teacher extends Model
 
     public function serviceDurationLabel(): ?string
     {
-        return DurationFormatter::formatIndonesianDuration($this->tanggal_mulai_tugas);
+        $endDate = $this->status !== 'aktif' && $this->tanggal_keluar !== null
+            ? $this->tanggal_keluar
+            : null;
+
+        return DurationFormatter::formatIndonesianDuration($this->tanggal_mulai_tugas, $endDate);
     }
 }

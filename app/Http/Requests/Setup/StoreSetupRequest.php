@@ -43,12 +43,13 @@ class StoreSetupRequest extends FormRequest
             'nama_sekolah' => ['required', 'string', 'max:200'],
             'nsm' => ['nullable', 'digits:12', Rule::unique('school_profiles', 'nsm')],
             'npsn' => ['required', 'string', 'max:32', Rule::unique('school_profiles', 'npsn')],
-            'jenjang' => ['required', Rule::in(['RA', 'MI', 'MTs', 'MA', 'SD', 'SMP', 'SMA', 'SMK', 'SLB', 'Lainnya'])],
+            'jenjang' => ['required', Rule::in(['RA', 'MI', 'MTs', 'MA', 'MAK'])],
             'akreditasi' => ['nullable', Rule::in(['A', 'B', 'C', 'Belum Terakreditasi'])],
             'status_madrasah' => ['nullable', Rule::in(['Negeri', 'Swasta'])],
             'alamat' => ['nullable', 'string', 'max:500'],
             'telepon' => ['nullable', 'string', 'max:32'],
             'timezone' => ['required', Rule::in(['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'])],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'admin_name' => ['required', 'string', 'max:150'],
             'admin_username' => ['required', 'string', 'alpha_dash:ascii', 'min:3', 'max:50', Rule::unique('users', 'username')],
             'admin_email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')],
@@ -75,6 +76,8 @@ class StoreSetupRequest extends FormRequest
             'admin_password.required' => 'Kata sandi wajib diisi.',
             'admin_password.min' => 'Kata sandi minimal 8 karakter.',
             'admin_password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'logo.image' => 'Logo harus berupa gambar (PNG/JPG/WebP).',
+            'logo.max' => 'Ukuran logo maksimal 2 MB.',
         ];
     }
 }

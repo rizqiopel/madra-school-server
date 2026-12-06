@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $akreditasi
  * @property string $status_madrasah
  * @property string|null $nama_kepala_madrasah
+ * @property int|null $headmaster_teacher_id
  * @property string|null $alamat
  * @property string|null $desa
  * @property string|null $kecamatan
@@ -33,6 +35,7 @@ use Illuminate\Database\Eloquent\Model;
     'akreditasi',
     'status_madrasah',
     'nama_kepala_madrasah',
+    'headmaster_teacher_id',
     'alamat',
     'desa',
     'kecamatan',
@@ -49,6 +52,14 @@ class SchoolProfile extends Model
     public static function current(): ?self
     {
         return self::query()->first();
+    }
+
+    /**
+     * @return BelongsTo<Teacher, $this>
+     */
+    public function headmaster(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'headmaster_teacher_id');
     }
 
     public function logoUrl(): ?string

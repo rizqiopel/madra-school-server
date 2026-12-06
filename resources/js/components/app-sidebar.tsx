@@ -49,64 +49,60 @@ export function AppSidebar() {
         isSystemAdmin || roles.includes('head_of_administration');
     const isStaffMember = !roles.every((r) => r === 'siswa');
 
-    const mainNavItems: NavItem[] = [
+    const utamaItems: NavItem[] = [
         {
             title: 'Dashboard',
             href: dashboard(),
             icon: LayoutGrid,
         },
-        ...(canManageMaster
-            ? [
-                  {
-                      title: 'Identitas Madrasah',
-                      href: institutionEdit(),
-                      icon: Building2,
-                  },
-                  {
-                      title: 'Periode Akademik',
-                      href: periodsIndex(),
-                      icon: CalendarRange,
-                  },
-                  {
-                      title: 'Mata Pelajaran',
-                      href: subjectsIndex(),
-                      icon: BookOpen,
-                  },
-                  {
-                      title: 'Data Guru',
-                      href: teachersIndex(),
-                      icon: Users,
-                  },
-                  {
-                      title: 'Data Siswa',
-                      href: studentsIndex(),
-                      icon: GraduationCap,
-                  },
-                  {
-                      title: 'Kelas & Rombel',
-                      href: classesIndex(),
-                      icon: School,
-                  },
-              ]
-            : []),
-        ...(isStaffMember
-            ? [
-                  {
-                      title: 'Arsip Digital',
-                      href: documentsIndex(),
-                      icon: FileArchive,
-                  },
-              ]
-            : []),
-        ...(canViewAudit
-            ? [
-                  {
-                      title: 'Audit Log',
-                      href: auditLogsIndex(),
-                      icon: History,
-                  },
-              ]
-            : []),
+    ];
+
+    const masterItems: NavItem[] = canManageMaster
+        ? [
+              {
+                  title: 'Identitas Madrasah',
+                  href: institutionEdit(),
+                  icon: Building2,
+              },
+              {
+                  title: 'Periode Akademik',
+                  href: periodsIndex(),
+                  icon: CalendarRange,
+              },
+              {
+                  title: 'Data Guru & Tendik',
+                  href: teachersIndex(),
+                  icon: Users,
+              },
+              {
+                  title: 'Data Siswa',
+                  href: studentsIndex(),
+                  icon: GraduationCap,
+              },
+              {
+                  title: 'Kelas & Rombel',
+                  href: classesIndex(),
+                  icon: School,
+              },
+              {
+                  title: 'Mata Pelajaran',
+                  href: subjectsIndex(),
+                  icon: BookOpen,
+              },
+          ]
+        : [];
+
+    const arsipItems: NavItem[] = isStaffMember
+        ? [
+              {
+                  title: 'Arsip Digital',
+                  href: documentsIndex(),
+                  icon: FileArchive,
+              },
+          ]
+        : [];
+
+    const systemItems: NavItem[] = [
         ...(isSystemAdmin
             ? [
                   {
@@ -123,6 +119,15 @@ export function AppSidebar() {
                       title: 'Backup & Restore',
                       href: backupsIndex(),
                       icon: DatabaseBackup,
+                  },
+              ]
+            : []),
+        ...(canViewAudit
+            ? [
+                  {
+                      title: 'Audit Log',
+                      href: auditLogsIndex(),
+                      icon: History,
                   },
               ]
             : []),
@@ -143,7 +148,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain label="Utama" items={utamaItems} />
+                <NavMain label="Data Master" items={masterItems} />
+                <NavMain label="Arsip & Dokumen" items={arsipItems} />
+                <NavMain label="Sistem & Server" items={systemItems} />
             </SidebarContent>
 
             <SidebarFooter>
