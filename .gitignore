@@ -52,3 +52,6 @@ yarn-error.log
 /bin/frankenphp
 /bin/cloudflared
 
+# NativePHP build output & downloaded runtime binaries
+/nativephp/
+
