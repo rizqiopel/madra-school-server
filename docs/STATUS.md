@@ -4,7 +4,7 @@
 
 **Terakhir diperbarui:** 2026-12-06  
 **Fase Aktif:** Fase 1 — MVP Core & Fondasi Server (Minggu 1 selesai; siap masuk Minggu 2)  
-**Plan Aktif:** *(Plan 01 selesai — berikutnya buat `docs/plans/02-fase1-minggu2-setup-wizard-auth-lan.md`)*
+**Plan Aktif:** [02-fase1-minggu2-setup-wizard-auth-lan.md](./plans/02-fase1-minggu2-setup-wizard-auth-lan.md) *(Draft — menunggu persetujuan user)*
 
 ---
 
@@ -28,7 +28,7 @@
   - [x] Setup System Tray (`MenuBar`) agar server tetap aktif di background (`OpenMainWindowRequested` + `Menu::quit`)
 - [ ] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
   - [ ] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama)
-  - [ ] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
+  - [x] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
   - [ ] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (deteksi IP LAN, QR Code URL, Start/Stop)
 - [ ] **Minggu 3 — Data Master & Impor/Ekspor Excel**
   - [ ] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments`
@@ -56,8 +56,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. *(Opsional)* Uji desktop runtime langsung di PC lokal dengan `php artisan native:run` untuk melihat jendela Electron & System Tray bekerja.
-2. Buat plan `docs/plans/02-fase1-minggu2-setup-wizard-auth-lan.md` untuk **Fase 1 Minggu 2** (First-Run Setup Wizard, Fortify offline login via `username`, RBAC role sekolah, dan sidecar FrankenPHP `0.0.0.0:3001` + Panel Server LAN).
+1. Review & setujui [docs/plans/02-fase1-minggu2-setup-wizard-auth-lan.md](./plans/02-fase1-minggu2-setup-wizard-auth-lan.md).
+2. Eksekusi **Task 1** Plan 02: migrasi skema inti (`users`, `school_profiles`, `system_settings`, RBAC) & seeder role sekolah.
 
 ## Blocker / Catatan
 

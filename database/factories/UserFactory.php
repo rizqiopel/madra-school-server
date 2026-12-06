@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,15 +26,60 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'username' => fake()->unique()->userName(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => UserRole::Siswa,
+            'is_active' => true,
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Admin,
+        ]);
+    }
+
+    public function kepalaSekolah(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::KepalaSekolah,
+        ]);
+    }
+
+    public function guru(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Guru,
+        ]);
+    }
+
+    public function stafTu(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::StafTu,
+        ]);
+    }
+
+    public function siswa(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Siswa,
+        ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
     }
 
     /**

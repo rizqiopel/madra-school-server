@@ -45,7 +45,7 @@ return [
     |
     */
 
-    'username' => 'email',
+    'username' => 'username',
 
     'email' => 'email',
 
@@ -161,9 +161,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
-        Features::resetPasswords(),
-        Features::emailVerification(),
+        // Mode offline sekolah: registrasi publik, reset password via email,
+        // dan verifikasi email dinonaktifkan (lihat docs/DECISIONS.md ADR-004).
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
