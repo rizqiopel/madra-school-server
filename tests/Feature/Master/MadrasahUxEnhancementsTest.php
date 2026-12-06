@@ -170,4 +170,25 @@ class MadrasahUxEnhancementsTest extends TestCase
         $this->assertSame('2026-07-01', $teacher->tanggal_keluar?->format('Y-m-d'));
         $this->assertFalse($teacherUser->fresh()->is_active);
     }
+
+    public function test_seed_default_madrasah_subjects_follows_kma_jenjang_without_duplicates(): void
+    {
+        $admin = User::factory()->admin()->create();
+        SchoolProfile::current()?->update(['jenjang' => 'MTs']);
+
+        $this->actingAs($admin)
+            ->post(route('master.subjects.seed-defaults'))
+            ->assertRedirect(route('master.subjects.index'));
+
+        $this->assertSame(15, Subject::query()->count());
+        $this->assertDatabaseHas('subjects', ['kode' => 'QH', 'kelompok' => 'PAI & Bahasa Arab']);
+        $this->assertDatabaseHas('subjects', ['kode' => 'P5RA', 'kelompok' => 'Kokurikuler (P5RA)']);
+
+        // Calling again should not duplicate
+        $this->actingAs($admin)
+            ->post(route('master.subjects.seed-defaults'))
+            ->assertRedirect(route('master.subjects.index'));
+
+        $this->assertSame(15, Subject::query()->count());
+    }
 }

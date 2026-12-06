@@ -67,8 +67,8 @@ class ExcelMasterService
             ]));
         } elseif ($type === self::TYPE_SUBJECTS) {
             $writer->addRow(Row::fromValues(['kode', 'nama', 'kelompok', 'kkm']));
-            $writer->addRow(Row::fromValues(['MTK', 'Matematika', 'Wajib', '75']));
-            $writer->addRow(Row::fromValues(['FIQ', 'Fikih', 'PAI', '75']));
+            $writer->addRow(Row::fromValues(['FIQ', 'Fikih', 'PAI & Bahasa Arab', '75']));
+            $writer->addRow(Row::fromValues(['MTK', 'Matematika', 'Umum', '75']));
         } else {
             $writer->addRow(Row::fromValues([
                 'nisn',

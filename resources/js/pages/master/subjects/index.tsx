@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Head, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -21,6 +21,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
     destroy as destroySubject,
     index as subjectsIndex,
     store as storeSubject,
@@ -38,6 +45,8 @@ type SubjectItem = {
 
 type Props = {
     subjects: SubjectItem[];
+    jenjang: string;
+    kelompokOptions: string[];
     status?: string;
 };
 
@@ -45,28 +54,41 @@ const subjectSchema = z.object({
     kode: z.string().min(1, 'Kode mata pelajaran wajib diisi').max(32),
     nama: z.string().min(1, 'Nama mata pelajaran wajib diisi').max(150),
     kelompok: z.string().max(64).optional(),
-    kkm: z.number().int().min(0, 'KKM minimal 0').max(100, 'KKM maksimal 100'),
+    kkm: z
+        .number()
+        .int()
+        .min(0, 'KKM / KKTP minimal 0')
+        .max(100, 'KKM / KKTP maksimal 100'),
 });
 
 type SubjectFormValues = z.infer<typeof subjectSchema>;
 
-export default function SubjectsIndex({ subjects, status }: Props) {
+export default function SubjectsIndex({
+    subjects,
+    jenjang,
+    kelompokOptions,
+    status,
+}: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<SubjectItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
+    const defaultKelompok = kelompokOptions[0] ?? 'PAI & Bahasa Arab';
+
     const {
         register,
         handleSubmit,
         reset,
+        setValue,
+        watch,
         formState: { errors },
     } = useForm<SubjectFormValues>({
         resolver: zodResolver(subjectSchema),
         defaultValues: {
             kode: '',
             nama: '',
-            kelompok: 'Wajib',
+            kelompok: defaultKelompok,
             kkm: 75,
         },
     });
@@ -74,9 +96,15 @@ export default function SubjectsIndex({ subjects, status }: Props) {
     const openCreate = () => {
         setEditing(null);
         setServerErrors({});
-        reset({ kode: '', nama: '', kelompok: 'Wajib', kkm: 75 });
+        reset({ kode: '', nama: '', kelompok: defaultKelompok, kkm: 75 });
         setOpen(true);
     };
+
+    const currentKelompok = watch('kelompok') ?? '';
+    const availableKelompokOptions =
+        currentKelompok && !kelompokOptions.includes(currentKelompok)
+            ? [currentKelompok, ...kelompokOptions]
+            : kelompokOptions;
 
     const openEdit = (item: SubjectItem) => {
         setEditing(item);
@@ -141,7 +169,7 @@ export default function SubjectsIndex({ subjects, status }: Props) {
         },
         {
             accessorKey: 'kkm',
-            header: 'KKM',
+            header: 'KKM / KKTP',
         },
         {
             id: 'actions',
@@ -182,10 +210,26 @@ export default function SubjectsIndex({ subjects, status }: Props) {
                         Mata Pelajaran
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Kelola daftar mata pelajaran, kelompok, dan nilai KKM.
+                        Kelola daftar mata pelajaran kurikulum madrasah (KMA
+                        450/2024 &amp; 1503/2025), kelompok, dan nilai KKM /
+                        KKTP.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                            router.post(
+                                '/master/subjects/seed-defaults',
+                                {},
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Muat Mapel Standar ({jenjang})
+                    </Button>
                     <ExcelImporter type="subjects" label="Mata Pelajaran" />
                     <Button onClick={openCreate}>
                         <Plus className="mr-2 h-4 w-4" />
@@ -240,7 +284,7 @@ export default function SubjectsIndex({ subjects, status }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="kkm">KKM *</Label>
+                                <Label htmlFor="kkm">KKM / KKTP *</Label>
                                 <Input
                                     id="kkm"
                                     type="number"
@@ -262,7 +306,7 @@ export default function SubjectsIndex({ subjects, status }: Props) {
                             <Label htmlFor="nama">Nama Mata Pelajaran *</Label>
                             <Input
                                 id="nama"
-                                placeholder="Matematika"
+                                placeholder="Fikih / Matematika"
                                 {...register('nama')}
                             />
                             <InputError
@@ -273,12 +317,24 @@ export default function SubjectsIndex({ subjects, status }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="kelompok">Kelompok</Label>
-                            <Input
-                                id="kelompok"
-                                placeholder="Wajib / Pilihan / Muatan Lokal"
-                                {...register('kelompok')}
-                            />
+                            <Label htmlFor="kelompok">
+                                Kelompok Kurikulum Madrasah
+                            </Label>
+                            <Select
+                                value={watch('kelompok') || defaultKelompok}
+                                onValueChange={(v) => setValue('kelompok', v)}
+                            >
+                                <SelectTrigger id="kelompok">
+                                    <SelectValue placeholder="Pilih kelompok mapel" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {availableKelompokOptions.map((opt) => (
+                                        <SelectItem key={opt} value={opt}>
+                                            {opt}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError
                                 message={
                                     errors.kelompok?.message ??
