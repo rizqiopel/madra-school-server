@@ -64,7 +64,7 @@ Menyelaraskan fondasi Fase 1 yang sudah berjalan dengan identitas, struktur data
   - Tulis feature test `tests/Feature/Master/StudentGuardianAndDetailTest.php` (termasuk test `NismGeneratorService` & kalkulasi umur).
   - **Verifikasi:** `npm run build`, `npm run types:check`, `php artisan test`, dan `vendor/bin/pint --test` lulus.
 
-- [ ] **Task 4: Pengayaan Data Guru & Pegawai (Umur, Mulai Tugas & Lama Pengabdian, `employee_assignments`, Soft Delete)**
+- [x] **Task 4: Pengayaan Data Guru & Pegawai (Umur, Mulai Tugas & Lama Pengabdian, `employee_assignments`, Soft Delete)**
   - Migrasi tambah kolom kepegawaian (`jenis_kelamin`, `tanggal_lahir`, `tanggal_mulai_tugas`, `email`, `jenis_kepegawaian`, `jabatan`, `pendidikan`, `alamat`) + `deleted_at` di `teachers` dan buat tabel `employee_assignments`.
   - Buat model `EmployeeAssignment`, relasi di `Teacher`, deteksi otomatis **umur** (`tanggal_lahir`) dan **lama pengabdian / masa tugas** (`tanggal_mulai_tugas`), perbarui `TeacherController` & `ExcelMasterService`, dan buat halaman **Detail Pegawai & Riwayat Penugasan** (`master/teachers/show.tsx`).
   - Tulis feature test `tests/Feature/Master/EmployeeAssignmentTest.php` (termasuk test kalkulasi umur & masa tugas).

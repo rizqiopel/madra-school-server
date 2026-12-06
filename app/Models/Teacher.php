@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Support\DurationFormatter;
 use Database\Factories\TeacherFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -15,7 +18,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $nip
  * @property string|null $nuptk
  * @property string $nama
+ * @property string|null $jenis_kelamin
+ * @property Carbon|null $tanggal_lahir
+ * @property Carbon|null $tanggal_mulai_tugas
  * @property string|null $telepon
+ * @property string|null $email
+ * @property string|null $jenis_kepegawaian
+ * @property string|null $jabatan
+ * @property string|null $pendidikan
+ * @property string|null $alamat
  * @property string|null $foto_path
  * @property string $status
  */
@@ -24,14 +35,33 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'nip',
     'nuptk',
     'nama',
+    'jenis_kelamin',
+    'tanggal_lahir',
+    'tanggal_mulai_tugas',
     'telepon',
+    'email',
+    'jenis_kepegawaian',
+    'jabatan',
+    'pendidikan',
+    'alamat',
     'foto_path',
     'status',
 ])]
 class Teacher extends Model
 {
     /** @use HasFactory<TeacherFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tanggal_lahir' => 'date:Y-m-d',
+            'tanggal_mulai_tugas' => 'date:Y-m-d',
+        ];
+    }
 
     /**
      * @return BelongsTo<User, $this>
@@ -47,5 +77,28 @@ class Teacher extends Model
     public function homeroomClasses(): HasMany
     {
         return $this->hasMany(SchoolClass::class, 'wali_kelas_id');
+    }
+
+    /**
+     * @return HasMany<EmployeeAssignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(EmployeeAssignment::class);
+    }
+
+    public function ageYears(): ?int
+    {
+        return DurationFormatter::ageYears($this->tanggal_lahir);
+    }
+
+    public function ageLabel(): ?string
+    {
+        return DurationFormatter::formatIndonesianDuration($this->tanggal_lahir);
+    }
+
+    public function serviceDurationLabel(): ?string
+    {
+        return DurationFormatter::formatIndonesianDuration($this->tanggal_mulai_tugas);
     }
 }

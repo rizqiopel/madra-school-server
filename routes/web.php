@@ -40,11 +40,14 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
         Route::post('teachers', [TeacherController::class, 'store'])->name('teachers.store');
+        Route::post('teachers/generate-accounts', [TeacherController::class, 'generateAllAccounts'])->name('teachers.generate-all-accounts');
+        Route::get('teachers/{teacher}', [TeacherController::class, 'show'])->name('teachers.show');
         Route::put('teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
         Route::delete('teachers/{teacher}', [TeacherController::class, 'destroy'])->name('teachers.destroy');
-        Route::post('teachers/generate-accounts', [TeacherController::class, 'generateAllAccounts'])->name('teachers.generate-all-accounts');
         Route::post('teachers/{teacher}/generate-account', [TeacherController::class, 'generateAccount'])->name('teachers.generate-account');
         Route::post('teachers/{teacher}/reset-password', [TeacherController::class, 'resetPassword'])->name('teachers.reset-password');
+        Route::post('teachers/{teacher}/assignments', [TeacherController::class, 'storeAssignment'])->name('teachers.assignments.store');
+        Route::delete('teachers/{teacher}/assignments/{assignment}', [TeacherController::class, 'destroyAssignment'])->name('teachers.assignments.destroy');
 
         Route::get('students', [StudentController::class, 'index'])->name('students.index');
         Route::post('students', [StudentController::class, 'store'])->name('students.store');

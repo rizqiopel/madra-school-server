@@ -1,7 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { KeyRound, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react';
+import {
+    Eye,
+    KeyRound,
+    Pencil,
+    Plus,
+    Trash2,
+    UserPlus,
+    Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -34,6 +42,7 @@ import {
     generateAllAccounts as generateAllTeacherAccounts,
     index as teachersIndex,
     resetPassword as resetTeacherPassword,
+    show as showTeacher,
     store as storeTeacher,
     update as updateTeacher,
 } from '@/routes/master/teachers';
@@ -44,7 +53,18 @@ type TeacherItem = {
     nip: string | null;
     nuptk: string | null;
     nama: string;
+    jenis_kelamin: 'L' | 'P' | null;
+    tanggal_lahir: string | null;
+    umur_tahun: number | null;
+    umur_label: string | null;
+    tanggal_mulai_tugas: string | null;
+    masa_tugas_label: string | null;
     telepon: string | null;
+    email: string | null;
+    jenis_kepegawaian: string | null;
+    jabatan: string | null;
+    pendidikan: string | null;
+    alamat: string | null;
     status: 'aktif' | 'nonaktif';
     user_id: number | null;
     username: string | null;
@@ -58,8 +78,16 @@ type Props = {
 const teacherSchema = z.object({
     nip: z.string().max(32).optional(),
     nuptk: z.string().max(32).optional(),
-    nama: z.string().min(1, 'Nama guru wajib diisi').max(150),
+    nama: z.string().min(1, 'Nama guru/pegawai wajib diisi').max(150),
+    jenis_kelamin: z.enum(['L', 'P']).optional(),
+    tanggal_lahir: z.string().optional(),
+    tanggal_mulai_tugas: z.string().optional(),
     telepon: z.string().max(32).optional(),
+    email: z.string().max(150).optional(),
+    jenis_kepegawaian: z.string().max(50).optional(),
+    jabatan: z.string().max(120).optional(),
+    pendidikan: z.string().max(100).optional(),
+    alamat: z.string().max(500).optional(),
     status: z.enum(['aktif', 'nonaktif']),
 });
 
@@ -88,7 +116,15 @@ export default function TeachersIndex({ teachers, status }: Props) {
             nip: '',
             nuptk: '',
             nama: '',
+            jenis_kelamin: 'L',
+            tanggal_lahir: '',
+            tanggal_mulai_tugas: '',
             telepon: '',
+            email: '',
+            jenis_kepegawaian: 'Non-ASN',
+            jabatan: 'Guru',
+            pendidikan: 'S1',
+            alamat: '',
             status: 'aktif',
         },
     });
@@ -96,7 +132,21 @@ export default function TeachersIndex({ teachers, status }: Props) {
     const openCreate = () => {
         setEditing(null);
         setServerErrors({});
-        reset({ nip: '', nuptk: '', nama: '', telepon: '', status: 'aktif' });
+        reset({
+            nip: '',
+            nuptk: '',
+            nama: '',
+            jenis_kelamin: 'L',
+            tanggal_lahir: '',
+            tanggal_mulai_tugas: '',
+            telepon: '',
+            email: '',
+            jenis_kepegawaian: 'Non-ASN',
+            jabatan: 'Guru',
+            pendidikan: 'S1',
+            alamat: '',
+            status: 'aktif',
+        });
         setOpen(true);
     };
 
@@ -107,7 +157,15 @@ export default function TeachersIndex({ teachers, status }: Props) {
             nip: item.nip ?? '',
             nuptk: item.nuptk ?? '',
             nama: item.nama,
+            jenis_kelamin: item.jenis_kelamin ?? 'L',
+            tanggal_lahir: item.tanggal_lahir ?? '',
+            tanggal_mulai_tugas: item.tanggal_mulai_tugas ?? '',
             telepon: item.telepon ?? '',
+            email: item.email ?? '',
+            jenis_kepegawaian: item.jenis_kepegawaian ?? 'Non-ASN',
+            jabatan: item.jabatan ?? '',
+            pendidikan: item.pendidikan ?? '',
+            alamat: item.alamat ?? '',
             status: item.status,
         });
         setOpen(true);
@@ -151,29 +209,34 @@ export default function TeachersIndex({ teachers, status }: Props) {
     const columns: ColumnDef<TeacherItem>[] = [
         {
             accessorKey: 'nama',
-            header: 'Nama Guru',
+            header: 'Nama & Jabatan',
             cell: ({ row }) => (
                 <div>
-                    <p className="font-medium">{row.original.nama}</p>
-                    {row.original.telepon && (
-                        <p className="text-xs text-muted-foreground">
-                            {row.original.telepon}
-                        </p>
-                    )}
+                    <Link
+                        href={showTeacher(row.original.id)}
+                        className="font-medium hover:underline"
+                    >
+                        {row.original.nama}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                        {row.original.jabatan ?? 'Guru / Pegawai'}
+                        {row.original.jenis_kepegawaian
+                            ? ` • ${row.original.jenis_kepegawaian}`
+                            : ''}
+                    </p>
                 </div>
             ),
         },
         {
-            accessorKey: 'nip',
-            header: 'NIP / NUPTK',
+            id: 'umur_masa_tugas',
+            header: 'Umur & Masa Tugas',
+            enableSorting: false,
             cell: ({ row }) => (
-                <div className="font-mono text-xs">
-                    <p>{row.original.nip ?? '—'}</p>
-                    {row.original.nuptk && (
-                        <p className="text-muted-foreground">
-                            {row.original.nuptk}
-                        </p>
-                    )}
+                <div className="text-xs">
+                    <p>Umur: {row.original.umur_label ?? '—'}</p>
+                    <p className="text-muted-foreground">
+                        Masa tugas: {row.original.masa_tugas_label ?? '—'}
+                    </p>
                 </div>
             ),
         },
@@ -224,6 +287,16 @@ export default function TeachersIndex({ teachers, status }: Props) {
             enableSorting: false,
             cell: ({ row }) => (
                 <div className="flex items-center gap-1">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        asChild
+                        title="Detail & Riwayat Penugasan"
+                    >
+                        <Link href={showTeacher(row.original.id)}>
+                            <Eye className="h-4 w-4" />
+                        </Link>
+                    </Button>
                     {row.original.user_id && (
                         <Button
                             type="button"
@@ -255,7 +328,7 @@ export default function TeachersIndex({ teachers, status }: Props) {
                         onClick={() => {
                             if (
                                 window.confirm(
-                                    `Hapus data guru ${row.original.nama}?`,
+                                    `Arsipkan (soft delete) data ${row.original.nama}?`,
                                 )
                             ) {
                                 router.delete(
@@ -275,7 +348,7 @@ export default function TeachersIndex({ teachers, status }: Props) {
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <Head title="Data Guru" />
+            <Head title="Data Guru & Pegawai" />
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -283,8 +356,8 @@ export default function TeachersIndex({ teachers, status }: Props) {
                         Data Guru &amp; Tendik
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Kelola master guru, akun login offline, dan reset kata
-                        sandi.
+                        Kelola identitas pegawai, deteksi umur, lama pengabdian
+                        di madrasah, dan riwayat penugasan.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -305,7 +378,7 @@ export default function TeachersIndex({ teachers, status }: Props) {
                     </Button>
                     <Button onClick={openCreate}>
                         <Plus className="mr-2 h-4 w-4" />
-                        Tambah Guru
+                        Tambah Pegawai
                     </Button>
                 </div>
             </div>
@@ -319,18 +392,22 @@ export default function TeachersIndex({ teachers, status }: Props) {
             <DataTable
                 columns={columns}
                 data={teachers}
-                searchPlaceholder="Cari nama, NIP, atau NUPTK..."
-                emptyMessage="Belum ada data guru."
+                searchPlaceholder="Cari nama, NIP, jabatan..."
+                emptyMessage="Belum ada data guru/pegawai."
             />
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent>
+                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
-                            {editing ? 'Ubah Data Guru' : 'Tambah Data Guru'}
+                            {editing
+                                ? 'Ubah Data Guru / Pegawai'
+                                : 'Tambah Data Guru / Pegawai'}
                         </DialogTitle>
                         <DialogDescription>
-                            Lengkapi identitas guru atau tenaga kependidikan.
+                            Isi tanggal lahir (untuk deteksi umur otomatis) dan
+                            tanggal mulai tugas (untuk menghitung lama
+                            pengabdian di madrasah).
                         </DialogDescription>
                     </DialogHeader>
 
@@ -348,38 +425,116 @@ export default function TeachersIndex({ teachers, status }: Props) {
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div className="grid gap-2">
                                 <Label htmlFor="nip">NIP</Label>
                                 <Input id="nip" {...register('nip')} />
-                                <InputError
-                                    message={
-                                        errors.nip?.message ?? serverErrors.nip
-                                    }
-                                />
+                                <InputError message={serverErrors.nip} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="nuptk">NUPTK</Label>
                                 <Input id="nuptk" {...register('nuptk')} />
-                                <InputError
-                                    message={
-                                        errors.nuptk?.message ??
-                                        serverErrors.nuptk
+                                <InputError message={serverErrors.nuptk} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="jenis_kelamin">
+                                    Jenis Kelamin
+                                </Label>
+                                <Select
+                                    value={watch('jenis_kelamin') ?? 'L'}
+                                    onValueChange={(v) =>
+                                        setValue(
+                                            'jenis_kelamin',
+                                            v as 'L' | 'P',
+                                        )
                                     }
-                                />
+                                >
+                                    <SelectTrigger id="jenis_kelamin">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="L">
+                                            Laki-laki
+                                        </SelectItem>
+                                        <SelectItem value="P">
+                                            Perempuan
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
+                                <Label htmlFor="tanggal_lahir">
+                                    Tanggal Lahir (Deteksi Umur)
+                                </Label>
+                                <Input
+                                    id="tanggal_lahir"
+                                    type="date"
+                                    {...register('tanggal_lahir')}
+                                />
+                                <InputError
+                                    message={serverErrors.tanggal_lahir}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="tanggal_mulai_tugas">
+                                    Mulai Tugas di Madrasah (TMT)
+                                </Label>
+                                <Input
+                                    id="tanggal_mulai_tugas"
+                                    type="date"
+                                    {...register('tanggal_mulai_tugas')}
+                                />
+                                <InputError
+                                    message={serverErrors.tanggal_mulai_tugas}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div className="grid gap-2">
+                                <Label htmlFor="jabatan">Jabatan</Label>
+                                <Input
+                                    id="jabatan"
+                                    placeholder="Guru Mapel / Staf TU"
+                                    {...register('jabatan')}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="jenis_kepegawaian">
+                                    Kepegawaian
+                                </Label>
+                                <Input
+                                    id="jenis_kepegawaian"
+                                    placeholder="ASN / PPPK / GTY / GTT"
+                                    {...register('jenis_kepegawaian')}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="pendidikan">Pendidikan</Label>
+                                <Input
+                                    id="pendidikan"
+                                    placeholder="S1 / S2"
+                                    {...register('pendidikan')}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div className="grid gap-2">
                                 <Label htmlFor="telepon">Nomor Telepon</Label>
                                 <Input id="telepon" {...register('telepon')} />
-                                <InputError
-                                    message={
-                                        errors.telepon?.message ??
-                                        serverErrors.telepon
-                                    }
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="email">Email</Label>
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    {...register('email')}
                                 />
+                                <InputError message={serverErrors.email} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="status">Status *</Label>
@@ -407,6 +562,11 @@ export default function TeachersIndex({ teachers, status }: Props) {
                             </div>
                         </div>
 
+                        <div className="grid gap-2">
+                            <Label htmlFor="alamat">Alamat</Label>
+                            <Input id="alamat" {...register('alamat')} />
+                        </div>
+
                         <DialogFooter>
                             <Button
                                 type="button"
@@ -429,14 +589,10 @@ export default function TeachersIndex({ teachers, status }: Props) {
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Reset Kata Sandi Guru</DialogTitle>
+                        <DialogTitle>Reset Kata Sandi Pegawai</DialogTitle>
                         <DialogDescription>
                             Masukkan kata sandi baru untuk{' '}
-                            <strong>{resetTarget?.nama}</strong> (username:{' '}
-                            <code className="font-mono">
-                                {resetTarget?.username}
-                            </code>
-                            ).
+                            <strong>{resetTarget?.nama}</strong>.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-2">
@@ -472,7 +628,7 @@ export default function TeachersIndex({ teachers, status }: Props) {
 TeachersIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Data Guru',
+            title: 'Data Guru & Pegawai',
             href: teachersIndex(),
         },
     ] satisfies BreadcrumbItem[],

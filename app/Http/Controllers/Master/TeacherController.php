@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\TeacherRequest;
+use App\Models\AcademicPeriod;
+use App\Models\EmployeeAssignment;
 use App\Models\Teacher;
 use App\Services\AccountProvisioningService;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +30,18 @@ class TeacherController extends Controller
                 'nip' => $teacher->nip,
                 'nuptk' => $teacher->nuptk,
                 'nama' => $teacher->nama,
+                'jenis_kelamin' => $teacher->jenis_kelamin,
+                'tanggal_lahir' => $teacher->tanggal_lahir?->format('Y-m-d'),
+                'umur_tahun' => $teacher->ageYears(),
+                'umur_label' => $teacher->ageLabel(),
+                'tanggal_mulai_tugas' => $teacher->tanggal_mulai_tugas?->format('Y-m-d'),
+                'masa_tugas_label' => $teacher->serviceDurationLabel(),
                 'telepon' => $teacher->telepon,
+                'email' => $teacher->email,
+                'jenis_kepegawaian' => $teacher->jenis_kepegawaian,
+                'jabatan' => $teacher->jabatan,
+                'pendidikan' => $teacher->pendidikan,
+                'alamat' => $teacher->alamat,
                 'status' => $teacher->status,
                 'user_id' => $teacher->user_id,
                 'username' => $teacher->user?->username,
@@ -40,13 +53,63 @@ class TeacherController extends Controller
         ]);
     }
 
+    public function show(Request $request, Teacher $teacher): Response
+    {
+        $teacher->load([
+            'user:id,username,is_active',
+            'assignments.academicPeriod:id,tahun_ajaran,semester',
+        ]);
+
+        $periods = AcademicPeriod::query()
+            ->orderByDesc('is_active')
+            ->orderByDesc('tahun_ajaran')
+            ->get(['id', 'tahun_ajaran', 'semester']);
+
+        return Inertia::render('master/teachers/show', [
+            'teacher' => [
+                'id' => $teacher->id,
+                'nip' => $teacher->nip,
+                'nuptk' => $teacher->nuptk,
+                'nama' => $teacher->nama,
+                'jenis_kelamin' => $teacher->jenis_kelamin,
+                'tanggal_lahir' => $teacher->tanggal_lahir?->format('Y-m-d'),
+                'umur_label' => $teacher->ageLabel(),
+                'tanggal_mulai_tugas' => $teacher->tanggal_mulai_tugas?->format('Y-m-d'),
+                'masa_tugas_label' => $teacher->serviceDurationLabel(),
+                'telepon' => $teacher->telepon,
+                'email' => $teacher->email,
+                'jenis_kepegawaian' => $teacher->jenis_kepegawaian,
+                'jabatan' => $teacher->jabatan,
+                'pendidikan' => $teacher->pendidikan,
+                'alamat' => $teacher->alamat,
+                'status' => $teacher->status,
+                'username' => $teacher->user?->username,
+            ],
+            'assignments' => $teacher->assignments
+                ->sortByDesc('start_date')
+                ->values()
+                ->map(fn (EmployeeAssignment $a): array => [
+                    'id' => $a->id,
+                    'position' => $a->position,
+                    'assignment_type' => $a->assignment_type,
+                    'start_date' => $a->start_date->format('Y-m-d'),
+                    'end_date' => $a->end_date?->format('Y-m-d'),
+                    'period_label' => $a->academicPeriod
+                        ? "{$a->academicPeriod->tahun_ajaran} ({$a->academicPeriod->semester})"
+                        : '—',
+                ]),
+            'periods' => $periods,
+            'status' => $request->session()->get('status'),
+        ]);
+    }
+
     public function store(TeacherRequest $request): RedirectResponse
     {
         Teacher::query()->create($request->validated());
 
         return redirect()
             ->route('master.teachers.index')
-            ->with('status', 'Data guru berhasil ditambahkan.');
+            ->with('status', 'Data guru/pegawai berhasil ditambahkan.');
     }
 
     public function update(TeacherRequest $request, Teacher $teacher): RedirectResponse
@@ -63,7 +126,7 @@ class TeacherController extends Controller
 
         return redirect()
             ->route('master.teachers.index')
-            ->with('status', 'Data guru berhasil diperbarui.');
+            ->with('status', 'Data guru/pegawai berhasil diperbarui.');
     }
 
     public function destroy(Teacher $teacher): RedirectResponse
@@ -72,7 +135,40 @@ class TeacherController extends Controller
 
         return redirect()
             ->route('master.teachers.index')
-            ->with('status', 'Data guru berhasil dihapus.');
+            ->with('status', 'Data guru/pegawai berhasil diarsipkan (soft delete).');
+    }
+
+    public function storeAssignment(Request $request, Teacher $teacher): RedirectResponse
+    {
+        $validated = $request->validate([
+            'position' => ['required', 'string', 'max:120'],
+            'assignment_type' => ['required', 'in:Struktural,Fungsional'],
+            'academic_period_id' => ['nullable', 'integer', 'exists:academic_periods,id'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+        ], [
+            'position.required' => 'Jabatan/penugasan wajib diisi.',
+            'start_date.required' => 'Tanggal mulai penugasan wajib diisi.',
+        ]);
+
+        $teacher->assignments()->create($validated);
+
+        return redirect()
+            ->route('master.teachers.show', $teacher)
+            ->with('status', 'Riwayat penugasan berhasil ditambahkan.');
+    }
+
+    public function destroyAssignment(Teacher $teacher, EmployeeAssignment $assignment): RedirectResponse
+    {
+        if ($assignment->teacher_id !== $teacher->id) {
+            abort(404);
+        }
+
+        $assignment->delete();
+
+        return redirect()
+            ->route('master.teachers.show', $teacher)
+            ->with('status', 'Riwayat penugasan berhasil dihapus.');
     }
 
     public function generateAccount(Teacher $teacher): RedirectResponse
