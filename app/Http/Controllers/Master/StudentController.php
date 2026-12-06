@@ -34,7 +34,6 @@ class StudentController extends Controller
             ->map(fn (Student $student): array => [
                 'id' => $student->id,
                 'nisn' => $student->nisn,
-                'nis' => $student->nis,
                 'nism' => $student->nism,
                 'nik' => $this->canViewNik($request) ? $student->nik : null,
                 'nama' => $student->nama,
@@ -76,7 +75,6 @@ class StudentController extends Controller
             'student' => [
                 'id' => $student->id,
                 'nisn' => $student->nisn,
-                'nis' => $student->nis,
                 'nism' => $student->nism,
                 'nik' => $this->canViewNik($request) ? $student->nik : null,
                 'nama' => $student->nama,

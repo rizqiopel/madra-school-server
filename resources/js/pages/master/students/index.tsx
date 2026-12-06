@@ -55,7 +55,6 @@ import type { BreadcrumbItem } from '@/types';
 type StudentItem = {
     id: number;
     nisn: string;
-    nis: string | null;
     nism: string | null;
     nik: string | null;
     nama: string;
@@ -84,7 +83,6 @@ type Props = {
 
 const studentSchema = z.object({
     nisn: z.string().min(1, 'NISN wajib diisi').max(32),
-    nis: z.string().max(32).optional(),
     nism: z.string().max(18).optional(),
     nik: z.string().max(30).optional(),
     nama: z.string().min(1, 'Nama siswa wajib diisi').max(150),
@@ -129,7 +127,6 @@ export default function StudentsIndex({
         resolver: zodResolver(studentSchema),
         defaultValues: {
             nisn: '',
-            nis: '',
             nism: '',
             nik: '',
             nama: '',
@@ -151,7 +148,6 @@ export default function StudentsIndex({
         setServerErrors({});
         reset({
             nisn: '',
-            nis: '',
             nism: '',
             nik: '',
             nama: '',
@@ -174,7 +170,6 @@ export default function StudentsIndex({
         setServerErrors({});
         reset({
             nisn: item.nisn,
-            nis: item.nis ?? '',
             nism: item.nism ?? '',
             nik: item.nik ?? '',
             nama: item.nama,

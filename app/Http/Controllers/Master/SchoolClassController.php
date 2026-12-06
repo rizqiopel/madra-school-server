@@ -96,7 +96,7 @@ class SchoolClassController extends Controller
 
         $enrolled = ClassEnrollment::query()
             ->where('class_id', $schoolClass->id)
-            ->with('student:id,nisn,nis,nama,jenis_kelamin,status')
+            ->with('student:id,nisn,nism,nama,jenis_kelamin,status')
             ->get()
             ->sortBy(fn (ClassEnrollment $e): string => $e->student?->nama ?? '')
             ->values()
@@ -104,7 +104,7 @@ class SchoolClassController extends Controller
                 'id' => $enrollment->id,
                 'student_id' => $enrollment->student_id,
                 'nisn' => $enrollment->student?->nisn ?? '',
-                'nis' => $enrollment->student?->nis,
+                'nism' => $enrollment->student?->nism,
                 'nama' => $enrollment->student?->nama ?? '',
                 'jenis_kelamin' => $enrollment->student?->jenis_kelamin ?? 'L',
             ]);

@@ -32,7 +32,7 @@ type EnrolledItem = {
     id: number;
     student_id: number;
     nisn: string;
-    nis: string | null;
+    nism: string | null;
     nama: string;
     jenis_kelamin: 'L' | 'P';
 };

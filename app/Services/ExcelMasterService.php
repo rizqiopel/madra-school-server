@@ -29,8 +29,8 @@ class ExcelMasterService
             $writer->addRow(Row::fromValues(['nip', 'nuptk', 'nama', 'telepon', 'status']));
             $writer->addRow(Row::fromValues(['198501012010011001', '1234567890123456', 'Contoh Guru, S.Pd.', '081234567890', 'aktif']));
         } else {
-            $writer->addRow(Row::fromValues(['nisn', 'nis', 'nama', 'jenis_kelamin', 'status']));
-            $writer->addRow(Row::fromValues(['0012345678', '20260001', 'Contoh Siswa', 'L', 'aktif']));
+            $writer->addRow(Row::fromValues(['nisn', 'nism', 'nama', 'jenis_kelamin', 'status']));
+            $writer->addRow(Row::fromValues(['0012345678', '', 'Contoh Siswa', 'L', 'aktif']));
         }
 
         $writer->close();
@@ -61,13 +61,13 @@ class ExcelMasterService
                 }
             });
         } else {
-            $writer->addRow(Row::fromValues(['nisn', 'nis', 'nama', 'jenis_kelamin', 'status']));
+            $writer->addRow(Row::fromValues(['nisn', 'nism', 'nama', 'jenis_kelamin', 'status']));
 
             Student::query()->orderBy('nama')->chunk(200, function ($students) use ($writer): void {
                 foreach ($students as $student) {
                     $writer->addRow(Row::fromValues([
                         $student->nisn,
-                        $student->nis ?? '',
+                        $student->nism ?? '',
                         $student->nama,
                         $student->jenis_kelamin,
                         $student->status,
@@ -182,7 +182,7 @@ class ExcelMasterService
 
                         Student::query()->create([
                             'nisn' => $nisn,
-                            'nis' => ($row['nis'] ?? '') !== '' ? $row['nis'] : null,
+                            'nism' => ($row['nism'] ?? '') !== '' ? $row['nism'] : null,
                             'nama' => (string) ($row['nama'] ?? ''),
                             'jenis_kelamin' => strtoupper((string) ($row['jenis_kelamin'] ?? 'L')) === 'P' ? 'P' : 'L',
                             'status' => in_array($row['status'] ?? 'aktif', ['aktif', 'lulus', 'pindah', 'nonaktif'], true)
@@ -222,7 +222,7 @@ class ExcelMasterService
     {
         $errors = [];
         $nisn = $row['nisn'] ?? '';
-        $nis = $row['nis'] ?? '';
+        $nism = $row['nism'] ?? '';
         $nama = $row['nama'] ?? '';
         $jk = strtoupper($row['jenis_kelamin'] ?? '');
         $status = strtolower($row['status'] ?? 'aktif') ?: 'aktif';
@@ -233,6 +233,10 @@ class ExcelMasterService
             $errors[] = "NISN {$nisn} sudah terdaftar di database.";
         } elseif (isset($seenNisns[$nisn])) {
             $errors[] = "NISN {$nisn} duplikat di dalam file Excel.";
+        }
+
+        if ($nism !== '' && preg_match('/^\d{18}$/', $nism) !== 1) {
+            $errors[] = 'Kolom nism harus 18 digit angka (atau kosongkan).';
         }
 
         if ($nama === '') {
@@ -253,7 +257,7 @@ class ExcelMasterService
 
         return [[
             'nisn' => $nisn,
-            'nis' => $nis !== '' ? $nis : null,
+            'nism' => $nism !== '' ? $nism : null,
             'nama' => $nama,
             'jenis_kelamin' => $jk,
             'status' => $status,
@@ -274,6 +278,10 @@ class ExcelMasterService
         $nama = $row['nama'] ?? '';
         $telepon = $row['telepon'] ?? '';
         $status = strtolower($row['status'] ?? 'aktif') ?: 'aktif';
+
+        if ($nism !== '' && preg_match('/^\d{18}$/', $nism) !== 1) {
+            $errors[] = 'Kolom nism harus 18 digit angka (atau kosongkan).';
+        }
 
         if ($nama === '') {
             $errors[] = 'Kolom nama wajib diisi.';

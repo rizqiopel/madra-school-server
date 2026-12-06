@@ -40,10 +40,10 @@ class MasterExcelTest extends TestCase
 
         $writer = new Writer;
         $writer->openToFile($tempPath);
-        $writer->addRow(Row::fromValues(['nisn', 'nis', 'nama', 'jenis_kelamin', 'status']));
-        $writer->addRow(Row::fromValues(['0022222222', '2026001', 'Siti Aminah', 'P', 'aktif']));
-        $writer->addRow(Row::fromValues(['0011111111', '2026002', 'Duplikat DB', 'L', 'aktif']));
-        $writer->addRow(Row::fromValues(['0033333333', '2026003', '', 'X', 'aktif']));
+        $writer->addRow(Row::fromValues(['nisn', 'nism', 'nama', 'jenis_kelamin', 'status']));
+        $writer->addRow(Row::fromValues(['0022222222', '121231730001260001', 'Siti Aminah', 'P', 'aktif']));
+        $writer->addRow(Row::fromValues(['0011111111', '', 'Duplikat DB', 'L', 'aktif']));
+        $writer->addRow(Row::fromValues(['0033333333', '', '', 'X', 'aktif']));
         $writer->close();
 
         $upload = new UploadedFile($tempPath, 'students.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);

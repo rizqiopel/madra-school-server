@@ -17,7 +17,6 @@ class StudentRequest extends FormRequest
     {
         $this->merge([
             'nisn' => trim((string) $this->input('nisn')),
-            'nis' => $this->filled('nis') ? trim((string) $this->input('nis')) : null,
             'nism' => $this->filled('nism') ? preg_replace('/\s+/', '', (string) $this->input('nism')) : null,
             'nik' => $this->filled('nik') ? preg_replace('/\s+/', '', (string) $this->input('nik')) : null,
             'tempat_lahir' => $this->filled('tempat_lahir') ? trim((string) $this->input('tempat_lahir')) : null,
@@ -40,7 +39,6 @@ class StudentRequest extends FormRequest
 
         return [
             'nisn' => ['required', 'string', 'max:32', Rule::unique('students', 'nisn')->ignore($student?->id)],
-            'nis' => ['nullable', 'string', 'max:32', Rule::unique('students', 'nis')->ignore($student?->id)],
             'nism' => ['nullable', 'digits:18', Rule::unique('students', 'nism')->ignore($student?->id)],
             'nik' => ['nullable', 'string', 'max:30'],
             'nama' => ['required', 'string', 'max:150'],
@@ -65,7 +63,6 @@ class StudentRequest extends FormRequest
         return [
             'nisn.required' => 'NISN wajib diisi.',
             'nisn.unique' => 'NISN sudah terdaftar.',
-            'nis.unique' => 'NIS sudah terdaftar.',
             'nism.digits' => 'NISM harus terdiri dari tepat 18 digit angka (12 NSM + 2 tahun masuk + 4 nomor urut).',
             'nism.unique' => 'NISM sudah terdaftar pada siswa lain.',
             'nama.required' => 'Nama siswa wajib diisi.',

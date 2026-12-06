@@ -20,7 +20,6 @@ class StudentFactory extends Factory
         return [
             'user_id' => null,
             'nisn' => fake()->unique()->numerify('00########'),
-            'nis' => fake()->unique()->numerify('2026####'),
             'nama' => fake()->name(),
             'jenis_kelamin' => fake()->randomElement(['L', 'P']),
             'foto_path' => null,

@@ -33,7 +33,6 @@ import type { BreadcrumbItem } from '@/types';
 type StudentDetail = {
     id: number;
     nisn: string;
-    nis: string | null;
     nism: string | null;
     nik: string | null;
     nama: string;

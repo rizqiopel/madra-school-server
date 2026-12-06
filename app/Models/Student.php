@@ -17,7 +17,6 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int|null $user_id
  * @property string $nisn
- * @property string|null $nis
  * @property string|null $nism
  * @property string|null $nik
  * @property string $nama
@@ -35,7 +34,6 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'user_id',
     'nisn',
-    'nis',
     'nism',
     'nik',
     'nama',
