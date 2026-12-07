@@ -87,15 +87,6 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
-        ...(isStaffMember && (aiEnabled || isSystemAdmin)
-            ? [
-                  {
-                      title: 'Asisten AI',
-                      href: '/ai/assistant',
-                      icon: Sparkles,
-                  },
-              ]
-            : []),
     ];
 
     const masterItems: NavItem[] = canManageMaster
@@ -342,11 +333,6 @@ export function AppSidebar() {
                       icon: Server,
                   },
                   {
-                      title: 'Pengaturan AI',
-                      href: '/system/ai',
-                      icon: Bot,
-                  },
-                  {
                       title: 'Backup & Restore',
                       href: backupsIndex(),
                       icon: DatabaseBackup,
@@ -359,6 +345,27 @@ export function AppSidebar() {
                       title: 'Audit Log',
                       href: auditLogsIndex(),
                       icon: History,
+                  },
+              ]
+            : []),
+    ];
+
+    const aiItems: NavItem[] = [
+        ...(isStaffMember && (aiEnabled || isSystemAdmin)
+            ? [
+                  {
+                      title: 'Asisten AI',
+                      href: '/ai/assistant',
+                      icon: Sparkles,
+                  },
+              ]
+            : []),
+        ...(isSystemAdmin
+            ? [
+                  {
+                      title: 'Pengaturan AI',
+                      href: '/system/ai',
+                      icon: Bot,
                   },
               ]
             : []),
@@ -381,11 +388,20 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain label="Utama" items={utamaItems} collapsible={false} />
                 <NavMain
+                    label="Data Master"
+                    items={masterItems}
+                    defaultOpen={false}
+                />
+                <NavMain
                     label="Akademik & Presensi"
                     items={akademikItems}
                     defaultOpen
                 />
-                <NavMain label="CBT & LMS" items={cbtLmsItems} defaultOpen />
+                <NavMain
+                    label="CBT & LMS"
+                    items={cbtLmsItems}
+                    defaultOpen={false}
+                />
                 <NavMain
                     label="Administrasi TU"
                     items={administrasiItems}
@@ -397,11 +413,6 @@ export function AppSidebar() {
                     defaultOpen={false}
                 />
                 <NavMain
-                    label="Data Master"
-                    items={masterItems}
-                    defaultOpen={false}
-                />
-                <NavMain
                     label="Arsip & Dokumen"
                     items={arsipItems}
                     defaultOpen={false}
@@ -409,6 +420,11 @@ export function AppSidebar() {
                 <NavMain
                     label="Sistem & Server"
                     items={systemItems}
+                    defaultOpen={false}
+                />
+                <NavMain
+                    label="Asisten AI"
+                    items={aiItems}
                     defaultOpen={false}
                 />
             </SidebarContent>
