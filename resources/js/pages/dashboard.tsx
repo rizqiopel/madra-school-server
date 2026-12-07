@@ -8,10 +8,12 @@ import {
     FileCheck2,
     GraduationCap,
     Mail,
+    Receipt,
     School,
     Send,
     Server,
     Users,
+    Wallet,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,6 +63,12 @@ type Props = {
         url: string;
         port: number;
     } | null;
+    financeSummary?: {
+        total_balance: number;
+        funds_count: number;
+        unpaid_bills_count: number;
+        unpaid_bills_amount: number;
+    } | null;
     administrationStats?: {
         incoming_month: number;
         outgoing_month: number;
@@ -95,6 +103,7 @@ export default function Dashboard({
     activePeriod,
     stats,
     lan,
+    financeSummary,
     attendanceToday,
     administrationStats,
     upcomingAgendas = [],
@@ -283,6 +292,72 @@ export default function Dashboard({
                     </Card>
                 )}
             </div>
+
+            {financeSummary && (
+                <Card>
+                    <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <CardTitle className="flex items-center gap-2">
+                                <Wallet className="h-4 w-4 text-emerald-600" />
+                                Ringkasan Keuangan Madrasah
+                            </CardTitle>
+                            <CardDescription>
+                                Total saldo dari {financeSummary.funds_count}{' '}
+                                akun kas aktif dan rekap tunggakan tagihan
+                                siswa.
+                            </CardDescription>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button size="sm" asChild>
+                                <Link href="/finance/cashbook">
+                                    <Wallet className="mr-1.5 h-3.5 w-3.5" />
+                                    Buku Kas
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href="/finance/bills">
+                                    <Receipt className="mr-1.5 h-3.5 w-3.5" />
+                                    Tagihan &amp; SPP
+                                </Link>
+                            </Button>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Total Saldo Kas (BOS / Komite / Operasional)
+                            </div>
+                            <div className="text-xl font-bold text-emerald-600">
+                                {new Intl.NumberFormat('id-ID', {
+                                    style: 'currency',
+                                    currency: 'IDR',
+                                    maximumFractionDigits: 0,
+                                }).format(financeSummary.total_balance)}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Tagihan Belum Lunas
+                            </div>
+                            <div className="text-xl font-bold">
+                                {financeSummary.unpaid_bills_count} tagihan
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Total Sisa Piutang SPP/Iuran
+                            </div>
+                            <div className="text-xl font-bold text-amber-600">
+                                {new Intl.NumberFormat('id-ID', {
+                                    style: 'currency',
+                                    currency: 'IDR',
+                                    maximumFractionDigits: 0,
+                                }).format(financeSummary.unpaid_bills_amount)}
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
             {attendanceToday && (
                 <Card>

@@ -19,7 +19,10 @@ use App\Http\Controllers\Attendance\DailyAttendanceController;
 use App\Http\Controllers\Cbt\CbtExamController;
 use App\Http\Controllers\Cbt\QuestionBankController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Finance\CashbookController;
+use App\Http\Controllers\Finance\StudentBillController;
 use App\Http\Controllers\Hr\EmployeeLeaveController;
+use App\Http\Controllers\Inventory\InventoryController;
 use App\Http\Controllers\Lms\LmsAssignmentController;
 use App\Http\Controllers\Lms\LmsMaterialController;
 use App\Http\Controllers\Master\AcademicPeriodController;
@@ -110,6 +113,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('server/start', [ServerPanelController::class, 'start'])->name('server.start');
         Route::post('server/stop', [ServerPanelController::class, 'stop'])->name('server.stop');
         Route::patch('server/port', [ServerPanelController::class, 'updatePort'])->name('server.port');
+        Route::post('server/tunnel/config', [ServerPanelController::class, 'updateTunnelConfig'])->name('server.tunnel.config');
+        Route::post('server/tunnel/start', [ServerPanelController::class, 'startTunnel'])->name('server.tunnel.start');
+        Route::post('server/tunnel/stop', [ServerPanelController::class, 'stopTunnel'])->name('server.tunnel.stop');
 
         Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('backups', [BackupController::class, 'store'])->name('backups.store');
@@ -276,6 +282,34 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('assignments/{lms_assignment}', [LmsAssignmentController::class, 'destroy'])->name('assignments.destroy');
         Route::post('submissions/{submission}/grade', [LmsAssignmentController::class, 'grade'])->name('submissions.grade');
         Route::get('submissions/{submission}/download', [LmsAssignmentController::class, 'downloadSubmission'])->name('submissions.download');
+    });
+
+    Route::prefix('finance')->name('finance.')->group(function () {
+        Route::middleware(['role:super_admin,headmaster,treasurer,operator,head_of_administration'])->group(function () {
+            Route::get('cashbook', [CashbookController::class, 'index'])->name('cashbook.index');
+            Route::post('cashbook/funds', [CashbookController::class, 'storeFund'])->name('cashbook.funds.store');
+            Route::post('cashbook/transactions', [CashbookController::class, 'storeTransaction'])->name('cashbook.transactions.store');
+            Route::get('cashbook/transactions/{transaction}/receipt', [CashbookController::class, 'downloadReceipt'])->name('cashbook.transactions.receipt');
+            Route::delete('cashbook/transactions/{transaction}', [CashbookController::class, 'destroyTransaction'])->name('cashbook.transactions.destroy');
+            Route::get('cashbook/export', [CashbookController::class, 'export'])->name('cashbook.export');
+        });
+
+        Route::get('bills', [StudentBillController::class, 'index'])->name('bills.index');
+        Route::post('bills/fee-types', [StudentBillController::class, 'storeFeeType'])->name('bills.fee-types.store');
+        Route::post('bills/generate', [StudentBillController::class, 'generateBulk'])->name('bills.generate');
+        Route::post('bills/{bill}/pay', [StudentBillController::class, 'recordPayment'])->name('bills.pay');
+        Route::delete('bills/{bill}', [StudentBillController::class, 'destroyBill'])->name('bills.destroy');
+        Route::get('payments/{payment}/receipt', [StudentBillController::class, 'receiptPdf'])->name('payments.receipt');
+    });
+
+    Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->prefix('inventory')->name('inventory.')->group(function () {
+        Route::get('items', [InventoryController::class, 'index'])->name('items.index');
+        Route::post('locations', [InventoryController::class, 'storeLocation'])->name('locations.store');
+        Route::post('items', [InventoryController::class, 'storeItem'])->name('items.store');
+        Route::delete('items/{item}', [InventoryController::class, 'destroyItem'])->name('items.destroy');
+        Route::post('loans', [InventoryController::class, 'storeLoan'])->name('loans.store');
+        Route::post('loans/{loan}/return', [InventoryController::class, 'returnLoan'])->name('loans.return');
+        Route::post('maintenances', [InventoryController::class, 'storeMaintenance'])->name('maintenances.store');
     });
 });
 

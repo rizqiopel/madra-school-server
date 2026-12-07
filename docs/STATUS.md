@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-07  
-**Fase Aktif:** **Fase 3 Selesai Penuh (3A + 3B + 3C)** — siap masuk **Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet**  
-**Plan Aktif:** *(Plan 11 Fase 3C selesai — berikutnya buat `docs/plans/12-fase4-keuangan-sarpras-tunnel.md`)*
+**Fase Aktif:** Fase 4 Selesai — Siap menuju Fase 5 (Asisten AI Opsional) atau Build Rilis `.exe`  
+**Plan Terakhir Selesai:** [12-fase4-keuangan-sarpras-tunnel.md](./plans/12-fase4-keuangan-sarpras-tunnel.md) *(Status: Selesai)*
 
 ---
 
@@ -56,10 +56,10 @@
 - [x] **Fase 3B (Plan 10 — Selesai):** Bank Soal (PG/Benar-Salah/Esai + impor Excel `.xlsx`), Ujian CBT (token, acak soal/opsi, timer, auto-save, anti-contek deteksi pindah tab, koreksi otomatis & Esai, ekspor `.xlsx`), dan LMS Ringan (Materi Pembelajaran & Tugas/Pengumpulan/Penilaian Siswa)
 - [x] **Fase 3C (Plan 11 — Selesai):** Penilaian Akademik (bobot Formatif/STS/SAS, predikat KKM otomatis, tarik rata-rata CBT/LMS), Catatan Wali Kelas & Cetak Rapor PDF offline berkop madrasah + rekap absensi, Kenaikan Kelas Massal antar periode, dan Cuti/Izin/Dinas Luar GTK + sinkronisasi otomatis presensi GTK (87/87 test lulus)
 
-### Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet
-- [ ] Keuangan Madrasah (Sumber Dana BOS/Komite/SPP, Anggaran, Transaksi + Bukti, Laporan)
-- [ ] Inventaris Sarpras (Barang, Lokasi, Peminjaman, Pemeliharaan)
-- [ ] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel)
+### Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet (Plan 12 — Selesai)
+- [x] Keuangan Madrasah: Buku Kas Umum multi sumber dana (BOS/Komite/Operasional) + bukti kuitansi privat + ekspor `.xlsx`; Tagihan & Pembayaran SPP/iuran siswa + generate massal per kelas + cicilan/lunas + auto-sinkron kas + cetak Kuitansi PDF offline A5 berkop madrasah (`dompdf/dompdf`) + ringkasan kas di Dashboard
+- [x] Inventaris Sarpras: Lokasi/ruangan, daftar barang & kondisi, peminjaman/pengembalian, dan log pemeliharaan (`/inventory/items`)
+- [x] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel: mode Quick Tunnel & Named Tunnel Token) di Panel Server (`/system/server`) — 92/92 test lulus (618 assertions), PHPStan 0 error, `vp check`, `tsc --noEmit` & `npm run build` bersih
 
 ### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi)
 - [ ] Pengaturan Provider AI Pluggable (Cloud BYOK & Local LLM OpenAI-compatible / Ollama) dengan mode default nonaktif (100% offline-first)
@@ -69,8 +69,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/12-fase4-keuangan-sarpras-tunnel.md` untuk memulai **Fase 4 — Keuangan Madrasah (BOS/Komite/SPP), Inventaris Sarpras & Cloudflare Tunnel (`cloudflared`)**.
-2. *(Opsional)* Uji langsung seluruh fitur Fase 3 (Akademik, Presensi QR, CBT, LMS, Rapor PDF, Kenaikan Kelas & Cuti GTK) di server lokal sebelum lanjut ke Fase 4.
+1. *(Opsional)* Buat plan untuk **Fase 5 — Asisten AI Opsional (Add-on Terintegrasi)** (Provider AI pluggable Cloud BYOK / Ollama lokal, default nonaktif, RBAC-aware tool calling & redaksi PII sesuai `ADR-012`).
+2. *(Opsional)* Uji menyeluruh seluruh modul Fase 1–4 di server lokal / LAN, lalu jalankan build rilis Windows `.exe` (`php artisan native:build win`).
 
 ## Blocker / Catatan
 

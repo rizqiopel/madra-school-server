@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
+use App\Services\CloudflareTunnelService;
 use App\Services\LanServerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,12 +14,14 @@ class ServerPanelController extends Controller
 {
     public function __construct(
         private readonly LanServerService $lanServer,
+        private readonly CloudflareTunnelService $tunnel,
     ) {}
 
     public function index(Request $request): Response
     {
         return Inertia::render('system/server', [
             'server' => $this->lanServer->status(),
+            'tunnel' => $this->tunnel->status(),
             'status' => $request->session()->get('status'),
             'error' => $request->session()->get('error'),
         ]);
@@ -58,5 +61,42 @@ class ServerPanelController extends Controller
         return redirect()
             ->route('system.server.index')
             ->with('status', "Port LAN diperbarui ke {$validated['port']}. Mulai ulang Server LAN jika sedang berjalan.");
+    }
+
+    public function updateTunnelConfig(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mode' => ['required', 'in:quick,token'],
+            'token' => ['nullable', 'string', 'max:1000'],
+            'custom_url' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $this->tunnel->saveConfig(
+            mode: $validated['mode'],
+            token: $validated['token'] ?? null,
+            customUrl: $validated['custom_url'] ?? null,
+        );
+
+        return redirect()
+            ->route('system.server.index')
+            ->with('status', 'Konfigurasi Cloudflare Tunnel berhasil disimpan.');
+    }
+
+    public function startTunnel(): RedirectResponse
+    {
+        $result = $this->tunnel->start($this->lanServer->getPort());
+
+        return redirect()
+            ->route('system.server.index')
+            ->with($result['ok'] ? 'status' : 'error', $result['message']);
+    }
+
+    public function stopTunnel(): RedirectResponse
+    {
+        $result = $this->tunnel->stop();
+
+        return redirect()
+            ->route('system.server.index')
+            ->with($result['ok'] ? 'status' : 'error', $result['message']);
     }
 }

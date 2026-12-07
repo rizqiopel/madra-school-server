@@ -15,10 +15,12 @@ use App\Models\SchoolClass;
 use App\Models\SchoolProfile;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use App\Models\StudentBill;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAttendance;
 use App\Models\User;
+use App\Services\FinanceService;
 use App\Services\LanServerService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,8 +28,11 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, LanServerService $lanServer): Response
-    {
+    public function __invoke(
+        Request $request,
+        LanServerService $lanServer,
+        FinanceService $financeService,
+    ): Response {
         $school = SchoolProfile::current();
         $activePeriod = AcademicPeriod::active();
         $user = $request->user();
@@ -59,7 +64,7 @@ class DashboardController extends Controller
                     'id' => $log->id,
                     'action' => $log->action,
                     'module' => $log->module,
-                    'user_name' => $log->user?->name ?? 'Sistem',
+                    'user_name' => $log->user !== null ? $log->user->name : 'Sistem',
                     'created_at' => $log->created_at->format('Y-m-d H:i'),
                 ])
                 ->all();
@@ -136,6 +141,27 @@ class DashboardController extends Controller
                 ->count(),
         ];
 
+        $financeSummary = null;
+        if ($user && $user->hasAnyRole([
+            UserRole::SuperAdmin,
+            UserRole::Headmaster,
+            UserRole::Treasurer,
+            UserRole::HeadOfAdministration,
+        ])) {
+            $fundSummaries = $financeService->fundSummaries();
+            $totalBalance = array_sum(array_column($fundSummaries, 'balance'));
+            $unpaidQuery = StudentBill::query()->whereIn('status', ['unpaid', 'partial']);
+
+            $financeSummary = [
+                'total_balance' => (int) $totalBalance,
+                'funds_count' => count($fundSummaries),
+                'unpaid_bills_count' => (clone $unpaidQuery)->count(),
+                'unpaid_bills_amount' => (int) ((clone $unpaidQuery)
+                    ->selectRaw('COALESCE(SUM(amount - paid_amount), 0) as total')
+                    ->value('total') ?? 0),
+            ];
+        }
+
         return Inertia::render('dashboard', [
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
@@ -160,6 +186,7 @@ class DashboardController extends Controller
                 'active_users' => User::query()->where('is_active', true)->count(),
             ],
             'lan' => $lanInfo,
+            'financeSummary' => $financeSummary,
             'attendanceToday' => $attendanceToday,
             'administrationStats' => $administrationStats,
             'upcomingAgendas' => $upcomingAgendas,

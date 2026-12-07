@@ -1,7 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import {
     Check,
+    Cloud,
     Copy,
+    ExternalLink,
     Play,
     QrCode,
     RefreshCw,
@@ -23,6 +25,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import {
     index as serverIndex,
@@ -43,27 +52,53 @@ type ServerStatus = {
     firewall_command: string;
 };
 
+type TunnelStatus = {
+    binary_available: boolean;
+    binary_path: string;
+    running: boolean;
+    mode: string;
+    has_token: boolean;
+    custom_url: string;
+    public_url: string | null;
+};
+
 type Props = {
     server: ServerStatus;
+    tunnel: TunnelStatus;
     status?: string;
     error?: string;
 };
 
-export default function ServerPanel({ server, status, error }: Props) {
+export default function ServerPanel({ server, tunnel, status, error }: Props) {
     const [copiedUrl, setCopiedUrl] = useState(false);
     const [copiedFirewall, setCopiedFirewall] = useState(false);
-    const [busyAction, setBusyAction] = useState<'start' | 'stop' | null>(null);
+    const [copiedTunnelUrl, setCopiedTunnelUrl] = useState(false);
+    const [busyAction, setBusyAction] = useState<
+        'start' | 'stop' | 'tunnel-start' | 'tunnel-stop' | null
+    >(null);
 
     const { data, setData, patch, processing, errors } = useForm({
         port: String(server.port),
     });
 
-    const copyText = async (text: string, type: 'url' | 'firewall') => {
+    const tunnelForm = useForm({
+        mode: tunnel.mode === 'token' ? 'token' : 'quick',
+        token: '',
+        custom_url: tunnel.custom_url ?? '',
+    });
+
+    const copyText = async (
+        text: string,
+        type: 'url' | 'firewall' | 'tunnel',
+    ) => {
         try {
             await navigator.clipboard.writeText(text);
             if (type === 'url') {
                 setCopiedUrl(true);
                 setTimeout(() => setCopiedUrl(false), 2000);
+            } else if (type === 'tunnel') {
+                setCopiedTunnelUrl(true);
+                setTimeout(() => setCopiedTunnelUrl(false), 2000);
             } else {
                 setCopiedFirewall(true);
                 setTimeout(() => setCopiedFirewall(false), 2000);
@@ -100,6 +135,38 @@ export default function ServerPanel({ server, status, error }: Props) {
     const handlePortSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         patch(serverPort.url(), { preserveScroll: true });
+    };
+
+    const handleTunnelConfigSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        tunnelForm.post('/system/server/tunnel/config', {
+            preserveScroll: true,
+            onSuccess: () => tunnelForm.setData('token', ''),
+        });
+    };
+
+    const handleTunnelStart = () => {
+        setBusyAction('tunnel-start');
+        router.post(
+            '/system/server/tunnel/start',
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setBusyAction(null),
+            },
+        );
+    };
+
+    const handleTunnelStop = () => {
+        setBusyAction('tunnel-stop');
+        router.post(
+            '/system/server/tunnel/stop',
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setBusyAction(null),
+            },
+        );
     };
 
     return (
@@ -300,6 +367,205 @@ export default function ServerPanel({ server, status, error }: Props) {
                     </CardContent>
                 </Card>
             </div>
+
+            <Card>
+                <CardHeader>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                            <Cloud className="h-5 w-5 text-sky-600" />
+                            <CardTitle>
+                                Cloudflare Tunnel (Akses Internet Opsional)
+                            </CardTitle>
+                        </div>
+                        <Badge
+                            variant={tunnel.running ? 'default' : 'secondary'}
+                        >
+                            {tunnel.running ? 'Tunnel Aktif' : 'Nonaktif'}
+                        </Badge>
+                    </div>
+                    <CardDescription>
+                        Buka akses sementara dari luar jaringan sekolah tanpa IP
+                        Publik / port forwarding router menggunakan sidecar{' '}
+                        <code className="font-mono">cloudflared</code>. Server
+                        LAN tetap berjalan offline-first saat tunnel dimatikan.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {!tunnel.binary_available && (
+                        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                            Binary{' '}
+                            <code className="font-mono">
+                                {tunnel.binary_path}
+                            </code>{' '}
+                            belum tersedia. Letakkan file{' '}
+                            <code className="font-mono">cloudflared.exe</code>{' '}
+                            di folder <code className="font-mono">bin/</code>{' '}
+                            untuk mengaktifkan tunnel.
+                        </div>
+                    )}
+
+                    {tunnel.running && tunnel.public_url && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-300 bg-sky-50 p-3 dark:border-sky-800 dark:bg-sky-950/30">
+                            <div className="min-w-0">
+                                <div className="text-xs text-muted-foreground">
+                                    URL Publik Aktif
+                                </div>
+                                <a
+                                    href={tunnel.public_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-sky-700 hover:underline dark:text-sky-300"
+                                >
+                                    {tunnel.public_url}
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                </a>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    copyText(tunnel.public_url ?? '', 'tunnel')
+                                }
+                            >
+                                {copiedTunnelUrl ? (
+                                    <>
+                                        <Check className="mr-1.5 h-3.5 w-3.5 text-green-600" />
+                                        Tersalin
+                                    </>
+                                ) : (
+                                    <>
+                                        <Copy className="mr-1.5 h-3.5 w-3.5" />
+                                        Salin URL
+                                    </>
+                                )}
+                            </Button>
+                        </div>
+                    )}
+
+                    <form
+                        onSubmit={handleTunnelConfigSubmit}
+                        className="grid gap-4 md:grid-cols-3"
+                    >
+                        <div className="min-w-0 space-y-1.5">
+                            <Label>Mode Tunnel</Label>
+                            <Select
+                                value={tunnelForm.data.mode}
+                                onValueChange={(v) =>
+                                    tunnelForm.setData('mode', v)
+                                }
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="quick">
+                                        Quick Tunnel (Gratis trycloudflare.com)
+                                    </SelectItem>
+                                    <SelectItem value="token">
+                                        Named Tunnel (Domain Madrasah + Token)
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <InputError message={tunnelForm.errors.mode} />
+                        </div>
+
+                        {tunnelForm.data.mode === 'token' && (
+                            <>
+                                <div className="min-w-0 space-y-1.5">
+                                    <Label htmlFor="tunnel_token">
+                                        Token Cloudflare{' '}
+                                        {tunnel.has_token && (
+                                            <span className="text-xs text-emerald-600">
+                                                (tersimpan)
+                                            </span>
+                                        )}
+                                    </Label>
+                                    <Input
+                                        id="tunnel_token"
+                                        type="password"
+                                        placeholder={
+                                            tunnel.has_token
+                                                ? 'Kosongkan jika tidak diubah'
+                                                : 'eyJhIjoi...'
+                                        }
+                                        value={tunnelForm.data.token}
+                                        onChange={(e) =>
+                                            tunnelForm.setData(
+                                                'token',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                    <InputError
+                                        message={tunnelForm.errors.token}
+                                    />
+                                </div>
+                                <div className="min-w-0 space-y-1.5">
+                                    <Label htmlFor="tunnel_custom_url">
+                                        URL Domain Publik (Opsional)
+                                    </Label>
+                                    <Input
+                                        id="tunnel_custom_url"
+                                        placeholder="https://madra.sekolah.sch.id"
+                                        value={tunnelForm.data.custom_url}
+                                        onChange={(e) =>
+                                            tunnelForm.setData(
+                                                'custom_url',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                    <InputError
+                                        message={tunnelForm.errors.custom_url}
+                                    />
+                                </div>
+                            </>
+                        )}
+
+                        <div className="flex flex-wrap items-end gap-2 md:col-span-3">
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                disabled={tunnelForm.processing}
+                            >
+                                Simpan Konfigurasi Tunnel
+                            </Button>
+                            {!tunnel.running ? (
+                                <Button
+                                    type="button"
+                                    onClick={handleTunnelStart}
+                                    disabled={
+                                        !tunnel.binary_available ||
+                                        busyAction !== null
+                                    }
+                                >
+                                    {busyAction === 'tunnel-start' ? (
+                                        <Spinner className="mr-2 h-4 w-4" />
+                                    ) : (
+                                        <Play className="mr-2 h-4 w-4" />
+                                    )}
+                                    Nyalakan Tunnel
+                                </Button>
+                            ) : (
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    onClick={handleTunnelStop}
+                                    disabled={busyAction !== null}
+                                >
+                                    {busyAction === 'tunnel-stop' ? (
+                                        <Spinner className="mr-2 h-4 w-4" />
+                                    ) : (
+                                        <Square className="mr-2 h-4 w-4" />
+                                    )}
+                                    Matikan Tunnel
+                                </Button>
+                            )}
+                        </div>
+                    </form>
+                </CardContent>
+            </Card>
 
             <Card>
                 <CardHeader>

@@ -5,6 +5,7 @@ import {
     BookMarked,
     BookOpen,
     BookOpenCheck,
+    Boxes,
     Building2,
     CalendarCheck2,
     CalendarClock,
@@ -23,11 +24,13 @@ import {
     LayoutGrid,
     Mail,
     QrCode,
+    Receipt,
     School,
     Send,
     Server,
     ShieldCheck,
     Users,
+    Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -67,6 +70,10 @@ export function AppSidebar() {
         canManageMaster ||
         roles.includes('headmaster') ||
         roles.includes('staff');
+    const canManageFinance =
+        canManageMaster ||
+        roles.includes('headmaster') ||
+        roles.includes('treasurer');
     const isStaffMember = !roles.every((r) => r === 'siswa');
 
     const utamaItems: NavItem[] = [
@@ -271,6 +278,32 @@ export function AppSidebar() {
         },
     ];
 
+    const keuanganSarprasItems: NavItem[] = [
+        ...(canManageFinance
+            ? [
+                  {
+                      title: 'Kas & Anggaran',
+                      href: '/finance/cashbook',
+                      icon: Wallet,
+                  },
+              ]
+            : []),
+        {
+            title: isStaffMember ? 'Tagihan & SPP' : 'Tagihan & SPP Saya',
+            href: '/finance/bills',
+            icon: Receipt,
+        },
+        ...(isStaffMember
+            ? [
+                  {
+                      title: 'Inventaris Sarpras',
+                      href: '/inventory/items',
+                      icon: Boxes,
+                  },
+              ]
+            : []),
+    ];
+
     const arsipItems: NavItem[] = isStaffMember
         ? [
               {
@@ -337,6 +370,11 @@ export function AppSidebar() {
                 <NavMain
                     label="Administrasi TU"
                     items={administrasiItems}
+                    defaultOpen={false}
+                />
+                <NavMain
+                    label="Keuangan & Sarpras"
+                    items={keuanganSarprasItems}
                     defaultOpen={false}
                 />
                 <NavMain
