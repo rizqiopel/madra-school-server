@@ -11,6 +11,7 @@ use App\Http\Controllers\Administration\LetterRequestController;
 use App\Http\Controllers\Administration\LetterTemplateController;
 use App\Http\Controllers\Administration\OutgoingLetterController;
 use App\Http\Controllers\Administration\SchoolAgendaController;
+use App\Http\Controllers\Ai\AiAssistantController;
 use App\Http\Controllers\Archive\DocumentController;
 use App\Http\Controllers\Attendance\AttendanceRecapController;
 use App\Http\Controllers\Attendance\AttendanceScanController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\SubjectController;
 use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Setup\SetupWizardController;
+use App\Http\Controllers\System\AiSettingsController;
 use App\Http\Controllers\System\AuditLogController;
 use App\Http\Controllers\System\BackupController;
 use App\Http\Controllers\System\ServerPanelController;
@@ -116,6 +118,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('server/tunnel/config', [ServerPanelController::class, 'updateTunnelConfig'])->name('server.tunnel.config');
         Route::post('server/tunnel/start', [ServerPanelController::class, 'startTunnel'])->name('server.tunnel.start');
         Route::post('server/tunnel/stop', [ServerPanelController::class, 'stopTunnel'])->name('server.tunnel.stop');
+
+        Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
+        Route::post('ai', [AiSettingsController::class, 'update'])->name('ai.update');
+        Route::post('ai/test', [AiSettingsController::class, 'test'])->name('ai.test');
 
         Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('backups', [BackupController::class, 'store'])->name('backups.store');
@@ -310,6 +316,13 @@ Route::middleware(['auth'])->group(function () {
         Route::post('loans', [InventoryController::class, 'storeLoan'])->name('loans.store');
         Route::post('loans/{loan}/return', [InventoryController::class, 'returnLoan'])->name('loans.return');
         Route::post('maintenances', [InventoryController::class, 'storeMaintenance'])->name('maintenances.store');
+    });
+
+    Route::prefix('ai')->name('ai.')->group(function () {
+        Route::get('assistant', [AiAssistantController::class, 'index'])->name('assistant.index');
+        Route::post('conversations', [AiAssistantController::class, 'storeConversation'])->name('conversations.store');
+        Route::post('send', [AiAssistantController::class, 'send'])->name('send');
+        Route::delete('conversations/{conversation}', [AiAssistantController::class, 'destroyConversation'])->name('conversations.destroy');
     });
 });
 

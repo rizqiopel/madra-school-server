@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SchoolProfile;
+use App\Services\AiConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
@@ -41,7 +42,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
-            'name' => $school?->nama_sekolah ?? config('app.name'),
+            'name' => $school !== null ? $school->nama_sekolah : config('app.name'),
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
                 'nsm' => $school->nsm,
@@ -56,6 +57,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'roles' => $request->user()?->roleSlugs() ?? [],
             ],
+            'aiEnabled' => Schema::hasTable('system_settings')
+                ? app(AiConfigService::class)->isEnabled()
+                : false,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

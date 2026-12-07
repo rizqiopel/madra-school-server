@@ -5,6 +5,7 @@ import {
     BookMarked,
     BookOpen,
     BookOpenCheck,
+    Bot,
     Boxes,
     Building2,
     CalendarCheck2,
@@ -29,6 +30,7 @@ import {
     Send,
     Server,
     ShieldCheck,
+    Sparkles,
     Users,
     Wallet,
 } from 'lucide-react';
@@ -59,7 +61,10 @@ import { index as usersIndex } from '@/routes/system/users';
 import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { auth, aiEnabled } = usePage<{
+        auth: Auth;
+        aiEnabled?: boolean;
+    }>().props;
     const roles = auth?.roles ?? (auth?.user?.role ? [auth.user.role] : []);
     const isSystemAdmin =
         roles.includes('super_admin') || roles.includes('operator');
@@ -82,6 +87,15 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        ...(isStaffMember && (aiEnabled || isSystemAdmin)
+            ? [
+                  {
+                      title: 'Asisten AI',
+                      href: '/ai/assistant',
+                      icon: Sparkles,
+                  },
+              ]
+            : []),
     ];
 
     const masterItems: NavItem[] = canManageMaster
@@ -326,6 +340,11 @@ export function AppSidebar() {
                       title: 'Panel Server LAN',
                       href: serverIndex(),
                       icon: Server,
+                  },
+                  {
+                      title: 'Pengaturan AI',
+                      href: '/system/ai',
+                      icon: Bot,
                   },
                   {
                       title: 'Backup & Restore',

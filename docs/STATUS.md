@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-07  
-**Fase Aktif:** Fase 4 Selesai — Siap menuju Fase 5 (Asisten AI Opsional) atau Build Rilis `.exe`  
-**Plan Terakhir Selesai:** [12-fase4-keuangan-sarpras-tunnel.md](./plans/12-fase4-keuangan-sarpras-tunnel.md) *(Status: Selesai)*
+**Fase Aktif:** Seluruh Roadmap Fase 1–5 Selesai — Siap Uji Integrasi LAN & Build Rilis Desktop (`.exe`)  
+**Plan Terakhir Selesai:** [13-fase5-asisten-ai-opsional.md](./plans/13-fase5-asisten-ai-opsional.md) *(Status: Selesai)*
 
 ---
 
@@ -61,16 +61,16 @@
 - [x] Inventaris Sarpras: Lokasi/ruangan, daftar barang & kondisi, peminjaman/pengembalian, dan log pemeliharaan (`/inventory/items`)
 - [x] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel: mode Quick Tunnel & Named Tunnel Token) di Panel Server (`/system/server`) — 92/92 test lulus (618 assertions), PHPStan 0 error, `vp check`, `tsc --noEmit` & `npm run build` bersih
 
-### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi)
-- [ ] Pengaturan Provider AI Pluggable (Cloud BYOK & Local LLM OpenAI-compatible / Ollama) dengan mode default nonaktif (100% offline-first)
-- [ ] Asisten Data & Produktivitas berbasis Tool Calling RBAC-aware + Redaksi PII + Human-in-the-Loop (draft surat dinas, ringkasan disposisi, draf soal CBT, tanya-jawab data madrasah & arsip)
+### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi) (Plan 13 — Selesai)
+- [x] Pengaturan Provider AI Pluggable (`/system/ai`: Ollama/LM Studio lokal & Cloud BYOK OpenAI/Gemini/OpenRouter/Groq) dengan default nonaktif (100% offline-first), API key terenkripsi, dan tombol Tes Koneksi
+- [x] Asisten Data & Produktivitas (`/ai/assistant`) berbasis 6 Curated Read-Only Tools RBAC-aware + Redaksi PII Otomatis (NIK, HP, email) + Human-in-the-Loop + Audit Log — 97/97 test lulus (647 assertions), PHPStan 0 error, `vp check`, `tsc --noEmit` & `npm run build` bersih
 
 ---
 
 ## Next Step (Langkah Berikutnya)
 
-1. *(Opsional)* Buat plan untuk **Fase 5 — Asisten AI Opsional (Add-on Terintegrasi)** (Provider AI pluggable Cloud BYOK / Ollama lokal, default nonaktif, RBAC-aware tool calling & redaksi PII sesuai `ADR-012`).
-2. *(Opsional)* Uji menyeluruh seluruh modul Fase 1–4 di server lokal / LAN, lalu jalankan build rilis Windows `.exe` (`php artisan native:build win`).
+1. Uji end-to-end seluruh modul Fase 1–5 di server lokal / jaringan LAN (termasuk skenario FrankenPHP, Presensi QR, CBT, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional).
+2. Jalankan build rilis Windows Desktop Installer (`php artisan native:build win`) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
 
 ## Blocker / Catatan
 
