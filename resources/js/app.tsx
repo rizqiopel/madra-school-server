@@ -13,6 +13,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name === 'cbt/exams/take':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

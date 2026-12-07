@@ -13,7 +13,11 @@ use App\Http\Controllers\Attendance\AttendanceRecapController;
 use App\Http\Controllers\Attendance\AttendanceScanController;
 use App\Http\Controllers\Attendance\AttendanceSettingController;
 use App\Http\Controllers\Attendance\DailyAttendanceController;
+use App\Http\Controllers\Cbt\CbtExamController;
+use App\Http\Controllers\Cbt\QuestionBankController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Lms\LmsAssignmentController;
+use App\Http\Controllers\Lms\LmsMaterialController;
 use App\Http\Controllers\Master\AcademicPeriodController;
 use App\Http\Controllers\Master\InstitutionController;
 use App\Http\Controllers\Master\MasterExcelController;
@@ -204,6 +208,47 @@ Route::middleware(['auth'])->group(function () {
         Route::post('holidays', [AttendanceSettingController::class, 'storeHoliday'])->name('holidays.store');
         Route::delete('holidays/{holiday}', [AttendanceSettingController::class, 'destroyHoliday'])->name('holidays.destroy');
         Route::get('qr-cards', [AttendanceSettingController::class, 'qrCards'])->name('qr-cards.print');
+    });
+
+    Route::prefix('cbt')->name('cbt.')->group(function () {
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
+            Route::get('question-banks', [QuestionBankController::class, 'index'])->name('question-banks.index');
+            Route::post('question-banks', [QuestionBankController::class, 'store'])->name('question-banks.store');
+            Route::get('question-banks/template', [QuestionBankController::class, 'template'])->name('question-banks.template');
+            Route::get('question-banks/{question_bank}', [QuestionBankController::class, 'show'])->name('question-banks.show');
+            Route::delete('question-banks/{question_bank}', [QuestionBankController::class, 'destroy'])->name('question-banks.destroy');
+            Route::post('question-banks/{question_bank}/questions', [QuestionBankController::class, 'storeQuestion'])->name('question-banks.questions.store');
+            Route::delete('question-banks/{question_bank}/questions/{question}', [QuestionBankController::class, 'destroyQuestion'])->name('question-banks.questions.destroy');
+            Route::post('question-banks/{question_bank}/import', [QuestionBankController::class, 'import'])->name('question-banks.import');
+        });
+
+        Route::get('exams', [CbtExamController::class, 'index'])->name('exams.index');
+        Route::post('exams', [CbtExamController::class, 'store'])->name('exams.store');
+        Route::patch('exams/{cbt_exam}/status', [CbtExamController::class, 'updateStatus'])->name('exams.status');
+        Route::delete('exams/{cbt_exam}', [CbtExamController::class, 'destroy'])->name('exams.destroy');
+        Route::post('exams/{cbt_exam}/start', [CbtExamController::class, 'start'])->name('exams.start');
+        Route::get('exams/{cbt_exam}/take', [CbtExamController::class, 'take'])->name('exams.take');
+        Route::get('exams/{cbt_exam}/results', [CbtExamController::class, 'results'])->name('exams.results');
+        Route::get('exams/{cbt_exam}/results/export', [CbtExamController::class, 'exportResults'])->name('exams.results.export');
+
+        Route::post('attempts/{attempt}/answer', [CbtExamController::class, 'saveAnswer'])->name('attempts.answer');
+        Route::post('attempts/{attempt}/violation', [CbtExamController::class, 'recordViolation'])->name('attempts.violation');
+        Route::post('attempts/{attempt}/submit', [CbtExamController::class, 'submit'])->name('attempts.submit');
+        Route::post('answers/{answer}/grade', [CbtExamController::class, 'gradeEssay'])->name('answers.grade');
+    });
+
+    Route::prefix('lms')->name('lms.')->group(function () {
+        Route::get('materials', [LmsMaterialController::class, 'index'])->name('materials.index');
+        Route::post('materials', [LmsMaterialController::class, 'store'])->name('materials.store');
+        Route::get('materials/{lms_material}/download', [LmsMaterialController::class, 'download'])->name('materials.download');
+        Route::delete('materials/{lms_material}', [LmsMaterialController::class, 'destroy'])->name('materials.destroy');
+
+        Route::get('assignments', [LmsAssignmentController::class, 'index'])->name('assignments.index');
+        Route::post('assignments', [LmsAssignmentController::class, 'store'])->name('assignments.store');
+        Route::post('assignments/{lms_assignment}/submit', [LmsAssignmentController::class, 'submit'])->name('assignments.submit');
+        Route::delete('assignments/{lms_assignment}', [LmsAssignmentController::class, 'destroy'])->name('assignments.destroy');
+        Route::post('submissions/{submission}/grade', [LmsAssignmentController::class, 'grade'])->name('submissions.grade');
+        Route::get('submissions/{submission}/download', [LmsAssignmentController::class, 'downloadSubmission'])->name('submissions.download');
     });
 });
 

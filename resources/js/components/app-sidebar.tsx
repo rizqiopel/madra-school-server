@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
+    BookMarked,
     BookOpen,
     BookOpenCheck,
     Building2,
@@ -8,6 +9,7 @@ import {
     CalendarDays,
     CalendarRange,
     ClipboardCheck,
+    ClipboardEdit,
     ClipboardList,
     DatabaseBackup,
     FileArchive,
@@ -15,6 +17,7 @@ import {
     FileText,
     GraduationCap,
     History,
+    Laptop,
     LayoutGrid,
     Mail,
     QrCode,
@@ -207,6 +210,33 @@ export function AppSidebar() {
         },
     ];
 
+    const cbtLmsItems: NavItem[] = [
+        ...(canManageAcademic
+            ? [
+                  {
+                      title: 'Bank Soal',
+                      href: '/cbt/question-banks',
+                      icon: BookMarked,
+                  },
+              ]
+            : []),
+        {
+            title: 'Ujian CBT',
+            href: '/cbt/exams',
+            icon: Laptop,
+        },
+        {
+            title: 'Materi Pembelajaran',
+            href: '/lms/materials',
+            icon: BookOpen,
+        },
+        {
+            title: 'Tugas Siswa',
+            href: '/lms/assignments',
+            icon: ClipboardEdit,
+        },
+    ];
+
     const arsipItems: NavItem[] = isStaffMember
         ? [
               {
@@ -269,10 +299,11 @@ export function AppSidebar() {
                     items={akademikItems}
                     defaultOpen
                 />
+                <NavMain label="CBT & LMS" items={cbtLmsItems} defaultOpen />
                 <NavMain
                     label="Administrasi TU"
                     items={administrasiItems}
-                    defaultOpen
+                    defaultOpen={false}
                 />
                 <NavMain
                     label="Data Master"

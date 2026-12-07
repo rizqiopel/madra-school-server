@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-07  
-**Fase Aktif:** Fase 3A — Jadwal Pelajaran, Tugas Mengajar & Presensi QR **Selesai** — siap masuk **Fase 3B (Bank Soal, Ujian CBT & LMS Ringan)**  
-**Plan Aktif:** *(Plan 09 Fase 3A selesai — berikutnya buat `docs/plans/10-fase3b-cbt-lms.md`)*
+**Fase Aktif:** Fase 3B — Bank Soal, Ujian CBT & LMS Ringan **Selesai** — siap masuk **Fase 3C (Penilaian, Rapor, Kenaikan Kelas Massal & Cuti/Izin Pegawai)**  
+**Plan Aktif:** *(Plan 10 Fase 3B selesai — berikutnya buat `docs/plans/11-fase3c-penilaian-rapor-cuti.md`)*
 
 ---
 
@@ -53,7 +53,7 @@
 
 ### Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian
 - [x] **Fase 3A (Plan 09 — Selesai):** Pembagian Tugas Mengajar (JTM), Jadwal Pelajaran anti-bentrok + cetak, Pengaturan Jam Masuk/Telat & Hari Libur, Generator Kartu QR Massal offline, Scanner Presensi QR (`@zxing/browser` + USB Scanner/manual), Presensi Harian Siswa/GTK, dan Rekap Kehadiran Bulanan + Ekspor Excel (`.xlsx`)
-- [ ] **Fase 3B (Plan 10):** Bank Soal & Ujian CBT + LMS Ringan
+- [x] **Fase 3B (Plan 10 — Selesai):** Bank Soal (PG/Benar-Salah/Esai + impor Excel `.xlsx`), Ujian CBT (token, acak soal/opsi, timer, auto-save, anti-contek deteksi pindah tab, koreksi otomatis & Esai, ekspor `.xlsx`), dan LMS Ringan (Materi Pembelajaran & Tugas/Pengumpulan/Penilaian Siswa)
 - [ ] **Fase 3C (Plan 11):** Penilaian, Rapor, Kenaikan Kelas Massal & Cuti/Izin Pegawai
 
 ### Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet
@@ -69,8 +69,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Buat plan `docs/plans/10-fase3b-cbt-lms.md` untuk memulai **Fase 3B — Bank Soal, Ujian CBT & LMS Ringan**.
-2. *(Opsional)* Uji langsung fitur Fase 3A (Jadwal Pelajaran, Kartu QR & Scanner Presensi QR) di server lokal sebelum lanjut ke Fase 3B.
+1. Buat plan `docs/plans/11-fase3c-penilaian-rapor-cuti.md` untuk memulai **Fase 3C — Penilaian, Rapor PDF, Kenaikan Kelas Massal & Cuti/Izin Pegawai**.
+2. *(Opsional)* Uji langsung fitur Fase 3A & 3B (Jadwal, Presensi QR, CBT & LMS) di server lokal sebelum lanjut ke Fase 3C.
 
 ## Blocker / Catatan
 
