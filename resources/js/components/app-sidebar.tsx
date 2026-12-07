@@ -1,10 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Award,
     BarChart3,
     BookMarked,
     BookOpen,
     BookOpenCheck,
     Building2,
+    CalendarCheck2,
     CalendarClock,
     CalendarDays,
     CalendarRange,
@@ -157,6 +159,15 @@ export function AppSidebar() {
             href: '/administration/agendas',
             icon: CalendarDays,
         },
+        ...(isStaffMember
+            ? [
+                  {
+                      title: 'Cuti & Izin GTK',
+                      href: '/hr/leaves',
+                      icon: CalendarCheck2,
+                  },
+              ]
+            : []),
     ];
 
     const canManageAcademic =
@@ -208,6 +219,29 @@ export function AppSidebar() {
             href: '/attendance/settings',
             icon: QrCode,
         },
+        ...(canManageAcademic
+            ? [
+                  {
+                      title: 'Penilaian',
+                      href: '/academic/grades',
+                      icon: Award,
+                  },
+              ]
+            : []),
+        {
+            title: isStaffMember ? 'Rapor PDF' : 'Rapor Saya',
+            href: '/academic/report-cards',
+            icon: FileText,
+        },
+        ...(canManageMaster || roles.includes('headmaster')
+            ? [
+                  {
+                      title: 'Kenaikan Kelas',
+                      href: '/academic/promotions',
+                      icon: GraduationCap,
+                  },
+              ]
+            : []),
     ];
 
     const cbtLmsItems: NavItem[] = [

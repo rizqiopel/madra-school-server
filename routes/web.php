@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Academic\ClassPromotionController;
+use App\Http\Controllers\Academic\GradeController;
 use App\Http\Controllers\Academic\LessonScheduleController;
+use App\Http\Controllers\Academic\ReportCardController;
 use App\Http\Controllers\Academic\TeachingAssignmentController;
 use App\Http\Controllers\Administration\IncomingLetterController;
 use App\Http\Controllers\Administration\LetterDispositionController;
@@ -16,6 +19,7 @@ use App\Http\Controllers\Attendance\DailyAttendanceController;
 use App\Http\Controllers\Cbt\CbtExamController;
 use App\Http\Controllers\Cbt\QuestionBankController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Hr\EmployeeLeaveController;
 use App\Http\Controllers\Lms\LmsAssignmentController;
 use App\Http\Controllers\Lms\LmsMaterialController;
 use App\Http\Controllers\Master\AcademicPeriodController;
@@ -188,6 +192,29 @@ Route::middleware(['auth'])->group(function () {
         Route::get('schedules/print', [LessonScheduleController::class, 'print'])->name('schedules.print');
         Route::post('schedules', [LessonScheduleController::class, 'store'])->name('schedules.store');
         Route::delete('schedules/{lesson_schedule}', [LessonScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
+            Route::get('grades', [GradeController::class, 'index'])->name('grades.index');
+            Route::post('grades/bulk', [GradeController::class, 'saveBulk'])->name('grades.bulk');
+            Route::post('grades/weights', [GradeController::class, 'updateWeights'])->name('grades.weights');
+        });
+
+        Route::get('report-cards', [ReportCardController::class, 'index'])->name('report-cards.index');
+        Route::post('report-cards/notes', [ReportCardController::class, 'saveNote'])->name('report-cards.notes.save');
+        Route::get('report-cards/{student}/pdf', [ReportCardController::class, 'pdf'])->name('report-cards.pdf');
+
+        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration'])->group(function () {
+            Route::get('promotions', [ClassPromotionController::class, 'index'])->name('promotions.index');
+            Route::post('promotions', [ClassPromotionController::class, 'promote'])->name('promotions.promote');
+        });
+    });
+
+    Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->prefix('hr')->name('hr.')->group(function () {
+        Route::get('leaves', [EmployeeLeaveController::class, 'index'])->name('leaves.index');
+        Route::post('leaves', [EmployeeLeaveController::class, 'store'])->name('leaves.store');
+        Route::post('leaves/{leave}/approve', [EmployeeLeaveController::class, 'approve'])->name('leaves.approve');
+        Route::post('leaves/{leave}/reject', [EmployeeLeaveController::class, 'reject'])->name('leaves.reject');
+        Route::get('leaves/{leave}/attachment', [EmployeeLeaveController::class, 'downloadAttachment'])->name('leaves.attachment');
     });
 
     Route::prefix('attendance')->name('attendance.')->group(function () {
