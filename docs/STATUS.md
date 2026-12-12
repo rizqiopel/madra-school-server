@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-07  
+**Terakhir diperbarui:** 2026-12-12  
 **Fase Aktif:** Seluruh Roadmap Fase 1–5 Selesai — Siap Uji Integrasi LAN & Build Rilis Desktop (`.exe`)  
-**Plan Terakhir Selesai:** [13-fase5-asisten-ai-opsional.md](./plans/13-fase5-asisten-ai-opsional.md) *(Status: Selesai)*
+**Plan Terakhir Selesai:** [14-perbaikan-review-asisten-ai.md](./plans/14-perbaikan-review-asisten-ai.md) *(Status: Selesai)*
 
 ---
 
@@ -63,7 +63,8 @@
 
 ### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi) (Plan 13 — Selesai)
 - [x] Pengaturan Provider AI Pluggable (`/system/ai`: Ollama/LM Studio lokal & Cloud BYOK OpenAI/Gemini/OpenRouter/Groq) dengan default nonaktif (100% offline-first), API key terenkripsi, dan tombol Tes Koneksi
-- [x] Asisten Data & Produktivitas (`/ai/assistant`) berbasis 6 Curated Read-Only Tools RBAC-aware + Redaksi PII Otomatis (NIK, HP, email) + Human-in-the-Loop + Audit Log — 97/97 test lulus (647 assertions), PHPStan 0 error, `vp check`, `tsc --noEmit` & `npm run build` bersih
+- [x] Asisten Data & Produktivitas (`/ai/assistant`) berbasis 6 Curated Read-Only Tools RBAC-aware + Redaksi PII Otomatis (NIK, NISM/NIP, NISN, HP, email) + Human-in-the-Loop + Audit Log
+- [x] Hardening Asisten AI (Plan 14 — Selesai): penyelarasan matriks RBAC tool dengan route modul (arsip, kehadiran, surat, agenda `leaders_only`), batas waktu total (deadline) per pesan AI + paksa jawaban teks di iterasi terakhir, redaksi PII pada riwayat `assistant` & format nomor HP/NISM/NISN, deteksi endpoint lokal aman (termasuk `[::1]`) — 101/101 test lulus (683 assertions), Pint & PHPStan 0 error
 
 ---
 

@@ -34,13 +34,13 @@ class AiToolRegistry
      */
     public function definitionsFor(User $user): array
     {
-        $tools = [
-            $this->toolDef(
+        $definitions = [
+            'get_school_overview' => $this->toolDef(
                 'get_school_overview',
                 'Mengambil ringkasan profil madrasah, periode akademik aktif, jumlah siswa aktif, GTK aktif, dan rombel.',
                 []
             ),
-            $this->toolDef(
+            'get_attendance_summary' => $this->toolDef(
                 'get_attendance_summary',
                 'Mengambil ringkasan kehadiran siswa dan GTK hari ini (hadir, terlambat, sakit, izin, alpha).',
                 [
@@ -50,28 +50,22 @@ class AiToolRegistry
                     ],
                 ]
             ),
-            $this->toolDef(
+            'get_correspondence_summary' => $this->toolDef(
                 'get_correspondence_summary',
-                'Mengambil ringkasan surat masuk/keluar bulan ini, disposisi tertunda milik pengguna, layanan surat pending, dan agenda kegiatan terdekat.',
+                'Mengambil disposisi tertunda milik pengguna, agenda kegiatan terdekat, dan (untuk staf TU/pimpinan) statistik surat masuk/keluar bulan ini serta layanan surat pending.',
                 []
             ),
-        ];
-
-        if ($this->canAccessFinance($user)) {
-            $tools[] = $this->toolDef(
+            'get_finance_summary' => $this->toolDef(
                 'get_finance_summary',
                 'Mengambil ringkasan saldo per sumber dana (BOS, Komite, Kas Operasional) dan total tagihan SPP belum lunas.',
                 []
-            );
-        }
-
-        if (! $user->hasRole(UserRole::Siswa)) {
-            $tools[] = $this->toolDef(
+            ),
+            'get_inventory_summary' => $this->toolDef(
                 'get_inventory_summary',
                 'Mengambil ringkasan aset inventaris sarpras (total barang, barang rusak, dan peminjaman aktif).',
                 []
-            );
-            $tools[] = $this->toolDef(
+            ),
+            'search_documents' => $this->toolDef(
                 'search_documents',
                 'Mencari metadata dokumen arsip digital madrasah berdasarkan kata kunci judul/nomor/deskripsi.',
                 [
@@ -81,7 +75,14 @@ class AiToolRegistry
                     ],
                 ],
                 ['query']
-            );
+            ),
+        ];
+
+        $tools = [];
+        foreach ($definitions as $name => $definition) {
+            if ($this->canUseTool($user, $name)) {
+                $tools[] = $definition;
+            }
         }
 
         return $tools;
@@ -95,35 +96,86 @@ class AiToolRegistry
      */
     public function execute(User $user, string $name, array $arguments = []): array
     {
+        if (! array_key_exists($name, self::TOOL_ROLES)) {
+            return ['error' => "Tool '{$name}' tidak dikenali."];
+        }
+
+        if (! $this->canUseTool($user, $name)) {
+            return ['error' => 'Akses ditolak: peran Anda tidak memiliki izin mengakses data ini.'];
+        }
+
         return match ($name) {
             'get_school_overview' => $this->getSchoolOverview(),
             'get_attendance_summary' => $this->getAttendanceSummary(
                 isset($arguments['date']) && is_string($arguments['date']) ? $arguments['date'] : null
             ),
             'get_correspondence_summary' => $this->getCorrespondenceSummary($user),
-            'get_finance_summary' => $this->canAccessFinance($user)
-                ? $this->getFinanceSummary()
-                : ['error' => 'Akses ditolak: peran Anda tidak memiliki izin melihat data keuangan madrasah.'],
-            'get_inventory_summary' => ! $user->hasRole(UserRole::Siswa)
-                ? $this->getInventorySummary()
-                : ['error' => 'Akses ditolak: peran Anda tidak memiliki izin melihat inventaris sarpras.'],
-            'search_documents' => ! $user->hasRole(UserRole::Siswa)
-                ? $this->searchDocuments(
-                    isset($arguments['query']) && is_string($arguments['query']) ? $arguments['query'] : ''
-                )
-                : ['error' => 'Akses ditolak: peran Anda tidak memiliki izin mencari arsip digital.'],
-            default => ['error' => "Tool '{$name}' tidak dikenali."],
+            'get_finance_summary' => $this->getFinanceSummary(),
+            'get_inventory_summary' => $this->getInventorySummary(),
+            'search_documents' => $this->searchDocuments(
+                isset($arguments['query']) && is_string($arguments['query']) ? $arguments['query'] : ''
+            ),
         };
+    }
+
+    /**
+     * Roles allowed per tool, mirrored from the route middleware of the
+     * corresponding module in routes/web.php so the assistant can never
+     * expose data the user cannot open directly.
+     *
+     * @var array<string, list<UserRole>>
+     */
+    private const TOOL_ROLES = [
+        'get_school_overview' => [
+            UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator, UserRole::HeadOfAdministration,
+            UserRole::Teacher, UserRole::Treasurer, UserRole::Staff,
+        ],
+        // attendance/recap
+        'get_attendance_summary' => [
+            UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator, UserRole::HeadOfAdministration,
+            UserRole::Staff, UserRole::Teacher,
+        ],
+        // administration/dispositions (letter statistics are filtered further inside the tool)
+        'get_correspondence_summary' => [
+            UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator, UserRole::HeadOfAdministration,
+            UserRole::Staff, UserRole::Teacher, UserRole::Treasurer,
+        ],
+        // finance/*
+        'get_finance_summary' => [
+            UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Treasurer, UserRole::Operator,
+            UserRole::HeadOfAdministration,
+        ],
+        // inventory/*
+        'get_inventory_summary' => [
+            UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator, UserRole::HeadOfAdministration,
+            UserRole::Staff, UserRole::Teacher, UserRole::Treasurer,
+        ],
+        // archive/documents
+        'search_documents' => [
+            UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator,
+        ],
+    ];
+
+    /**
+     * Roles that may open incoming/outgoing letters and see leaders-only agendas.
+     *
+     * @var list<UserRole>
+     */
+    private const CORRESPONDENCE_MANAGER_ROLES = [
+        UserRole::SuperAdmin, UserRole::Headmaster, UserRole::Operator, UserRole::HeadOfAdministration,
+        UserRole::Staff,
+    ];
+
+    public function canUseTool(User $user, string $name): bool
+    {
+        $roles = self::TOOL_ROLES[$name] ?? [];
+
+        return $roles !== [] && $user->hasAnyRole($roles);
     }
 
     public function canAccessFinance(User $user): bool
     {
-        return $user->hasAnyRole([
-            UserRole::SuperAdmin,
-            UserRole::Headmaster,
-            UserRole::Treasurer,
-            UserRole::HeadOfAdministration,
-        ]);
+        return $this->canUseTool($user, 'get_finance_summary');
     }
 
     /**
@@ -222,7 +274,10 @@ class AiToolRegistry
             ])
             ->all();
 
+        $isManager = $user->hasAnyRole(self::CORRESPONDENCE_MANAGER_ROLES);
+
         $upcomingAgendas = SchoolAgenda::query()
+            ->whereIn('visibility', $isManager ? ['all', 'staff_only', 'leaders_only'] : ['all', 'staff_only'])
             ->where('start_at', '>=', now()->startOfDay())
             ->orderBy('start_at')
             ->limit(5)
@@ -235,13 +290,18 @@ class AiToolRegistry
             ])
             ->all();
 
-        return [
-            'surat_masuk_bulan_ini' => IncomingLetter::query()->where('received_date', '>=', $monthStart)->count(),
-            'surat_keluar_bulan_ini' => OutgoingLetter::query()->where('letter_date', '>=', $monthStart)->count(),
-            'layanan_surat_pending' => LetterRequest::query()->where('status', 'pending')->count(),
+        $summary = [
             'disposisi_tertunda_saya' => $pendingDispositions,
             'agenda_terdekat' => $upcomingAgendas,
         ];
+
+        if ($isManager) {
+            $summary['surat_masuk_bulan_ini'] = IncomingLetter::query()->where('received_date', '>=', $monthStart)->count();
+            $summary['surat_keluar_bulan_ini'] = OutgoingLetter::query()->where('letter_date', '>=', $monthStart)->count();
+            $summary['layanan_surat_pending'] = LetterRequest::query()->where('status', 'pending')->count();
+        }
+
+        return $summary;
     }
 
     /**

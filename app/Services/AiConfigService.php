@@ -169,8 +169,12 @@ class AiConfigService
 
     public function isLocalEndpoint(string $baseUrl): bool
     {
-        $host = strtolower((string) parse_url($baseUrl, PHP_URL_HOST));
-        if ($host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+        $host = strtolower(trim((string) parse_url($baseUrl, PHP_URL_HOST), '[]'));
+        if ($host === '') {
+            return false;
+        }
+
+        if (in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
             return true;
         }
 

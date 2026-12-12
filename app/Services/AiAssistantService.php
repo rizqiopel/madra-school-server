@@ -118,9 +118,24 @@ class AiAssistantService
         try {
             $assistantContent = '';
             $maxIterations = 3;
+            $totalBudget = $config['timeout'];
+            $deadline = microtime(true) + $totalBudget;
+
+            $currentMaxExec = (int) ini_get('max_execution_time');
+            if ($currentMaxExec > 0 && $currentMaxExec < $totalBudget + 10) {
+                @set_time_limit($totalBudget + 10);
+            }
 
             for ($i = 0; $i < $maxIterations; $i++) {
-                $request = Http::timeout($config['timeout'])
+                $remainingSeconds = (int) floor($deadline - microtime(true));
+                if ($remainingSeconds < 2) {
+                    return [
+                        'ok' => false,
+                        'message' => 'Waktu tunggu respons AI habis sebelum selesai memproses. Silakan coba lagi.',
+                    ];
+                }
+
+                $request = Http::timeout($remainingSeconds)
                     ->acceptJson()
                     ->asJson();
 
@@ -135,7 +150,9 @@ class AiAssistantService
                     'temperature' => 0.3,
                 ];
 
-                if ($tools !== []) {
+                // On the final iteration, omit tools so the model must produce a final text answer.
+                $isFinalIteration = $i === $maxIterations - 1;
+                if ($tools !== [] && ! $isFinalIteration) {
                     $payload['tools'] = $tools;
                     $payload['tool_choice'] = 'auto';
                 }
@@ -160,10 +177,16 @@ class AiAssistantService
                 }
 
                 $toolCalls = $choiceMessage['tool_calls'] ?? null;
-                if (is_array($toolCalls) && $toolCalls !== []) {
+                if (is_array($toolCalls) && $toolCalls !== [] && ! $isFinalIteration) {
+                    $assistantToolContent = isset($choiceMessage['content'])
+                        && is_string($choiceMessage['content'])
+                        && trim($choiceMessage['content']) !== ''
+                        ? $choiceMessage['content']
+                        : null;
+
                     $messages[] = [
                         'role' => 'assistant',
-                        'content' => $choiceMessage['content'] ?? '',
+                        'content' => $assistantToolContent,
                         'tool_calls' => $toolCalls,
                     ];
 
@@ -271,7 +294,7 @@ class AiAssistantService
 
         foreach ($recent as $msg) {
             $content = $msg->content;
-            if ($shouldRedact && $msg->role === 'user') {
+            if ($shouldRedact) {
                 $content = $this->piiRedactor->redact($content)['text'];
             }
             $messages[] = [

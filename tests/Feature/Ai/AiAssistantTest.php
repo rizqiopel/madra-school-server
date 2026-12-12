@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\AuditLog;
+use App\Models\SchoolAgenda;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AiConfigService;
@@ -208,5 +209,202 @@ class AiAssistantTest extends TestCase
             ->post('/system/ai/test')
             ->assertRedirect()
             ->assertSessionHas('status');
+    }
+
+    public function test_tool_registry_enforces_module_rbac_agenda_visibility_and_multi_role(): void
+    {
+        $teacher = $this->createUserWithRole(UserRole::Teacher);
+        $treasurer = $this->createUserWithRole(UserRole::Treasurer);
+        $operator = $this->createUserWithRole(UserRole::Operator);
+        $headmaster = $this->createUserWithRole(UserRole::Headmaster);
+
+        $multiRole = User::factory()->create(['role' => UserRole::Teacher, 'is_active' => true]);
+        $multiRole->syncRoles([UserRole::Teacher, UserRole::Siswa]);
+
+        $registry = app(AiToolRegistry::class);
+        $namesFor = fn (User $u): array => array_map(
+            fn (array $t): string => (string) $t['function']['name'],
+            $registry->definitionsFor($u)
+        );
+
+        // Archive search hanya untuk super_admin, headmaster, operator
+        $this->assertNotContains('search_documents', $namesFor($teacher));
+        $this->assertNotContains('search_documents', $namesFor($treasurer));
+        $this->assertContains('search_documents', $namesFor($operator));
+        $this->assertArrayHasKey('error', $registry->execute($teacher, 'search_documents', ['query' => 'SK']));
+
+        // Attendance tidak terbuka untuk treasurer
+        $this->assertNotContains('get_attendance_summary', $namesFor($treasurer));
+        $this->assertArrayHasKey('error', $registry->execute($treasurer, 'get_attendance_summary'));
+        $this->assertContains('get_attendance_summary', $namesFor($teacher));
+
+        // Multi-role (guru + siswa) tetap mendapat tool guru
+        $this->assertContains('get_inventory_summary', $namesFor($multiRole));
+        $this->assertArrayNotHasKey('error', $registry->execute($multiRole, 'get_inventory_summary'));
+
+        // Visibilitas agenda leaders_only & statistik surat hanya untuk role pengelola surat
+        SchoolAgenda::query()->create([
+            'title' => 'Rapat Pimpinan Rahasia',
+            'category' => 'rapat',
+            'start_at' => now()->addDay(),
+            'visibility' => 'leaders_only',
+        ]);
+        SchoolAgenda::query()->create([
+            'title' => 'Rapat Guru Rutin',
+            'category' => 'rapat',
+            'start_at' => now()->addDays(2),
+            'visibility' => 'staff_only',
+        ]);
+
+        $teacherCorr = $registry->execute($teacher, 'get_correspondence_summary');
+        $this->assertArrayNotHasKey('surat_masuk_bulan_ini', $teacherCorr);
+        $teacherAgendaTitles = array_column($teacherCorr['agenda_terdekat'], 'judul');
+        $this->assertContains('Rapat Guru Rutin', $teacherAgendaTitles);
+        $this->assertNotContains('Rapat Pimpinan Rahasia', $teacherAgendaTitles);
+
+        $headmasterCorr = $registry->execute($headmaster, 'get_correspondence_summary');
+        $this->assertArrayHasKey('surat_masuk_bulan_ini', $headmasterCorr);
+        $headmasterAgendaTitles = array_column($headmasterCorr['agenda_terdekat'], 'judul');
+        $this->assertContains('Rapat Pimpinan Rahasia', $headmasterAgendaTitles);
+    }
+
+    public function test_pii_redactor_masks_nism_nisn_formatted_phone_and_assistant_history(): void
+    {
+        $redactor = app(AiPiiRedactor::class);
+        $result = $redactor->redact(
+            'NISM 123456789012345678, NISN: 0081234567, HP 0812-3456-7890 atau +62 813 9876 5432.'
+        );
+
+        $this->assertTrue($result['redacted']);
+        $this->assertStringContainsString('[NISM_NIP_DISAMARKAN]', $result['text']);
+        $this->assertStringContainsString('[NISN_DISAMARKAN]', $result['text']);
+        $this->assertStringContainsString('[HP_DISAMARKAN]', $result['text']);
+        $this->assertStringNotContainsString('123456789012345678', $result['text']);
+        $this->assertStringNotContainsString('0081234567', $result['text']);
+        $this->assertStringNotContainsString('0812-3456-7890', $result['text']);
+        $this->assertStringNotContainsString('813 9876 5432', $result['text']);
+
+        // Pastikan riwayat pesan assistant lama juga disamarkan saat dikirim ke provider cloud
+        $admin = $this->createUserWithRole(UserRole::SuperAdmin);
+        app(AiConfigService::class)->saveConfig([
+            'enabled' => true,
+            'provider' => 'openai',
+            'base_url' => 'https://api.openai.com/v1',
+            'model' => 'gpt-4o-mini',
+            'api_key' => 'sk-test-token',
+            'redact_pii' => true,
+            'max_tokens' => 512,
+            'timeout' => 30,
+        ]);
+
+        $conversation = AiConversation::query()->create([
+            'user_id' => $admin->id,
+            'title' => 'Riwayat Lama Lokal',
+            'last_message_at' => now()->subHour(),
+        ]);
+        AiMessage::query()->create([
+            'conversation_id' => $conversation->id,
+            'role' => 'assistant',
+            'content' => 'Data wali sebelumnya NIK 3201012345678999 dan HP 0812-9999-8888.',
+        ]);
+
+        Http::fake([
+            'https://api.openai.com/v1/chat/completions' => Http::response([
+                'choices' => [
+                    ['message' => ['role' => 'assistant', 'content' => 'Lanjutan aman.']],
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->post('/ai/send', [
+                'conversation_id' => $conversation->id,
+                'prompt' => 'Ringkas tindak lanjutnya',
+            ])
+            ->assertRedirect();
+
+        Http::assertSent(function ($request): bool {
+            $body = json_encode($request->data()) ?: '';
+
+            return ! str_contains($body, '3201012345678999')
+                && ! str_contains($body, '0812-9999-8888');
+        });
+    }
+
+    public function test_local_endpoint_detection_is_safe_by_default_and_supports_ipv6(): void
+    {
+        $configService = app(AiConfigService::class);
+
+        $this->assertFalse($configService->isLocalEndpoint(''));
+        $this->assertFalse($configService->isLocalEndpoint('not-a-valid-url'));
+        $this->assertFalse($configService->isLocalEndpoint('https://api.openai.com/v1'));
+        $this->assertTrue($configService->isLocalEndpoint('http://127.0.0.1:11434/v1'));
+        $this->assertTrue($configService->isLocalEndpoint('http://[::1]:11434/v1'));
+        $this->assertTrue($configService->isLocalEndpoint('http://192.168.1.50:11434/v1'));
+    }
+
+    public function test_ai_chat_omits_tools_on_final_iteration_and_uses_null_tool_call_content(): void
+    {
+        $admin = $this->createUserWithRole(UserRole::SuperAdmin);
+        app(AiConfigService::class)->saveConfig([
+            'enabled' => true,
+            'provider' => 'openai',
+            'base_url' => 'https://api.openai.com/v1',
+            'model' => 'gpt-4o-mini',
+            'api_key' => 'sk-test-token',
+            'redact_pii' => true,
+            'max_tokens' => 512,
+            'timeout' => 30,
+        ]);
+
+        $toolCallResponse = [
+            'choices' => [
+                [
+                    'message' => [
+                        'role' => 'assistant',
+                        'content' => '',
+                        'tool_calls' => [
+                            [
+                                'id' => 'call_loop',
+                                'type' => 'function',
+                                'function' => [
+                                    'name' => 'get_school_overview',
+                                    'arguments' => '{}',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        Http::fake([
+            'https://api.openai.com/v1/chat/completions' => Http::sequence()
+                ->push($toolCallResponse, 200)
+                ->push($toolCallResponse, 200)
+                ->push([
+                    'choices' => [
+                        ['message' => ['role' => 'assistant', 'content' => 'Jawaban final setelah 2 tool call.']],
+                    ],
+                ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->post('/ai/send', ['prompt' => 'Cek profil madrasah'])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $recorded = Http::recorded();
+        $this->assertCount(3, $recorded);
+
+        // Iterasi ke-2 membawa pesan assistant tool_calls dengan content === null
+        $secondPayload = $recorded[1][0]->data();
+        $assistantToolMsg = collect($secondPayload['messages'])->firstWhere('tool_calls');
+        $this->assertIsArray($assistantToolMsg);
+        $this->assertNull($assistantToolMsg['content']);
+
+        // Iterasi terakhir (ke-3) tidak menyertakan tools agar model wajib menjawab teks
+        $thirdPayload = $recorded[2][0]->data();
+        $this->assertArrayNotHasKey('tools', $thirdPayload);
     }
 }

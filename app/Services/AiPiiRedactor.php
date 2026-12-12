@@ -18,10 +18,14 @@ class AiPiiRedactor
         $patterns = [
             // Email addresses
             '/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/' => '[EMAIL_DISAMARKAN]',
-            // NIK / 16-digit national ID
+            // NISM / NIP (18-digit Indonesian student/civil-servant ID)
+            '/\b\d{18}\b/' => '[NISM_NIP_DISAMARKAN]',
+            // NIK (16-digit national ID)
             '/\b\d{16}\b/' => '[NIK_DISAMARKAN]',
-            // Indonesian phone numbers (+62 / 62 / 08...)
-            '/(?:\+62|62|0)8\d{7,12}\b/' => '[HP_DISAMARKAN]',
+            // Labeled NISN (10-digit)
+            '/\b(NISN)\s*[:#\-]?\s*\d{10}\b/i' => '$1 [NISN_DISAMARKAN]',
+            // Indonesian phone numbers (+62 / 62 / 08..., with optional spaces/dashes/dots)
+            '/(?<!\d)(?:\+62|62|0)[\s.\-]?8(?:\d[\s.\-]?){7,12}\b/' => '[HP_DISAMARKAN]',
         ];
 
         foreach ($patterns as $pattern => $replacement) {
