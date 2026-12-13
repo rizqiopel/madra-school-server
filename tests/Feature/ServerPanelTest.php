@@ -56,6 +56,11 @@ class ServerPanelTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
+        $this->partialMock(LanServerService::class, function ($mock): void {
+            $mock->shouldReceive('isRunning')->andReturnFalse();
+            $mock->shouldReceive('hasBinary')->andReturnFalse();
+        });
+
         $response = $this->actingAs($admin)->post(route('system.server.start'));
 
         $response->assertRedirect(route('system.server.index'));

@@ -48,9 +48,8 @@ yarn-error.log
 /.agents/
 
 # Sidecar binaries (downloaded separately)
-/bin/*.exe
-/bin/frankenphp
-/bin/cloudflared
+/bin/*
+!/bin/README.md
 
 # NativePHP build output & downloaded runtime binaries
 /nativephp/
