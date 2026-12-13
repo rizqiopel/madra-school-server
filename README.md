@@ -137,3 +137,11 @@ Proyek ini sedang aktif dikembangkan dan diuji untuk kebutuhan nyata madrasah di
 ## Lisensi
 
 Proyek ini dirilis di bawah lisensi [MIT](./LICENSE).
+
+---
+
+## Dukung Pengembangan
+
+MADRA dikembangkan secara terbuka dan gratis agar dapat dimanfaatkan oleh madrasah di Indonesia. Jika proyek ini bermanfaat dan Anda ingin ikut mendukung pengembangannya, Anda dapat mentraktir melalui Trakteer:
+
+[![Dukung via Trakteer](https://img.shields.io/badge/Dukung%20via-Trakteer.id-BE1E2D?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://trakteer.id/rizqiopel/tip)
