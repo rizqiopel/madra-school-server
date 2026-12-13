@@ -79,6 +79,10 @@ export function AppSidebar() {
         canManageMaster ||
         roles.includes('headmaster') ||
         roles.includes('treasurer');
+    const canManageInventory =
+        isSystemAdmin ||
+        roles.includes('head_of_administration') ||
+        roles.includes('staff');
     const isStaffMember = !roles.every((r) => r === 'siswa');
 
     const utamaItems: NavItem[] = [
@@ -283,7 +287,7 @@ export function AppSidebar() {
         },
     ];
 
-    const keuanganSarprasItems: NavItem[] = [
+    const keuanganItems: NavItem[] = [
         ...(canManageFinance
             ? [
                   {
@@ -298,16 +302,17 @@ export function AppSidebar() {
             href: '/finance/bills',
             icon: Receipt,
         },
-        ...(isStaffMember
-            ? [
-                  {
-                      title: 'Inventaris Sarpras',
-                      href: '/inventory/items',
-                      icon: Boxes,
-                  },
-              ]
-            : []),
     ];
+
+    const sarprasItems: NavItem[] = canManageInventory
+        ? [
+              {
+                  title: 'Inventaris Sarpras',
+                  href: '/inventory/items',
+                  icon: Boxes,
+              },
+          ]
+        : [];
 
     const arsipItems: NavItem[] = isStaffMember
         ? [
@@ -408,8 +413,13 @@ export function AppSidebar() {
                     defaultOpen={false}
                 />
                 <NavMain
-                    label="Keuangan & Sarpras"
-                    items={keuanganSarprasItems}
+                    label="Keuangan"
+                    items={keuanganItems}
+                    defaultOpen={false}
+                />
+                <NavMain
+                    label="Sarpras"
+                    items={sarprasItems}
                     defaultOpen={false}
                 />
                 <NavMain

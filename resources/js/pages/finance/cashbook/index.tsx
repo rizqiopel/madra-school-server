@@ -60,7 +60,7 @@ type Props = {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Keuangan & Sarpras', href: '/finance/cashbook' },
+    { title: 'Keuangan', href: '/finance/cashbook' },
     { title: 'Kas & Anggaran', href: '/finance/cashbook' },
 ];
 
