@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\AcademicPeriod;
 use App\Models\AuditLog;
+use App\Models\ClassEnrollment;
 use App\Models\Document;
 use App\Models\IncomingLetter;
 use App\Models\LetterDisposition;
@@ -19,6 +20,7 @@ use App\Models\StudentBill;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAttendance;
+use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Services\FinanceService;
 use App\Services\LanServerService;
@@ -162,6 +164,100 @@ class DashboardController extends Controller
             ];
         }
 
+        $isStudent = $user?->hasRole(UserRole::Siswa) ?? false;
+        $isTeacher = $user?->hasRole(UserRole::Teacher) ?? false;
+        $isLeader = $user?->hasAnyRole([
+            UserRole::SuperAdmin,
+            UserRole::Headmaster,
+            UserRole::Operator,
+            UserRole::HeadOfAdministration,
+        ]) ?? false;
+        $canManageAdministration = $user?->hasAnyRole([
+            UserRole::SuperAdmin,
+            UserRole::Headmaster,
+            UserRole::Operator,
+            UserRole::HeadOfAdministration,
+            UserRole::Staff,
+        ]) ?? false;
+
+        $teacherSummary = null;
+        if ($isTeacher && $user !== null) {
+            $teacherId = (int) ($user->teacher()->value('id') ?? 0);
+            $periodId = (int) ($activePeriod?->id ?? 0);
+
+            $assignments = TeachingAssignment::query()
+                ->where('teacher_id', $teacherId)
+                ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
+                ->get(['class_id', 'subject_id']);
+
+            $teacherClassIds = $assignments->pluck('class_id')->unique()->map(fn ($id): int => (int) $id)->values()->all();
+            $homeroomClass = SchoolClass::query()
+                ->where('wali_kelas_id', $teacherId)
+                ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
+                ->value('nama');
+
+            $teacherSummary = [
+                'classes_count' => count($teacherClassIds),
+                'subjects_count' => $assignments->pluck('subject_id')->unique()->count(),
+                'students_count' => count($teacherClassIds) > 0
+                    ? ClassEnrollment::query()->whereIn('class_id', $teacherClassIds)->distinct()->count('student_id')
+                    : 0,
+                'homeroom_class' => $homeroomClass,
+            ];
+        }
+
+        $studentSummary = null;
+        if ($isStudent && $user !== null) {
+            $student = Student::query()->where('user_id', $user->id)->first();
+            if ($student !== null) {
+                $classId = ClassEnrollment::query()
+                    ->where('student_id', $student->id)
+                    ->when($activePeriod !== null, fn ($q) => $q->where('academic_period_id', $activePeriod->id))
+                    ->orderByDesc('id')
+                    ->value('class_id');
+
+                $attendanceCounts = StudentAttendance::query()
+                    ->where('student_id', $student->id)
+                    ->whereBetween('date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+                    ->selectRaw('status, COUNT(*) as total')
+                    ->groupBy('status')
+                    ->pluck('total', 'status');
+
+                $bills = StudentBill::query()
+                    ->where('student_id', $student->id)
+                    ->whereIn('status', ['unpaid', 'partial']);
+
+                $studentSummary = [
+                    'class_name' => $classId !== null
+                        ? SchoolClass::query()->whereKey($classId)->value('nama')
+                        : null,
+                    'attendance' => [
+                        'hadir' => (int) ($attendanceCounts['hadir'] ?? 0),
+                        'terlambat' => (int) ($attendanceCounts['terlambat'] ?? 0),
+                        'sakit' => (int) ($attendanceCounts['sakit'] ?? 0),
+                        'izin' => (int) ($attendanceCounts['izin'] ?? 0),
+                        'alpa' => (int) ($attendanceCounts['alpa'] ?? 0),
+                    ],
+                    'unpaid_bills_count' => (clone $bills)->count(),
+                    'unpaid_bills_amount' => (int) ((clone $bills)
+                        ->selectRaw('COALESCE(SUM(amount - discount_amount - paid_amount), 0) as total')
+                        ->value('total') ?? 0),
+                ];
+            }
+        }
+
+        $capabilities = [
+            'global_stats' => $isLeader,
+            'master_actions' => $user?->hasAnyRole([
+                UserRole::SuperAdmin,
+                UserRole::Operator,
+                UserRole::HeadOfAdministration,
+            ]) ?? false,
+            'administration' => $canManageAdministration,
+            'attendance_summary' => $user !== null && ! $isStudent,
+            'finance' => $financeSummary !== null,
+        ];
+
         return Inertia::render('dashboard', [
             'school' => $school ? [
                 'nama_sekolah' => $school->nama_sekolah,
@@ -170,6 +266,7 @@ class DashboardController extends Controller
                 'jenjang' => $school->jenjang,
                 'akreditasi' => $school->akreditasi,
                 'timezone' => $school->timezone,
+                'logo_url' => $school->logoUrl(),
             ] : null,
             'activePeriod' => $activePeriod ? [
                 'tahun_ajaran' => $activePeriod->tahun_ajaran,
@@ -177,18 +274,21 @@ class DashboardController extends Controller
                 'tanggal_mulai' => $activePeriod->tanggal_mulai->format('Y-m-d'),
                 'tanggal_selesai' => $activePeriod->tanggal_selesai->format('Y-m-d'),
             ] : null,
-            'stats' => [
+            'stats' => $isLeader ? [
                 'teachers' => Teacher::query()->where('status', 'aktif')->count(),
                 'students' => Student::query()->where('status', 'aktif')->count(),
                 'classes' => $classesCount,
                 'subjects' => Subject::query()->count(),
                 'documents' => Document::query()->count(),
                 'active_users' => User::query()->where('is_active', true)->count(),
-            ],
+            ] : null,
+            'capabilities' => $capabilities,
+            'teacherSummary' => $teacherSummary,
+            'studentSummary' => $studentSummary,
             'lan' => $lanInfo,
             'financeSummary' => $financeSummary,
-            'attendanceToday' => $attendanceToday,
-            'administrationStats' => $administrationStats,
+            'attendanceToday' => $capabilities['attendance_summary'] ? $attendanceToday : null,
+            'administrationStats' => $canManageAdministration ? $administrationStats : null,
             'upcomingAgendas' => $upcomingAgendas,
             'recentActivities' => $recentActivities,
             'status' => $request->session()->get('status'),

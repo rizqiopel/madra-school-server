@@ -42,6 +42,7 @@ type Props = {
         jenjang: string;
         akreditasi: string | null;
         timezone: string;
+        logo_url?: string | null;
     } | null;
     activePeriod: {
         tahun_ajaran: string;
@@ -56,7 +57,32 @@ type Props = {
         subjects: number;
         documents?: number;
         active_users: number;
+    } | null;
+    capabilities: {
+        global_stats: boolean;
+        master_actions: boolean;
+        administration: boolean;
+        attendance_summary: boolean;
+        finance: boolean;
     };
+    teacherSummary?: {
+        classes_count: number;
+        subjects_count: number;
+        students_count: number;
+        homeroom_class: string | null;
+    } | null;
+    studentSummary?: {
+        class_name: string | null;
+        attendance: {
+            hadir: number;
+            terlambat: number;
+            sakit: number;
+            izin: number;
+            alpa: number;
+        };
+        unpaid_bills_count: number;
+        unpaid_bills_amount: number;
+    } | null;
     lan: {
         running: boolean;
         binary_available: boolean;
@@ -102,6 +128,9 @@ export default function Dashboard({
     school,
     activePeriod,
     stats,
+    capabilities,
+    teacherSummary,
+    studentSummary,
     lan,
     financeSummary,
     attendanceToday,
@@ -113,22 +142,31 @@ export default function Dashboard({
     const { auth } = usePage<{ auth: Auth }>().props;
     const roles = auth?.roles ?? (auth?.user?.role ? [auth.user.role] : []);
     const isAdmin = roles.includes('super_admin') || roles.includes('operator');
-    const canManageMaster = isAdmin || roles.includes('head_of_administration');
+    const canManageMaster = capabilities?.master_actions ?? false;
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <Head title="Dashboard" />
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {school?.nama_sekolah ?? 'MADRA School Server'}
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        {school
-                            ? `${school.nsm ? `NSM ${school.nsm} • ` : ''}NPSN ${school.npsn} • Jenjang ${school.jenjang}${school.akreditasi ? ` • Akreditasi ${school.akreditasi}` : ''} • Zona ${school.timezone}`
-                            : 'Ringkasan operasional MADRA — Madrasah Management System.'}
-                    </p>
+                <div className="flex items-start gap-3">
+                    {school?.logo_url && (
+                        <img
+                            src={school.logo_url}
+                            alt={school.nama_sekolah}
+                            className="mt-1 size-12 shrink-0 rounded-md border bg-background object-contain p-1"
+                        />
+                    )}
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            {school?.nama_sekolah ?? 'MADRA School Server'}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            {school
+                                ? `${school.nsm ? `NSM ${school.nsm} • ` : ''}NPSN ${school.npsn} • Jenjang ${school.jenjang}${school.akreditasi ? ` • Akreditasi ${school.akreditasi}` : ''} • Zona ${school.timezone}`
+                                : 'Ringkasan operasional MADRA — Madrasah Management System.'}
+                        </p>
+                    </div>
                 </div>
 
                 {activePeriod ? (
@@ -149,77 +187,181 @@ export default function Dashboard({
                 </div>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Siswa Aktif
-                        </CardTitle>
-                        <GraduationCap className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {stats.students}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Terdaftar di data master
-                        </p>
-                    </CardContent>
-                </Card>
+            {stats && (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">
+                                Siswa Aktif
+                            </CardTitle>
+                            <GraduationCap className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">
+                                {stats.students}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Terdaftar di data master
+                            </p>
+                        </CardContent>
+                    </Card>
 
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Guru &amp; Tendik
-                        </CardTitle>
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {stats.teachers}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Status aktif
-                        </p>
-                    </CardContent>
-                </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">
+                                Guru &amp; Tendik
+                            </CardTitle>
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">
+                                {stats.teachers}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Status aktif
+                            </p>
+                        </CardContent>
+                    </Card>
 
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Kelas / Rombel
-                        </CardTitle>
-                        <School className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {stats.classes}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            {activePeriod
-                                ? `Periode ${activePeriod.tahun_ajaran}`
-                                : 'Total semua periode'}
-                        </p>
-                    </CardContent>
-                </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">
+                                Kelas / Rombel
+                            </CardTitle>
+                            <School className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">
+                                {stats.classes}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                {activePeriod
+                                    ? `Periode ${activePeriod.tahun_ajaran}`
+                                    : 'Total semua periode'}
+                            </p>
+                        </CardContent>
+                    </Card>
 
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">
+                                Mata Pelajaran
+                            </CardTitle>
+                            <BookOpen className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">
+                                {stats.subjects}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                {stats.active_users} akun pengguna aktif
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+
+            {teacherSummary && (
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Mata Pelajaran
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <BookOpen className="h-4 w-4 text-primary" />
+                            Ringkasan Mengajar Saya
                         </CardTitle>
-                        <BookOpen className="h-4 w-4 text-muted-foreground" />
+                        <CardDescription>
+                            Beban mengajar pada periode akademik aktif.
+                        </CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {stats.subjects}
+                    <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Kelas Diampu
+                            </div>
+                            <div className="text-2xl font-bold">
+                                {teacherSummary.classes_count}
+                            </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                            {stats.active_users} akun pengguna aktif
-                        </p>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Mata Pelajaran
+                            </div>
+                            <div className="text-2xl font-bold">
+                                {teacherSummary.subjects_count}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Siswa Terdampak
+                            </div>
+                            <div className="text-2xl font-bold">
+                                {teacherSummary.students_count}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Wali Kelas
+                            </div>
+                            <div className="text-lg font-semibold">
+                                {teacherSummary.homeroom_class ?? '—'}
+                            </div>
+                        </div>
                     </CardContent>
                 </Card>
-            </div>
+            )}
+
+            {studentSummary && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <GraduationCap className="h-4 w-4 text-primary" />
+                            Ringkasan Siswa
+                        </CardTitle>
+                        <CardDescription>
+                            {studentSummary.class_name
+                                ? `Kelas ${studentSummary.class_name} • rekap bulan ini`
+                                : 'Rekap kehadiran dan tagihan bulan ini'}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Hadir
+                            </div>
+                            <div className="text-2xl font-bold text-emerald-600">
+                                {studentSummary.attendance.hadir}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Terlambat
+                            </div>
+                            <div className="text-2xl font-bold text-amber-600">
+                                {studentSummary.attendance.terlambat}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Tagihan Belum Lunas
+                            </div>
+                            <div className="text-2xl font-bold">
+                                {studentSummary.unpaid_bills_count}
+                            </div>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <div className="text-xs text-muted-foreground">
+                                Sisa Tagihan
+                            </div>
+                            <div className="text-lg font-bold text-amber-600">
+                                {new Intl.NumberFormat('id-ID', {
+                                    style: 'currency',
+                                    currency: 'IDR',
+                                    maximumFractionDigits: 0,
+                                }).format(studentSummary.unpaid_bills_amount)}
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-2">
                 {canManageMaster && (
