@@ -122,6 +122,21 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
   - Halaman Scanner Presensi (`/attendance/scanner`) menyediakan dua jalur input sekaligus: kamera browser (`@zxing/browser`) dan input keyboard auto-focus untuk USB QR/Barcode Scanner atau input NISM/NISN/NIP manual, lengkap dengan cooldown anti-double-scan dan deteksi otomatis hari libur.
 - **Alasan:** Browser modern membatasi akses kamera pada alamat IP LAN HTTP non-HTTPS; menyediakan jalur USB scanner & input manual berdampingan menjamin presensi gerbang/kelas tetap 100% berjalan di semua perangkat sekolah offline.
 
+## ADR-015: Scope Data Guru Terpusat (`TeacherScopeService`) & Dashboard Berbasis Kapabilitas
+- **Tanggal:** 2026-12-13
+- **Status:** Disetujui
+- **Keputusan:**
+  - Pembatasan data guru tidak ditulis ulang di tiap controller, melainkan dipusatkan di `App\Services\TeacherScopeService` (cache per request) dengan bypass penuh untuk `super_admin`, `headmaster`, `operator`, dan `head_of_administration`; role lain (guru) dibatasi ke pasangan kelas–mapel dari `teaching_assignments` ditambah kelas yang ia menjadi wali kelas (`classes.wali_kelas_id`).
+  - Controller akademik (nilai, rapor, jadwal, rekap presensi, LMS materi/tugas, bank soal) memakai service tersebut baik untuk memfilter daftar pilihan maupun memvalidasi aksi tulis; permintaan ID di luar scope di-reset ke pilihan pertama yang sah, bukan ditolak 500.
+  - Dashboard mengirim `capabilities` eksplisit (`global_stats`, `master_actions`, `administration`, `attendance_summary`, `finance`) plus `stats` yang bernilai `null` untuk non-pimpinan, serta `teacherSummary`/`studentSummary` sesuai peran; frontend tidak lagi menebak hak dari daftar role mentah.
+- **Alasan:** Satu sumber kebenaran mencegah scope yang tidak konsisten antar modul, menjaga query tetap ringkas (satu query daftar ID per request), dan membuat UI mengikuti hak akses backend secara deklaratif.
+
+## ADR-016: Proteksi `super_admin` Aktif Terakhir
+- **Tanggal:** 2026-12-13
+- **Status:** Disetujui
+- **Keputusan:** `App\Services\UserRoleGuardService` menolak perubahan yang menghapus role `super_admin` atau menonaktifkan akun bila pengguna tersebut adalah satu-satunya `super_admin` aktif. Penolakan dikembalikan sebagai redirect dengan pesan `error` (pola yang sudah dipakai `UserManagementController`), bukan 422, agar konsisten dengan validasi lain di halaman pengguna.
+- **Alasan:** Sistem local-first tidak memiliki jalur pemulihan admin via email/CLI; kehilangan super admin aktif berarti aplikasi terkunci permanen. Penjagaan di satu service memudahkan pengujian dan mencegah logika tersebar.
+
 ---
 
 ### Template ADR Baru

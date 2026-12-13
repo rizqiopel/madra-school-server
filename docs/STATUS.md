@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-12  
+**Terakhir diperbarui:** 2026-12-13  
 **Fase Aktif:** Seluruh Roadmap Fase 1–5 Selesai — Siap Uji Integrasi LAN & Build Rilis Desktop (`.exe`)  
-**Plan Terakhir Selesai:** [14-perbaikan-review-asisten-ai.md](./plans/14-perbaikan-review-asisten-ai.md) *(Status: Selesai)*
+**Plan Terakhir Selesai:** [15-hardening-rbac-scope-dashboard.md](./plans/15-hardening-rbac-scope-dashboard.md) *(Status: Selesai — 7/8 task; Task 3 penegakan `permissions` ditunda)*
 
 ---
 
@@ -64,14 +64,24 @@
 ### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi) (Plan 13 — Selesai)
 - [x] Pengaturan Provider AI Pluggable (`/system/ai`: Ollama/LM Studio lokal & Cloud BYOK OpenAI/Gemini/OpenRouter/Groq) dengan default nonaktif (100% offline-first), API key terenkripsi, dan tombol Tes Koneksi
 - [x] Asisten Data & Produktivitas (`/ai/assistant`) berbasis 6 Curated Read-Only Tools RBAC-aware + Redaksi PII Otomatis (NIK, NISM/NIP, NISN, HP, email) + Human-in-the-Loop + Audit Log
-- [x] Hardening Asisten AI (Plan 14 — Selesai): penyelarasan matriks RBAC tool dengan route modul (arsip, kehadiran, surat, agenda `leaders_only`), batas waktu total (deadline) per pesan AI + paksa jawaban teks di iterasi terakhir, redaksi PII pada riwayat `assistant` & format nomor HP/NISM/NISN, deteksi endpoint lokal aman (termasuk `[::1]`) — 101/101 test lulus (683 assertions), Pint & PHPStan 0 error
+- [x] Hardening Asisten AI (Plan 14 - Selesai): penyelarasan matriks RBAC tool dengan route modul (arsip, kehadiran, surat, agenda `leaders_only`), batas waktu total (deadline) per pesan AI + paksa jawaban teks di iterasi terakhir, redaksi PII pada riwayat `assistant` & format nomor HP/NISM/NISN, deteksi endpoint lokal aman (termasuk `[::1]`) - 101/101 test lulus (683 assertions), Pint & PHPStan 0 error
+
+### Hardening Pasca Fase 5 (Plan 15 - Selesai, 7/8 task)
+- [x] Scope data guru (`TeacherScopeService`): penilaian, rapor/catatan wali kelas, jadwal (index + cetak), rekap presensi (index + ekspor), materi/tugas LMS, dan bank soal dibatasi ke kelas & mapel yang diampu (ditambah kelas wali kelas); role `super_admin`/`headmaster`/`operator`/`head_of_administration` tetap bypass. Guru tanpa penugasan melihat banner arahan ke menu Tugas Mengajar
+- [x] Proteksi `super_admin` aktif terakhir (`UserRoleGuardService`): penurunan role & penonaktifan akun ditolak bila tidak ada super admin aktif lain
+- [x] Dashboard per role: `stats` global hanya untuk pimpinan/admin, kartu `teacherSummary` (kelas/mapel/siswa/wali kelas) untuk guru, dan `studentSummary` (kehadiran bulan ini + tagihan) untuk siswa
+- [x] Sidebar dipecah menjadi grup **Keuangan** dan **Sarpras** dengan gating terpisah (inventaris tidak lagi tampil untuk guru/siswa)
+- [x] Logo madrasah tampil di header dashboard, `apple-touch-icon` tunggal, dan `logoUrl()` memakai cache-buster
+- [~] Penegakan tabel `permissions` (middleware/Gate) **ditunda** atas permintaan user; `User::hasPermission()` sudah ada dan teruji, siap dipakai pada plan lanjutan
+- Verifikasi Plan 15: `vendor/bin/pint --test` lulus, `php artisan test` 111/111 (772 assertions), `npm run types:check` & `npm run build` lulus; `npm run check` masih menyisakan 27 berkas lama belum terformat (pre-existing)
 
 ---
 
 ## Next Step (Langkah Berikutnya)
 
-1. Uji end-to-end seluruh modul Fase 1–5 di server lokal / jaringan LAN (termasuk skenario FrankenPHP, Presensi QR, CBT, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional).
-2. Jalankan build rilis Windows Desktop Installer (`php artisan native:build win`) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
+1. Uji end-to-end seluruh modul Fase 1-5 di server lokal / jaringan LAN (termasuk skenario FrankenPHP, Presensi QR, CBT, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional).
+2. Uji khusus RBAC Plan 15: login sebagai guru dengan penugasan terbatas, guru tanpa penugasan, wali kelas, siswa, dan operator — pastikan daftar kelas/mapel, akses rapor, rekap presensi, LMS/bank soal, serta kartu dashboard sesuai hak.
+3. Jalankan build rilis Windows Desktop Installer (`php artisan native:build win`) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
 
 ## Blocker / Catatan
 
