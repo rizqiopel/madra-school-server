@@ -65,7 +65,7 @@ _Manage Smarter. Educate Better._
 
 **Prasyarat:**
 
-- PHP `>= 8.3` (dengan ekstensi `pdo_sqlite`, `zip`, `gd`, `mbstring`, `fileinfo`)
+- PHP `>= 8.4` (dengan ekstensi `pdo_sqlite`, `zip`, `gd`, `mbstring`, `fileinfo`)
 - Composer `2.x`
 - Node.js `>= 22` & npm
 
