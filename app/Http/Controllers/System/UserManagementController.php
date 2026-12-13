@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Services\UserRoleGuardService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,10 @@ use Inertia\Response;
 
 class UserManagementController extends Controller
 {
+    public function __construct(
+        private readonly UserRoleGuardService $roleGuard,
+    ) {}
+
     public function index(Request $request): Response
     {
         $users = User::query()
@@ -132,6 +137,12 @@ class UserManagementController extends Controller
             return redirect()
                 ->route('system.users.index')
                 ->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        if ($this->roleGuard->wouldRemoveLastSuperAdmin($user, $validated['roles'], (bool) $validated['is_active'])) {
+            return redirect()
+                ->route('system.users.index')
+                ->with('error', 'Tidak dapat menurunkan atau menonaktifkan super admin aktif terakhir. Tambahkan super admin lain terlebih dahulu.');
         }
 
         DB::transaction(function () use ($user, $validated): void {

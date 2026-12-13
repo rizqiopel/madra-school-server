@@ -47,4 +47,54 @@ class UserManagementTest extends TestCase
 
         $this->actingAs($teacher)->get(route('system.users.index'))->assertForbidden();
     }
+
+    public function test_last_active_super_admin_cannot_be_demoted_or_deactivated(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('system.users.update', $admin), [
+                'name' => $admin->name,
+                'username' => $admin->username,
+                'email' => $admin->email,
+                'roles' => [UserRole::Teacher->value],
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('system.users.index'))
+            ->assertSessionHas('error');
+
+        $this->assertTrue($admin->refresh()->hasRole(UserRole::SuperAdmin));
+
+        $this->actingAs($admin)
+            ->put(route('system.users.update', $admin), [
+                'name' => $admin->name,
+                'username' => $admin->username,
+                'email' => $admin->email,
+                'roles' => [UserRole::SuperAdmin->value],
+                'is_active' => false,
+            ])
+            ->assertRedirect(route('system.users.index'))
+            ->assertSessionHas('error');
+
+        $this->assertTrue($admin->refresh()->is_active);
+    }
+
+    public function test_super_admin_can_be_demoted_when_another_active_super_admin_exists(): void
+    {
+        $first = User::factory()->superAdmin()->create();
+        $second = User::factory()->superAdmin()->create();
+
+        $this->actingAs($second)
+            ->put(route('system.users.update', $first), [
+                'name' => $first->name,
+                'username' => $first->username,
+                'email' => $first->email,
+                'roles' => [UserRole::Teacher->value],
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('system.users.index'))
+            ->assertSessionHas('status');
+
+        $this->assertFalse($first->refresh()->hasRole(UserRole::SuperAdmin));
+    }
 }
