@@ -1,0 +1,51 @@
+name: Laporan Bug
+description: Laporkan error, tampilan rusak, atau perilaku tidak sesuai pada MADRA.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Terima kasih telah melaporkan bug! Mohon isi informasi berikut agar kami bisa mereproduksi dan memperbaikinya lebih cepat.
+  - type: input
+    id: version
+    attributes:
+      label: Versi MADRA / Commit
+      description: Contoh v0.1.0-beta.1 atau jalankan dari source branch main
+      placeholder: "v0.1.0-beta.1 / source main"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Lingkungan Jalankan
+      options:
+        - Installer Windows (.exe)
+        - Akses Browser HP/Laptop via Wi-Fi LAN
+        - Development dari Source (Windows)
+        - Development dari Source (Linux/macOS)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi Bug
+      description: Jelaskan secara singkat apa yang terjadi dan apa yang seharusnya terjadi.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Reproduksi
+      description: Tuliskan langkah-langkah untuk memunculkan bug ini.
+      placeholder: |
+        1. Login sebagai ...
+        2. Buka menu '...'
+        3. Klik '...'
+        4. Muncul error ...
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshot / Log Error (Opsional)
+      description: Tempel screenshot atau pesan error jika ada (pastikan tidak memuat data sensitif/NIK siswa).

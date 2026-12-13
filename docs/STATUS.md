@@ -3,8 +3,8 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-13  
-**Fase Aktif:** Seluruh Roadmap Fase 1–5 Selesai — Siap Uji Integrasi LAN & Build Rilis Desktop (`.exe`)  
-**Plan Terakhir Selesai:** [15-hardening-rbac-scope-dashboard.md](./plans/15-hardening-rbac-scope-dashboard.md) *(Status: Selesai — 7/8 task; Task 3 penegakan `permissions` ditunda)*
+**Fase Aktif:** Publikasi GitHub (`rizqiopel/madra-school-server`) Selesai — Siap Uji Integrasi LAN & Rilis Installer `.exe`  
+**Plan Aktif:** [16-github-repo-dan-distribusi.md](./plans/16-github-repo-dan-distribusi.md) _(Task 1–4 & 6 selesai; Task 5 screenshot/demo & Task 7 rilis `.exe` menyusul setelah uji LAN)_
 
 ---
 
@@ -21,24 +21,26 @@
 ## Roadmap Checklist
 
 ### Fase 1 — MVP Core & Fondasi Server (Minggu 1–4)
+
 - [x] **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP**
-  - [x] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
-  - [x] Konfigurasi SQLite WAL Mode (`config/database.php` & `AppServiceProvider`) + `DatabaseBackupService` (45/45 test lulus)
-  - [x] Setup NativePHP Desktop v2.6.0 & auto-migrate (`php artisan migrate --force`) + auto-backup saat startup
-  - [x] Setup System Tray (`MenuBar`) agar server tetap aktif di background (`OpenMainWindowRequested` + `Menu::quit`)
+    - [x] Setup Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui
+    - [x] Konfigurasi SQLite WAL Mode (`config/database.php` & `AppServiceProvider`) + `DatabaseBackupService` (45/45 test lulus)
+    - [x] Setup NativePHP Desktop v2.6.0 & auto-migrate (`php artisan migrate --force`) + auto-backup saat startup
+    - [x] Setup System Tray (`MenuBar`) agar server tetap aktif di background (`OpenMainWindowRequested` + `Menu::quit`)
 - [x] **Minggu 2 — Setup Wizard, Auth & Panel Server LAN**
-  - [x] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama) & `EnsureSchoolConfigured` middleware
-  - [x] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
-  - [x] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (`/system/server`: deteksi IP LAN, QR Code SVG offline, Start/Stop, ubah port, panduan Firewall)
+    - [x] First-Run Setup Wizard (Profil Sekolah + Super Admin pertama) & `EnsureSchoolConfigured` middleware
+    - [x] Konfigurasi Laravel Fortify mode offline (login via `username`) & RBAC (`admin`, `kepala_sekolah`, `guru`, `staf_tu`, `siswa`)
+    - [x] Integrasi sidecar FrankenPHP (`0.0.0.0:3001`) + halaman Panel Server (`/system/server`: deteksi IP LAN, QR Code SVG offline, Start/Stop, ubah port, panduan Firewall)
 - [x] **Minggu 3 — Data Master & Impor/Ekspor Excel**
-  - [x] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments` dengan TanStack Table v8 + React Hook Form + Zod + Provisioning Akun Offline
-  - [x] Impor/Ekspor Excel (`.xlsx` via `openspout/openspout` v5) lengkap dengan template, pratinjau & validasi error per baris
+    - [x] CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan `class_enrollments` dengan TanStack Table v8 + React Hook Form + Zod + Provisioning Akun Offline
+    - [x] Impor/Ekspor Excel (`.xlsx` via `openspout/openspout` v5) lengkap dengan template, pratinjau & validasi error per baris
 - [x] **Minggu 4 — Backup/Restore, Dashboard Sekolah, Uji LAN & Kesiapan Build `.exe`**
-  - [x] Backup & Restore `.sqlite` + folder `uploads/` (`.zip`) via `Native\Desktop\Dialog` & browser fallback (`/system/backups`)
-  - [x] Dashboard Ringkasan Sekolah (`/dashboard`) dengan data nyata & aksi cepat sesuai role
-  - [x] Checklist uji LAN simultan & build Windows `.exe` ([TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md)) — build pertama berhasil (`nativephp/electron/dist/MADRA School Server-0.1.0-setup.exe`, 143.87 MB)
+    - [x] Backup & Restore `.sqlite` + folder `uploads/` (`.zip`) via `Native\Desktop\Dialog` & browser fallback (`/system/backups`)
+    - [x] Dashboard Ringkasan Sekolah (`/dashboard`) dengan data nyata & aksi cepat sesuai role
+    - [x] Checklist uji LAN simultan & build Windows `.exe` ([TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md)) — build pertama berhasil (`nativephp/electron/dist/MADRA School Server-0.1.0-setup.exe`, 143.87 MB)
 
 ### Fase 1B — Penyelarasan & Pengayaan MVP MADRA (Plan 05 — Selesai)
+
 - [x] Identitas Madrasah lengkap (NSM 12 digit, alamat terstruktur, kepala madrasah, logo, halaman edit `/master/institution`)
 - [x] Multi-Role RBAC 8 role madrasah (`user_roles` M:N) & Manajemen Pengguna (`/system/users`)
 - [x] Data Siswa lengkap (NISM 18 digit otomatis & manual, NIK terproteksi, TTL & deteksi umur otomatis, Orang Tua/Wali, soft delete, Detail Siswa)
@@ -48,40 +50,45 @@
 - [x] Penyempurnaan UX Madrasah & White-Label Branding (Plan 07): Landing Page pra-setup, logo madrasah menggantikan branding MADRA (sidebar, login, favicon, setup upload), jenjang khusus madrasah (`RA`/`MI`/`MTs`/`MA`/`MAK`), integrasi Kepala Madrasah & Pengguna/Peran dengan Data Guru, tingkat kelas dinamis per jenjang, Ekspor/Impor Excel & preset kurikulum Mata Pelajaran Kemenag (KMA 450/2024 & 1503/2025), status Lulus/Mutasi siswa (+ lulus massal per rombel) & Pensiun/Mutasi guru, serta sidebar dikelompokkan per modul (69/69 test lulus)
 
 ### Fase 2 — Administrasi & Persuratan TU (Plan 08 — Selesai)
+
 - [x] Surat Masuk (`incoming_letters`), Disposisi Kepala Madrasah (`letter_dispositions` + cetak Lembar Disposisi), Surat Keluar (`outgoing_letters` dengan penomoran otomatis Kemenag + 6 template bawaan + Kop Surat Dinamis Negeri/Swasta + PDF offline DomPDF + QR verifikasi + 1-klik simpan ke Arsip Digital)
 - [x] Layanan Surat (`letter_requests`: penerbitan cepat TU & pengajuan mandiri Siswa/Guru via LAN) & Agenda Kegiatan Madrasah (`school_agendas` bervisibilitas role + ringkasan di Dashboard) — 78/78 test lulus, PHPStan 0 error pada modul Fase 2, `tsc --noEmit` & `npm run build` bersih
 
 ### Fase 3 — Akademik, Presensi QR, CBT & Kepegawaian
+
 - [x] **Fase 3A (Plan 09 — Selesai):** Pembagian Tugas Mengajar (JTM), Jadwal Pelajaran anti-bentrok + cetak, Pengaturan Jam Masuk/Telat & Hari Libur, Generator Kartu QR Massal offline, Scanner Presensi QR (`@zxing/browser` + USB Scanner/manual), Presensi Harian Siswa/GTK, dan Rekap Kehadiran Bulanan + Ekspor Excel (`.xlsx`)
 - [x] **Fase 3B (Plan 10 — Selesai):** Bank Soal (PG/Benar-Salah/Esai + impor Excel `.xlsx`), Ujian CBT (token, acak soal/opsi, timer, auto-save, anti-contek deteksi pindah tab, koreksi otomatis & Esai, ekspor `.xlsx`), dan LMS Ringan (Materi Pembelajaran & Tugas/Pengumpulan/Penilaian Siswa)
 - [x] **Fase 3C (Plan 11 — Selesai):** Penilaian Akademik (bobot Formatif/STS/SAS, predikat KKM otomatis, tarik rata-rata CBT/LMS), Catatan Wali Kelas & Cetak Rapor PDF offline berkop madrasah + rekap absensi, Kenaikan Kelas Massal antar periode, dan Cuti/Izin/Dinas Luar GTK + sinkronisasi otomatis presensi GTK (87/87 test lulus)
 
 ### Fase 4 — Keuangan BOS/SPP, Inventaris Sarpras & Akses Internet (Plan 12 — Selesai)
+
 - [x] Keuangan Madrasah: Buku Kas Umum multi sumber dana (BOS/Komite/Operasional) + bukti kuitansi privat + ekspor `.xlsx`; Tagihan & Pembayaran SPP/iuran siswa + generate massal per kelas + cicilan/lunas + auto-sinkron kas + cetak Kuitansi PDF offline A5 berkop madrasah (`dompdf/dompdf`) + ringkasan kas di Dashboard
 - [x] Inventaris Sarpras: Lokasi/ruangan, daftar barang & kondisi, peminjaman/pengembalian, dan log pemeliharaan (`/inventory/items`)
 - [x] Integrasi opsional sidecar `cloudflared` (Cloudflare Tunnel: mode Quick Tunnel & Named Tunnel Token) di Panel Server (`/system/server`) — 92/92 test lulus (618 assertions), PHPStan 0 error, `vp check`, `tsc --noEmit` & `npm run build` bersih
 
 ### Fase 5 — Asisten AI Opsional (Add-on Terintegrasi) (Plan 13 — Selesai)
+
 - [x] Pengaturan Provider AI Pluggable (`/system/ai`: Ollama/LM Studio lokal & Cloud BYOK OpenAI/Gemini/OpenRouter/Groq) dengan default nonaktif (100% offline-first), API key terenkripsi, dan tombol Tes Koneksi
 - [x] Asisten Data & Produktivitas (`/ai/assistant`) berbasis 6 Curated Read-Only Tools RBAC-aware + Redaksi PII Otomatis (NIK, NISM/NIP, NISN, HP, email) + Human-in-the-Loop + Audit Log
 - [x] Hardening Asisten AI (Plan 14 - Selesai): penyelarasan matriks RBAC tool dengan route modul (arsip, kehadiran, surat, agenda `leaders_only`), batas waktu total (deadline) per pesan AI + paksa jawaban teks di iterasi terakhir, redaksi PII pada riwayat `assistant` & format nomor HP/NISM/NISN, deteksi endpoint lokal aman (termasuk `[::1]`) - 101/101 test lulus (683 assertions), Pint & PHPStan 0 error
 
 ### Hardening Pasca Fase 5 (Plan 15 - Selesai, 7/8 task)
+
 - [x] Scope data guru (`TeacherScopeService`): penilaian, rapor/catatan wali kelas, jadwal (index + cetak), rekap presensi (index + ekspor), materi/tugas LMS, dan bank soal dibatasi ke kelas & mapel yang diampu (ditambah kelas wali kelas); role `super_admin`/`headmaster`/`operator`/`head_of_administration` tetap bypass. Guru tanpa penugasan melihat banner arahan ke menu Tugas Mengajar
 - [x] Proteksi `super_admin` aktif terakhir (`UserRoleGuardService`): penurunan role & penonaktifan akun ditolak bila tidak ada super admin aktif lain
 - [x] Dashboard per role: `stats` global hanya untuk pimpinan/admin, kartu `teacherSummary` (kelas/mapel/siswa/wali kelas) untuk guru, dan `studentSummary` (kehadiran bulan ini + tagihan) untuk siswa
 - [x] Sidebar dipecah menjadi grup **Keuangan** dan **Sarpras** dengan gating terpisah (inventaris tidak lagi tampil untuk guru/siswa)
 - [x] Logo madrasah tampil di header dashboard, `apple-touch-icon` tunggal, dan `logoUrl()` memakai cache-buster
 - [~] Penegakan tabel `permissions` (middleware/Gate) **ditunda** atas permintaan user; `User::hasPermission()` sudah ada dan teruji, siap dipakai pada plan lanjutan
-- Verifikasi Plan 15: `vendor/bin/pint --test` lulus, `php artisan test` 111/111 (772 assertions), `npm run types:check` & `npm run build` lulus; `npm run check` masih menyisakan 27 berkas lama belum terformat (pre-existing)
+- Verifikasi Plan 16 (Publikasi GitHub): `composer ci:check` lulus 100% (`vp check` 137 file bersih, `tsc --noEmit` bersih, `pint` lulus, `phpstan` level 7 0 error, `phpunit` 111/111 — 772 assertions). Repository publik `https://github.com/rizqiopel/madra-school-server` (MIT) telah dibuat lengkap dengan `README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, dan template GitHub Issues.
 
 ---
 
 ## Next Step (Langkah Berikutnya)
 
-1. Uji end-to-end seluruh modul Fase 1-5 di server lokal / jaringan LAN (termasuk skenario FrankenPHP, Presensi QR, CBT, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional).
-2. Uji khusus RBAC Plan 15: login sebagai guru dengan penugasan terbatas, guru tanpa penugasan, wali kelas, siswa, dan operator — pastikan daftar kelas/mapel, akses rapor, rekap presensi, LMS/bank soal, serta kartu dashboard sesuai hak.
-3. Jalankan build rilis Windows Desktop Installer (`php artisan native:build win`) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
+1. Uji end-to-end seluruh modul Fase 1-5 di server lokal / jaringan LAN (termasuk skenario FrankenPHP, Presensi QR, CBT, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional) serta skenario RBAC Plan 15.
+2. Opsional: tambahkan screenshot tampilan kunci ke `docs/screenshots/` dan pasang Social Preview banner (1280×640) di pengaturan GitHub repo untuk posting media sosial.
+3. Jalankan build rilis Windows Desktop Installer (`php artisan native:build win`) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md) dan unggah ke GitHub Releases (`v0.1.0-beta.1`) bersama `SHA256SUMS.txt`.
 
 ## Blocker / Catatan
 

@@ -9,12 +9,13 @@
 
 ## 1. Ringkasan Eksekutif
 
-Dokumen ini merupakan cetak biru (*blueprint*) pengembangan dari nol untuk sistem **All-in-One School Server & LMS** berbasis **Local-First Desktop Architecture**. Sistem di-install pada satu komputer/laptop server sekolah sebagai aplikasi desktop (`.exe`), dapat dioperasikan langsung oleh admin di PC tersebut, sekaligus melayani akses simultan dari perangkat guru dan siswa (HP/laptop) melalui jaringan Wi-Fi LAN sekolah tanpa ketergantungan internet.
+Dokumen ini merupakan cetak biru (_blueprint_) pengembangan dari nol untuk sistem **All-in-One School Server & LMS** berbasis **Local-First Desktop Architecture**. Sistem di-install pada satu komputer/laptop server sekolah sebagai aplikasi desktop (`.exe`), dapat dioperasikan langsung oleh admin di PC tersebut, sekaligus melayani akses simultan dari perangkat guru dan siswa (HP/laptop) melalui jaringan Wi-Fi LAN sekolah tanpa ketergantungan internet.
 
 ### Tujuan Utama
+
 - **Instalasi Mudah:** Satu installer desktop (`.exe`) tanpa perlu setup XAMPP/Laragon manual oleh operator sekolah.
 - **Offline-First & Multi-User LAN:** Tetap berjalan cepat tanpa internet di jaringan Wi-Fi lokal sekolah.
-- **Siap Online (Opsional):** Dapat diekspos ke internet kapan saja via *Cloudflare Tunnel* (`cloudflared`) tanpa IP publik atau konfigurasi router.
+- **Siap Online (Opsional):** Dapat diekspos ke internet kapan saja via _Cloudflare Tunnel_ (`cloudflared`) tanpa IP publik atau konfigurasi router.
 - **Arsitektur Modern & Terstruktur:** Dibangun dari awal dengan **Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4** sehingga ringan, bersih, dan mudah dikembangkan bertahap.
 
 ---
@@ -22,19 +23,21 @@ Dokumen ini merupakan cetak biru (*blueprint*) pengembangan dari nol untuk siste
 ## 2. Tech Stack & Dependensi Utama
 
 ### 2.1 Komponen Inti Sistem
-| Lapisan | Teknologi | Peran |
-|---|---|---|
-| **Desktop Wrapper** | NativePHP (Desktop / Electron) | Membungkus Laravel + PHP + SQLite menjadi aplikasi desktop `.exe` dengan System Tray (`MenuBar`) dan native file dialog. |
-| **Backend Framework** | Laravel 13 + Laravel Fortify | Routing, logika bisnis, ORM Eloquent, autentikasi, dan manajemen sesi. |
-| **Frontend Bridge & UI** | Inertia.js + React 19 + TypeScript | SPA modern dengan server-side routing tanpa perlu menulis REST API terpisah untuk UI utama. |
-| **Styling & Komponen** | Tailwind CSS v4 (OKLCh) + shadcn/ui (Radix UI) | UI konsisten, aksesibel, responsif (mobile-first untuk HP siswa/guru), dengan dukungan tema terang/gelap. |
-| **Tabel, Form & Chart** | TanStack Table, React Hook Form + Zod, Recharts | Tabel data (sort/filter/export), validasi form type-safe, dan grafik analitik sekolah. |
-| **Navigasi & UX** | Command Palette (`Cmd+K`), i18n, Theme Customizer | Pencarian cepat antar halaman, dukungan multi-bahasa (default Indonesia), dan pengaturan tampilan. |
-| **Database** | SQLite (`WAL Mode`) | Embedded database tanpa server terpisah, cepat untuk baca/tulis bersamaan di LAN. |
-| **LAN HTTP Server** | FrankenPHP (binary) | Server HTTP multi-threaded pada `0.0.0.0:3001` agar puluhan–ratusan perangkat LAN dapat mengakses aplikasi secara paralel. |
-| **Tunneling (Opsional)** | `cloudflared` (Cloudflare Tunnel) | Akses jarak jauh/internet tanpa IP publik. |
+
+| Lapisan                  | Teknologi                                         | Peran                                                                                                                      |
+| ------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Desktop Wrapper**      | NativePHP (Desktop / Electron)                    | Membungkus Laravel + PHP + SQLite menjadi aplikasi desktop `.exe` dengan System Tray (`MenuBar`) dan native file dialog.   |
+| **Backend Framework**    | Laravel 13 + Laravel Fortify                      | Routing, logika bisnis, ORM Eloquent, autentikasi, dan manajemen sesi.                                                     |
+| **Frontend Bridge & UI** | Inertia.js + React 19 + TypeScript                | SPA modern dengan server-side routing tanpa perlu menulis REST API terpisah untuk UI utama.                                |
+| **Styling & Komponen**   | Tailwind CSS v4 (OKLCh) + shadcn/ui (Radix UI)    | UI konsisten, aksesibel, responsif (mobile-first untuk HP siswa/guru), dengan dukungan tema terang/gelap.                  |
+| **Tabel, Form & Chart**  | TanStack Table, React Hook Form + Zod, Recharts   | Tabel data (sort/filter/export), validasi form type-safe, dan grafik analitik sekolah.                                     |
+| **Navigasi & UX**        | Command Palette (`Cmd+K`), i18n, Theme Customizer | Pencarian cepat antar halaman, dukungan multi-bahasa (default Indonesia), dan pengaturan tampilan.                         |
+| **Database**             | SQLite (`WAL Mode`)                               | Embedded database tanpa server terpisah, cepat untuk baca/tulis bersamaan di LAN.                                          |
+| **LAN HTTP Server**      | FrankenPHP (binary)                               | Server HTTP multi-threaded pada `0.0.0.0:3001` agar puluhan–ratusan perangkat LAN dapat mengakses aplikasi secara paralel. |
+| **Tunneling (Opsional)** | `cloudflared` (Cloudflare Tunnel)                 | Akses jarak jauh/internet tanpa IP publik.                                                                                 |
 
 ### 2.2 Package Khusus Domain Sekolah
+
 - **Impor/Ekspor Excel:** `openspout/openspout` atau `maatwebsite/excel` (impor data siswa, guru, nilai, soal CBT).
 - **QR Code & Barcode:** `chillerlan/php-qrcode` (generate kartu siswa/URL server) dan `@zxing/browser` (scan kamera di browser HP untuk presensi).
 - **Cetak Dokumen/Rapor:** `barryvdh/laravel-dompdf` atau cetak langsung via CSS `@media print`.
@@ -83,7 +86,7 @@ flowchart TB
     CORE --> FILES
 ```
 
-> **Catatan Konkurensi:** Hindari menggunakan `php artisan serve` untuk server LAN karena bersifat *single-threaded* (request akan saling antre/macet saat diakses banyak siswa). Gunakan **FrankenPHP** agar request paralel berjalan lancar.
+> **Catatan Konkurensi:** Hindari menggunakan `php artisan serve` untuk server LAN karena bersifat _single-threaded_ (request akan saling antre/macet saat diakses banyak siswa). Gunakan **FrankenPHP** agar request paralel berjalan lancar.
 
 ---
 
@@ -132,7 +135,9 @@ school-server/
 ## 5. Desain Database Inti (MVP Fase 1)
 
 ### 5.1 Konfigurasi Wajib SQLite (`AppServiceProvider`)
+
 Setiap koneksi SQLite wajib menjalankan pragma berikut saat aplikasi boot:
+
 ```sql
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
@@ -141,67 +146,73 @@ PRAGMA synchronous = NORMAL;
 ```
 
 ### 5.2 Tabel Inti Fase 1
-| Tabel | Kolom Utama | Fungsi |
-|---|---|---|
-| `school_profiles` | `id`, `nama_sekolah`, `npsn` (UNIQUE), `jenjang`, `akreditasi`, `alamat`, `telepon`, `logo_path` | Data identitas sekolah (diisi saat First-Run Wizard). |
-| `academic_periods` | `id`, `tahun_ajaran`, `semester`, `tanggal_mulai`, `tanggal_selesai`, `is_active` | Periode akademik aktif (mis. `2026/2027 - Ganjil`). |
-| `users` | `id`, `username` (UNIQUE), `name`, `email` (nullable), `password`, `role`, `is_active` | Akun login semua pengguna. |
-| `roles` & `permissions` | `id`, `name`, `guard_name`, pivot `role_has_permissions` | Kontrol akses granular (RBAC). |
-| `teachers` | `id`, `user_id` (FK), `nip`, `nuptk`, `nama`, `telepon`, `foto_path`, `status` | Master data guru/tendik. |
-| `students` | `id`, `user_id` (FK), `nisn` (UNIQUE), `nis`, `nama`, `jenis_kelamin`, `foto_path`, `status` | Master data siswa. |
-| `classes` | `id`, `academic_period_id` (FK), `nama`, `tingkat`, `jurusan`, `wali_kelas_id` (FK) | Rombongan belajar per periode. |
-| `class_enrollments` | `id`, `student_id` (FK), `class_id` (FK), `academic_period_id` (FK) | Relasi histori siswa di kelas (memudahkan kenaikan kelas di Fase 3). |
-| `subjects` | `id`, `kode` (UNIQUE), `nama`, `kelompok`, `kkm` | Master mata pelajaran. |
-| `system_settings` | `key` (PK), `value` | Pengaturan port LAN, mode tunnel, dan preferensi server. |
+
+| Tabel                   | Kolom Utama                                                                                      | Fungsi                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `school_profiles`       | `id`, `nama_sekolah`, `npsn` (UNIQUE), `jenjang`, `akreditasi`, `alamat`, `telepon`, `logo_path` | Data identitas sekolah (diisi saat First-Run Wizard).                |
+| `academic_periods`      | `id`, `tahun_ajaran`, `semester`, `tanggal_mulai`, `tanggal_selesai`, `is_active`                | Periode akademik aktif (mis. `2026/2027 - Ganjil`).                  |
+| `users`                 | `id`, `username` (UNIQUE), `name`, `email` (nullable), `password`, `role`, `is_active`           | Akun login semua pengguna.                                           |
+| `roles` & `permissions` | `id`, `name`, `guard_name`, pivot `role_has_permissions`                                         | Kontrol akses granular (RBAC).                                       |
+| `teachers`              | `id`, `user_id` (FK), `nip`, `nuptk`, `nama`, `telepon`, `foto_path`, `status`                   | Master data guru/tendik.                                             |
+| `students`              | `id`, `user_id` (FK), `nisn` (UNIQUE), `nis`, `nama`, `jenis_kelamin`, `foto_path`, `status`     | Master data siswa.                                                   |
+| `classes`               | `id`, `academic_period_id` (FK), `nama`, `tingkat`, `jurusan`, `wali_kelas_id` (FK)              | Rombongan belajar per periode.                                       |
+| `class_enrollments`     | `id`, `student_id` (FK), `class_id` (FK), `academic_period_id` (FK)                              | Relasi histori siswa di kelas (memudahkan kenaikan kelas di Fase 3). |
+| `subjects`              | `id`, `kode` (UNIQUE), `nama`, `kelompok`, `kkm`                                                 | Master mata pelajaran.                                               |
+| `system_settings`       | `key` (PK), `value`                                                                              | Pengaturan port LAN, mode tunnel, dan preferensi server.             |
 
 ---
 
 ## 6. Prinsip Konfigurasi untuk Lingkungan Sekolah Offline/LAN
 
 1. **Laravel Fortify (Mode Offline):**
-   - Nonaktifkan `Features::registration()`, `Features::emailVerification()`, dan `Features::resetPasswords()` (karena jaringan LAN offline tidak memiliki mail server/SMTP).
-   - Login menggunakan `username` (NISN/NIP/username) dan `password`.
-   - Sediakan fitur **Reset Password oleh Admin** serta tombol **Generate Akun Massal** untuk guru & siswa.
+    - Nonaktifkan `Features::registration()`, `Features::emailVerification()`, dan `Features::resetPasswords()` (karena jaringan LAN offline tidak memiliki mail server/SMTP).
+    - Login menggunakan `username` (NISN/NIP/username) dan `password`.
+    - Sediakan fitur **Reset Password oleh Admin** serta tombol **Generate Akun Massal** untuk guru & siswa.
 2. **RBAC Sekolah:**
-   - Rancang role sejak awal sesuai struktur sekolah: `admin`, `kepala_sekolah`, `guru`, `staf_tu`, dan `siswa`.
+    - Rancang role sejak awal sesuai struktur sekolah: `admin`, `kepala_sekolah`, `guru`, `staf_tu`, dan `siswa`.
 3. **Lokalisasi (i18n) & Zona Waktu:**
-   - Jadikan **Bahasa Indonesia (`id`)** sebagai bahasa default.
-   - Set timezone sesuai lokasi sekolah (`Asia/Jakarta`, `Asia/Makassar`, atau `Asia/Jayapura`) agar jam presensi pagi dan batas waktu ujian tidak meleset karena perbedaan UTC.
+    - Jadikan **Bahasa Indonesia (`id`)** sebagai bahasa default.
+    - Set timezone sesuai lokasi sekolah (`Asia/Jakarta`, `Asia/Makassar`, atau `Asia/Jayapura`) agar jam presensi pagi dan batas waktu ujian tidak meleset karena perbedaan UTC.
 4. **Penyimpanan Persisten (`userData`):**
-   - Simpan `database.sqlite`, folder `uploads/` (foto siswa, logo, lampiran), dan folder `backups/` di direktori data pengguna NativePHP — **bukan** di dalam folder instalasi aplikasi — agar data tetap aman saat aplikasi di-update.
+    - Simpan `database.sqlite`, folder `uploads/` (foto siswa, logo, lampiran), dan folder `backups/` di direktori data pengguna NativePHP — **bukan** di dalam folder instalasi aplikasi — agar data tetap aman saat aplikasi di-update.
 
 ---
 
 ## 7. Roadmap Pengembangan Bertahap (14 Minggu)
 
 ### Fase 1 — MVP Core & Fondasi Server (Minggu 1–4)
-*Target: Installer `.exe` berjalan stabil di PC sekolah, data master masuk, dan HP di Wi-Fi sekolah dapat login.*
+
+_Target: Installer `.exe` berjalan stabil di PC sekolah, data master masuk, dan HP di Wi-Fi sekolah dapat login._
+
 - **Minggu 1 — Inisialisasi Proyek & Fondasi NativePHP:**
-  - Inisialisasi proyek Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui.
-  - Setup NativePHP Desktop, konfigurasi SQLite WAL mode, dan auto-migrate (`php artisan migrate --force`) saat startup.
-  - Setup **System Tray (`MenuBar`)** agar server tetap hidup di background saat jendela ditutup.
+    - Inisialisasi proyek Laravel 13 + Inertia.js + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui.
+    - Setup NativePHP Desktop, konfigurasi SQLite WAL mode, dan auto-migrate (`php artisan migrate --force`) saat startup.
+    - Setup **System Tray (`MenuBar`)** agar server tetap hidup di background saat jendela ditutup.
 - **Minggu 2 — Setup Wizard, Auth & Panel Server LAN:**
-  - Buat *First-Run Setup Wizard* (input Profil Sekolah + buat akun Super Admin pertama).
-  - Konfigurasi Fortify (login via username, mode offline) & sistem RBAC role sekolah.
-  - Integrasikan sidecar **FrankenPHP** pada port `3001` + halaman **Panel Server** (deteksi IP LAN otomatis, QR Code URL, status Start/Stop).
+    - Buat _First-Run Setup Wizard_ (input Profil Sekolah + buat akun Super Admin pertama).
+    - Konfigurasi Fortify (login via username, mode offline) & sistem RBAC role sekolah.
+    - Integrasikan sidecar **FrankenPHP** pada port `3001` + halaman **Panel Server** (deteksi IP LAN otomatis, QR Code URL, status Start/Stop).
 - **Minggu 3 — Data Master & Impor/Ekspor Excel:**
-  - CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan Penempatan Kelas (`class_enrollments`) dengan TanStack Table + React Hook Form + Zod.
-  - Impor & Ekspor Excel (`openspout/openspout` atau `maatwebsite/excel`) lengkap dengan pratinjau & validasi error per baris.
+    - CRUD Periode Akademik, Kelas/Rombel, Mata Pelajaran, Guru, Siswa, dan Penempatan Kelas (`class_enrollments`) dengan TanStack Table + React Hook Form + Zod.
+    - Impor & Ekspor Excel (`openspout/openspout` atau `maatwebsite/excel`) lengkap dengan pratinjau & validasi error per baris.
 - **Minggu 4 — Backup/Restore, Uji LAN & Build `.exe` Pertama:**
-  - Fitur Backup & Restore `.sqlite` + folder upload menggunakan native file dialog.
-  - Uji akses simultan (Desktop Admin + 5–10 HP di Wi-Fi LAN).
-  - Build installer Windows (`php artisan native:build win`) dan uji instalasi di PC Windows bersih.
+    - Fitur Backup & Restore `.sqlite` + folder upload menggunakan native file dialog.
+    - Uji akses simultan (Desktop Admin + 5–10 HP di Wi-Fi LAN).
+    - Build installer Windows (`php artisan native:build win`) dan uji instalasi di PC Windows bersih.
 
 ### Fase 2 — Operasional Harian Sekolah (Minggu 5–7)
+
 - **Presensi Siswa & Guru:** Generator kartu QR, scanner kamera browser HP (`@zxing/browser`), aturan jam masuk/telat, hari libur, dan rekap kehadiran bulanan.
 - **Jadwal Pelajaran & Pengumuman:** Manajemen jadwal per kelas/guru dan papan pengumuman berbasis role di dashboard.
 
 ### Fase 3 — Akademik, LMS & CBT (Minggu 8–11)
-- **Bank Soal & Ujian CBT:** Impor soal Excel, multi tipe soal (PG, esai, menjodohkan), timer ujian, acak soal/opsi, *auto-save* jawaban, dan log pengawasan anti-contek (deteksi pindah tab).
+
+- **Bank Soal & Ujian CBT:** Impor soal Excel, multi tipe soal (PG, esai, menjodohkan), timer ujian, acak soal/opsi, _auto-save_ jawaban, dan log pengawasan anti-contek (deteksi pindah tab).
 - **LMS Ringan:** Upload materi/berkas lampiran dan pengumpulan tugas siswa.
 - **Penilaian & Rapor:** Input nilai Kurikulum Merdeka, bobot nilai, cetak rapor (PDF / `@media print`), serta fitur **Kenaikan Kelas** massal antar periode akademik.
 
 ### Fase 4 — Administrasi & Akses Internet (Minggu 12–14)
+
 - **Keuangan / SPP:** Master jenis tagihan, generate tagihan massal, keringanan SPP, pencatatan pembayaran, kwitansi, dan laporan pemasukan.
 - **Persuratan & Ekosistem Tambahan:** Generator surat resmi sekolah, modul perpustakaan/koperasi/ekstrakurikuler.
 - **Akses Internet (Opsional):** Integrasi sidecar `cloudflared` (Cloudflare Tunnel) yang dikontrol langsung dari Panel Server.
@@ -210,9 +221,9 @@ PRAGMA synchronous = NORMAL;
 
 ## 8. Risiko Teknis & Mitigasi
 
-| Risiko | Dampak | Mitigasi |
-|---|---|---|
-| **Windows Firewall memblokir port `3001`** | HP di Wi-Fi sekolah tidak bisa membuka halaman server. | Tambahkan panduan 1-klik / pop-up instruksi bagi operator untuk mengizinkan akses di *Private Networks*, atau jalankan rule firewall saat instalasi NSIS. |
-| **SQLite `database is locked` saat jam sibuk** | Error saat banyak siswa submit jawaban CBT/presensi bersamaan. | Wajib aktifkan `WAL mode`, `busy_timeout = 5000`, gunakan transaksi singkat, dan hindari operasi tulis berat di dalam loop. |
-| **Data hilang saat update versi `.exe`** | Database sekolah ter-reset ketika installer versi baru dijalankan. | Simpan DB & file upload di folder `userData` (di luar direktori program) dan jalankan **auto-backup `.sqlite`** otomatis sebelum menjalankan migrasi skema baru. |
-| **Ukuran installer & konsumsi RAM tinggi** | Berat di PC sekolah spek rendah (RAM 4 GB). | Pasang hanya package/komponen UI yang benar-benar dibutuhkan, matikan dev-tools di production build, dan gunakan UI ringan untuk klien HP. |
+| Risiko                                         | Dampak                                                             | Mitigasi                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Windows Firewall memblokir port `3001`**     | HP di Wi-Fi sekolah tidak bisa membuka halaman server.             | Tambahkan panduan 1-klik / pop-up instruksi bagi operator untuk mengizinkan akses di _Private Networks_, atau jalankan rule firewall saat instalasi NSIS.        |
+| **SQLite `database is locked` saat jam sibuk** | Error saat banyak siswa submit jawaban CBT/presensi bersamaan.     | Wajib aktifkan `WAL mode`, `busy_timeout = 5000`, gunakan transaksi singkat, dan hindari operasi tulis berat di dalam loop.                                      |
+| **Data hilang saat update versi `.exe`**       | Database sekolah ter-reset ketika installer versi baru dijalankan. | Simpan DB & file upload di folder `userData` (di luar direktori program) dan jalankan **auto-backup `.sqlite`** otomatis sebelum menjalankan migrasi skema baru. |
+| **Ukuran installer & konsumsi RAM tinggi**     | Berat di PC sekolah spek rendah (RAM 4 GB).                        | Pasang hanya package/komponen UI yang benar-benar dibutuhkan, matikan dev-tools di production build, dan gunakan UI ringan untuk klien HP.                       |

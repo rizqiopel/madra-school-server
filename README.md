@@ -1,0 +1,123 @@
+# MADRA — Madrasah Management System
+
+**All-in-One Local-First School Server (`.exe`) untuk Madrasah**  
+_Manage Smarter. Educate Better._
+
+[![CI](https://github.com/rizqiopel/madra-school-server/actions/workflows/tests.yml/badge.svg)](https://github.com/rizqiopel/madra-school-server/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev)
+[![NativePHP](https://img.shields.io/badge/NativePHP-Desktop-6366F1.svg)](https://nativephp.com)
+
+---
+
+## Apa itu MADRA?
+
+**MADRA** adalah sistem manajemen madrasah **local-first** yang dibungkus menjadi aplikasi desktop Windows (`.exe`) menggunakan **NativePHP (Electron)**. Operator cukup menginstal satu aplikasi di PC/laptop server sekolah — tanpa perlu setup XAMPP/Laragon atau menyewa VPS bulanan — lalu perangkat guru dan siswa (HP/laptop) bisa langsung mengaksesnya lewat **Wi-Fi LAN sekolah**.
+
+- **100% Offline-First:** Seluruh fitur inti berjalan lokal tanpa internet, tanpa CDN, dan tanpa SMTP.
+- **Multi-User Wi-Fi LAN:** Didukung sidecar **FrankenPHP** (`0.0.0.0:3001`) + **SQLite WAL Mode** agar presensi QR dan ujian CBT berjalan lancar secara paralel.
+- **Siap Online Kapan Saja (Opsional):** Integrasi sidecar **Cloudflare Tunnel (`cloudflared`)** untuk akses jarak jauh tanpa IP publik.
+- **Kompatibel EMIS 4.0:** Impor langsung file export multi-sheet `Daftar_GTK.xlsx` dan `Daftar_Siswa_*.xlsx` dari EMIS Kemenag.
+- **White-Label Madrasah:** Mendukung jenjang `RA`, `MI`, `MTs`, `MA`, `MAK` dengan identitas, logo, dan kop surat dinamis (Negeri Kemenag & Swasta Yayasan).
+
+---
+
+## Fitur Utama
+
+| Modul                      | Ringkasan Fitur                                                                                                                                                                                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fondasi Server & LAN**   | First-Run Setup Wizard, System Tray (`MenuBar`), Panel Server LAN + QR Code akses offline, Backup & Restore `.zip` (`database.sqlite` + `uploads/`), dan opsional Cloudflare Tunnel.                                                                        |
+| **Master Data & RBAC**     | Multi-Role 8 peran madrasah (`super_admin`, `headmaster`, `operator`, `head_of_administration`, `teacher`, `treasurer`, `staff`, `siswa`), manajemen Siswa/GTK/Orang Tua + soft delete, impor langsung Excel EMIS 4.0, Audit Log, dan Arsip Digital privat. |
+| **Persuratan & TU**        | Surat Masuk, Disposisi Kepala Madrasah (cetak PDF), Surat Keluar (penomoran Kemenag, 6 template bawaan, Kop Surat Negeri/Swasta, PDF offline DomPDF + QR verifikasi), Layanan Surat mandiri via LAN, dan Agenda Madrasah.                                   |
+| **Akademik & Presensi QR** | Pembagian JTM, Jadwal anti-bentrok + cetak, Cetak Kartu QR massal offline, Scanner Presensi hybrid (kamera HP `@zxing/browser` + USB Barcode/manual), Presensi Harian & Rekap Bulanan `.xlsx`.                                                              |
+| **CBT, LMS & Rapor**       | Bank Soal (PG/Benar-Salah/Esai + impor Excel), Ujian CBT (token, acak soal/opsi, timer, auto-save, deteksi pindah tab), Materi & Tugas LMS ringan, Penilaian & Cetak Rapor PDF offline, Kenaikan Kelas Massal, dan Cuti/Izin GTK.                           |
+| **Keuangan & Sarpras**     | Buku Kas Umum (BOS/Komite/Operasional), Tagihan & Pembayaran SPP (generate massal, cicilan/lunas, cetak Kuitansi PDF A5), serta Inventaris Sarpras (lokasi, kondisi, peminjaman, pemeliharaan).                                                             |
+| **Asisten AI (Opsional)**  | Add-on nonaktif secara default; mendukung LLM lokal (Ollama/LM Studio) & Cloud BYOK dengan 6 read-only tools RBAC-aware dan redaksi PII otomatis.                                                                                                           |
+
+---
+
+## Cara Mencoba MADRA
+
+### 1. Installer Windows `.exe` (Untuk Operator / Pengguna Non-Teknis)
+
+> **Status Rilis:** Saat ini sedang dalam tahap uji integrasi LAN. Installer Windows (`.exe`) siap pakai akan segera dipublikasikan di halaman [**GitHub Releases**](https://github.com/rizqiopel/madra-school-server/releases).
+>
+> Klik **Watch → Releases only** atau **Star** pada repository ini untuk mendapat notifikasi saat installer perdana dirilis.
+
+### 2. Menjalankan dari Source Code (Untuk Developer / Tester)
+
+**Prasyarat:**
+
+- PHP `>= 8.3` (dengan ekstensi `pdo_sqlite`, `zip`, `gd`, `mbstring`, `fileinfo`)
+- Composer `2.x`
+- Node.js `>= 22` & npm
+
+**Langkah Cepat:**
+
+```bash
+git clone https://github.com/rizqiopel/madra-school-server.git
+cd madra-school-server
+composer setup
+```
+
+Menjalankan di **browser lokal**:
+
+```bash
+composer dev
+```
+
+Atau menjalankan sebagai **aplikasi desktop NativePHP**:
+
+```bash
+composer native:dev
+```
+
+> **Catatan Sidecar LAN & Tunnel:** Untuk mengaktifkan akses multi-user Wi-Fi LAN (`0.0.0.0:3001`) atau Cloudflare Tunnel, unduh binary resmi `frankenphp.exe` (dan opsional `cloudflared.exe`) lalu letakkan di folder `bin/`. Lihat panduan lengkap di [`bin/README.md`](./bin/README.md).
+
+---
+
+## Tech Stack
+
+- **Desktop & LAN Server:** NativePHP Desktop v2.6 (Electron), FrankenPHP sidecar, `cloudflared` (opsional)
+- **Backend:** Laravel 13, Laravel Fortify (offline auth via `username`), SQLite (WAL Mode), `openspout/openspout` v5, `dompdf/dompdf` v3.1, `chillerlan/php-qrcode` v6
+- **Frontend:** Inertia.js v3, React 19, TypeScript, Tailwind CSS v4, shadcn/ui (Radix UI), TanStack Table v8, React Hook Form + Zod, `@zxing/browser`
+
+---
+
+## Verifikasi & Pengembangan
+
+```bash
+# Backend test
+php artisan test
+
+# Lint & static analysis PHP
+vendor/bin/pint --test
+vendor/bin/phpstan analyse
+
+# Frontend check, typecheck & build
+npm run check
+npm run types:check
+npm run build
+
+# Build Windows desktop installer (.exe)
+php artisan native:build win
+```
+
+Panduan uji LAN simultan & build installer tersedia di [`docs/TESTING-LAN-AND-BUILD.md`](./docs/TESTING-LAN-AND-BUILD.md), arsitektur lengkap di [`docs/blueprint-school-server-nativephp.md`](./docs/blueprint-school-server-nativephp.md), dan progres terkini di [`docs/STATUS.md`](./docs/STATUS.md).
+
+---
+
+## Masukan, Bug & Kontribusi
+
+Proyek ini sedang aktif dikembangkan dan diuji untuk kebutuhan nyata madrasah di Indonesia. Masukan dari operator madrasah, guru, maupun developer sangat diterima:
+
+- **Lapor Bug / Usul Fitur:** Buka [GitHub Issues](https://github.com/rizqiopel/madra-school-server/issues)
+- **Diskusi & Pertanyaan:** Gunakan [GitHub Discussions](https://github.com/rizqiopel/madra-school-server/discussions)
+- **Kontribusi Kode:** Baca panduan di [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+
+---
+
+## Lisensi
+
+Proyek ini dirilis di bawah lisensi [MIT](./LICENSE).

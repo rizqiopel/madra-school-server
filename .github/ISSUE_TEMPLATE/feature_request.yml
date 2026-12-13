@@ -1,0 +1,36 @@
+name: Usulan Fitur
+description: Sarankan fitur baru atau penyempurnaan untuk kebutuhan madrasah.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah / Kebutuhan di Madrasah
+      description: Ceritakan kendala operasional di madrasah yang ingin diselesaikan.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solusi yang Diharapkan
+      description: Jelaskan secara singkat bagaimana fitur ini sebaiknya bekerja.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Peran Pengguna Terkait
+      multiple: true
+      options:
+        - Kepala Madrasah
+        - Operator / Admin
+        - Kepala TU / Staf TU
+        - Guru / Wali Kelas
+        - Bendahara
+        - Siswa
+  - type: textarea
+    id: context
+    attributes:
+      label: Konteks Tambahan (Opsional)
+      description: Contoh format dokumen Kemenag, referensi alur kerja, atau sketsa jika ada.
