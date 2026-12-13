@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\LetterheadService;
 use App\Services\ScheduleService;
+use App\Services\TeacherScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -29,6 +30,7 @@ class LessonScheduleController extends Controller
         private readonly ScheduleService $scheduleService,
         private readonly LetterheadService $letterhead,
         private readonly AuditService $audit,
+        private readonly TeacherScopeService $scope,
     ) {}
 
     public function index(Request $request): Response
@@ -40,6 +42,11 @@ class LessonScheduleController extends Controller
 
         $classId = $request->integer('class_id');
         $teacherId = $request->integer('teacher_id');
+        $allowedClassIds = $this->scope->allowedClassIds($user, $periodId);
+
+        if ($allowedClassIds !== null && $classId > 0 && ! in_array($classId, $allowedClassIds, true)) {
+            $classId = 0;
+        }
 
         if ($user !== null && $user->hasRole(UserRole::Siswa)) {
             $studentId = Student::query()->where('user_id', $user->id)->value('id');
@@ -98,6 +105,7 @@ class LessonScheduleController extends Controller
             'selectedTeacherId' => $teacherId > 0 ? $teacherId : null,
             'classes' => SchoolClass::query()
                 ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
+                ->when($allowedClassIds !== null, fn ($q) => $q->whereIn('id', $allowedClassIds))
                 ->orderBy('tingkat')
                 ->orderBy('nama')
                 ->get(['id', 'nama', 'tingkat']),
@@ -189,6 +197,18 @@ class LessonScheduleController extends Controller
         $periodId = $request->integer('period_id') ?: ($activePeriod->id ?? 0);
         $classId = $request->integer('class_id');
         $teacherId = $request->integer('teacher_id');
+
+        $user = $request->user();
+        $allowedClassIds = $this->scope->allowedClassIds($user, $periodId);
+
+        if ($allowedClassIds !== null) {
+            if ($classId > 0 && ! in_array($classId, $allowedClassIds, true)) {
+                abort(403, 'Anda hanya dapat mencetak jadwal kelas yang Anda ampu.');
+            }
+
+            $myTeacherId = $this->scope->teacherId($user);
+            $teacherId = $myTeacherId ?? 0;
+        }
 
         $schedules = LessonSchedule::query()
             ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))

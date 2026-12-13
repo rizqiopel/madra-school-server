@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\TeacherScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -23,6 +24,7 @@ class LmsMaterialController extends Controller
 {
     public function __construct(
         private readonly AuditService $audit,
+        private readonly TeacherScopeService $scope,
     ) {}
 
     public function index(Request $request): Response
@@ -44,8 +46,18 @@ class LmsMaterialController extends Controller
             }
         }
 
+        $allowedClassIds = $this->scope->allowedClassIds($user, $activePeriod?->id);
+        $taughtSubjectIds = $this->scope->taughtSubjectIds($user, $activePeriod?->id);
+
         $materials = LmsMaterial::query()
             ->when($subjectFilter > 0, fn ($q) => $q->where('subject_id', $subjectFilter))
+            ->when($taughtSubjectIds !== null, fn ($q) => $q->whereIn('subject_id', $taughtSubjectIds))
+            ->when($allowedClassIds !== null, function ($q) use ($allowedClassIds, $user): void {
+                $q->where(function ($inner) use ($allowedClassIds, $user): void {
+                    $inner->whereIn('class_id', $allowedClassIds)
+                        ->orWhere('created_by', $user?->id);
+                });
+            })
             ->when($isStudent, function ($q) use ($studentClassId): void {
                 $q->where(function ($inner) use ($studentClassId): void {
                     $inner->whereNull('class_id');
@@ -71,10 +83,14 @@ class LmsMaterialController extends Controller
 
         return Inertia::render('lms/materials/index', [
             'materials' => $materials,
-            'subjects' => Subject::query()->orderBy('nama')->get(['id', 'kode', 'nama']),
+            'subjects' => Subject::query()
+                ->when($taughtSubjectIds !== null, fn ($q) => $q->whereIn('id', $taughtSubjectIds))
+                ->orderBy('nama')
+                ->get(['id', 'kode', 'nama']),
             'classes' => $canManage
                 ? SchoolClass::query()
                     ->when($activePeriod !== null, fn ($q) => $q->where('academic_period_id', $activePeriod->id))
+                    ->when($allowedClassIds !== null, fn ($q) => $q->whereIn('id', $allowedClassIds))
                     ->orderBy('tingkat')
                     ->orderBy('nama')
                     ->get(['id', 'nama'])
@@ -98,6 +114,16 @@ class LmsMaterialController extends Controller
             'content' => ['nullable', 'string', 'max:10000'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,webp', 'max:15360'],
         ]);
+
+        $user = $request->user();
+        $classId = isset($validated['class_id']) ? (int) $validated['class_id'] : 0;
+        $subjectId = (int) $validated['subject_id'];
+
+        if (! $this->scope->bypasses($user)) {
+            if ($classId === 0 || ! $this->scope->canTeach($user, $classId, $subjectId)) {
+                abort(403, 'Anda hanya dapat membagikan materi pada kelas dan mapel yang Anda ampu.');
+            }
+        }
 
         $filePath = null;
         $fileName = null;
@@ -138,6 +164,17 @@ class LmsMaterialController extends Controller
 
     public function download(LmsMaterial $lmsMaterial): BinaryFileResponse
     {
+        $user = request()->user();
+
+        if (! $this->scope->bypasses($user) && ! ($user !== null && $user->hasRole(UserRole::Siswa))) {
+            $isOwner = (int) $lmsMaterial->created_by === (int) $user?->id;
+            $classId = (int) ($lmsMaterial->class_id ?? 0);
+
+            if (! $isOwner && $classId > 0 && ! $this->scope->canAccessClass($user, $classId, $lmsMaterial->academic_period_id)) {
+                abort(403, 'Anda tidak memiliki akses ke materi tersebut.');
+            }
+        }
+
         if ($lmsMaterial->file_path === null) {
             abort(404);
         }
@@ -154,6 +191,10 @@ class LmsMaterialController extends Controller
     {
         if (! $this->canManage($request->user())) {
             abort(403);
+        }
+
+        if (! $this->scope->bypasses($request->user()) && (int) $lmsMaterial->created_by !== (int) $request->user()?->id) {
+            abort(403, 'Anda hanya dapat menghapus materi yang Anda buat sendiri.');
         }
 
         $title = $lmsMaterial->title;

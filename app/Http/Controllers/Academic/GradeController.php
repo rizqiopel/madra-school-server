@@ -13,6 +13,7 @@ use App\Models\Subject;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\GradingAndReportService;
+use App\Services\TeacherScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,7 @@ class GradeController extends Controller
     public function __construct(
         private readonly GradingAndReportService $gradingService,
         private readonly AuditService $audit,
+        private readonly TeacherScopeService $scope,
     ) {}
 
     public function index(Request $request): Response
@@ -39,16 +41,39 @@ class GradeController extends Controller
         $activePeriod = AcademicPeriod::active();
         $periodId = $request->integer('period_id') ?: ($activePeriod->id ?? 0);
 
+        $allowedClassIds = $this->scope->allowedClassIds($user, $periodId);
+        $allowedSubjectIds = $this->scope->taughtSubjectIds($user, $periodId);
+
         $classes = SchoolClass::query()
             ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
+            ->when($allowedClassIds !== null, fn ($q) => $q->whereIn('id', $allowedClassIds))
             ->orderBy('tingkat')
             ->orderBy('nama')
             ->get(['id', 'nama', 'tingkat']);
 
-        $subjects = Subject::query()->orderBy('nama')->get(['id', 'kode', 'nama', 'kkm']);
+        $subjects = Subject::query()
+            ->when($allowedSubjectIds !== null, fn ($q) => $q->whereIn('id', $allowedSubjectIds))
+            ->orderBy('nama')
+            ->get(['id', 'kode', 'nama', 'kkm']);
 
-        $selectedClassId = $request->integer('class_id') ?: ($classes->first()->id ?? 0);
-        $selectedSubjectId = $request->integer('subject_id') ?: ($subjects->first()->id ?? 0);
+        $requestedClassId = $request->integer('class_id');
+        $requestedSubjectId = $request->integer('subject_id');
+
+        $scopeNotice = null;
+        if (! $this->scope->bypasses($user)) {
+            if ($this->scope->teacherId($user) === null) {
+                $scopeNotice = 'Akun Anda belum tertaut ke data guru. Hubungi operator agar akun ini dihubungkan dengan data guru Anda.';
+            } elseif ($classes->isEmpty() || $subjects->isEmpty()) {
+                $scopeNotice = 'Belum ada penugasan mengajar untuk Anda pada periode ini. Hubungi operator/TU untuk mengisi menu Tugas Mengajar.';
+            }
+        }
+
+        $selectedClassId = $classes->contains('id', $requestedClassId)
+            ? $requestedClassId
+            : (int) ($classes->first()->id ?? 0);
+        $selectedSubjectId = $subjects->contains('id', $requestedSubjectId)
+            ? $requestedSubjectId
+            : (int) ($subjects->first()->id ?? 0);
 
         $rows = [];
         if ($periodId > 0 && $selectedClassId > 0 && $selectedSubjectId > 0) {
@@ -110,7 +135,10 @@ class GradeController extends Controller
             'weights' => $this->gradingService->getWeights(),
             'rows' => $rows,
             'canManage' => $canManage,
+            'canEdit' => $canManage && $selectedClassId > 0 && $selectedSubjectId > 0
+                && $this->scope->canTeach($user, $selectedClassId, $selectedSubjectId, $periodId),
             'canEditWeights' => $canEditWeights,
+            'scopeNotice' => $scopeNotice,
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -136,6 +164,28 @@ class GradeController extends Controller
 
         $subject = Subject::query()->findOrFail((int) $validated['subject_id']);
         $kkm = $subject->kkm;
+
+        $classId = (int) $validated['class_id'];
+        $subjectId = (int) $validated['subject_id'];
+        $periodId = (int) $validated['academic_period_id'];
+
+        if (! $this->scope->canTeach($user, $classId, $subjectId, $periodId)) {
+            abort(403, 'Anda hanya dapat menilai kelas dan mata pelajaran yang menjadi penugasan Anda.');
+        }
+
+        $entryStudentIds = array_values(array_unique(array_map(
+            fn (array $entry): int => (int) $entry['student_id'],
+            $validated['entries'],
+        )));
+
+        $enrolledCount = ClassEnrollment::query()
+            ->where('class_id', $classId)
+            ->whereIn('student_id', $entryStudentIds)
+            ->count();
+
+        if ($enrolledCount !== count($entryStudentIds)) {
+            abort(403, 'Terdapat siswa yang bukan anggota kelas tersebut.');
+        }
 
         DB::transaction(function () use ($validated, $kkm, $user): void {
             foreach ($validated['entries'] as $entry) {

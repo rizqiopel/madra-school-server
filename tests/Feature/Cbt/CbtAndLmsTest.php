@@ -3,6 +3,7 @@
 namespace Tests\Feature\Cbt;
 
 use App\Enums\UserRole;
+use App\Models\AcademicPeriod;
 use App\Models\CbtExam;
 use App\Models\CbtExamAnswer;
 use App\Models\CbtExamAttempt;
@@ -11,8 +12,11 @@ use App\Models\LmsMaterial;
 use App\Models\LmsSubmission;
 use App\Models\Question;
 use App\Models\QuestionBank;
+use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Services\QuestionExcelService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -167,11 +171,24 @@ class CbtAndLmsTest extends TestCase
         $student = Student::factory()->create(['user_id' => $studentUser->id, 'nama' => 'Aisyah', 'status' => 'aktif']);
         $subject = Subject::query()->create(['kode' => 'ARB', 'nama' => 'Bahasa Arab', 'kelompok' => 'agama', 'kkm' => 75]);
 
+        // Guru harus punya penugasan mengajar pada kelas & mapel tersebut.
+        $period = AcademicPeriod::factory()->active()->create();
+        $class = SchoolClass::factory()->create(['academic_period_id' => $period->id, 'nama' => '7A', 'tingkat' => '7']);
+        $teacherProfile = Teacher::factory()->create(['user_id' => $teacher->id]);
+        TeachingAssignment::query()->create([
+            'academic_period_id' => $period->id,
+            'class_id' => $class->id,
+            'subject_id' => $subject->id,
+            'teacher_id' => $teacherProfile->id,
+        ]);
+        $student->enrollments()->create(['class_id' => $class->id, 'academic_period_id' => $period->id]);
+
         // Upload LMS Material
         $this->actingAs($teacher)
             ->post('/lms/materials', [
                 'title' => 'Bab 1 Mufradat',
                 'subject_id' => $subject->id,
+                'class_id' => $class->id,
                 'content' => 'Pelajari kosakata halaman 1-10.',
                 'file' => UploadedFile::fake()->create('bab1.pdf', 50, 'application/pdf'),
             ])
@@ -187,6 +204,7 @@ class CbtAndLmsTest extends TestCase
             ->post('/lms/assignments', [
                 'title' => 'Tugas Terjemah',
                 'subject_id' => $subject->id,
+                'class_id' => $class->id,
                 'instructions' => 'Terjemahkan 5 kalimat.',
                 'max_score' => 100,
             ])

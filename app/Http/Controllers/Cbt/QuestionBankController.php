@@ -10,6 +10,7 @@ use App\Models\Subject;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\QuestionExcelService;
+use App\Services\TeacherScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,11 +22,21 @@ class QuestionBankController extends Controller
     public function __construct(
         private readonly QuestionExcelService $excelService,
         private readonly AuditService $audit,
+        private readonly TeacherScopeService $scope,
     ) {}
 
     public function index(Request $request): Response
     {
+        $user = $request->user();
+        $taughtSubjectIds = $this->scope->taughtSubjectIds($user);
+
         $banks = QuestionBank::query()
+            ->when($taughtSubjectIds !== null, function ($q) use ($taughtSubjectIds, $user): void {
+                $q->where(function ($inner) use ($taughtSubjectIds, $user): void {
+                    $inner->where('created_by', $user?->id)
+                        ->orWhereIn('subject_id', $taughtSubjectIds);
+                });
+            })
             ->with(['subject:id,kode,nama', 'creator:id,name'])
             ->withCount('questions')
             ->orderByDesc('created_at')
@@ -43,7 +54,10 @@ class QuestionBankController extends Controller
 
         return Inertia::render('cbt/question-banks/index', [
             'banks' => $banks,
-            'subjects' => Subject::query()->orderBy('nama')->get(['id', 'kode', 'nama']),
+            'subjects' => Subject::query()
+                ->when($taughtSubjectIds !== null, fn ($q) => $q->whereIn('id', $taughtSubjectIds))
+                ->orderBy('nama')
+                ->get(['id', 'kode', 'nama']),
             'canManage' => $this->canManage($request->user()),
             'status' => $request->session()->get('status'),
         ]);
@@ -59,6 +73,12 @@ class QuestionBankController extends Controller
             'grade_level' => ['nullable', 'string', 'max:20'],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $user = $request->user();
+        if (! $this->scope->bypasses($user)
+            && ! in_array((int) $validated['subject_id'], $this->scope->taughtSubjectIds($user) ?? [], true)) {
+            abort(403, 'Anda hanya dapat membuat bank soal untuk mata pelajaran yang Anda ampu.');
+        }
 
         $bank = QuestionBank::query()->create([
             'title' => trim($validated['title']),
@@ -77,6 +97,8 @@ class QuestionBankController extends Controller
 
     public function show(Request $request, QuestionBank $questionBank): Response
     {
+        $this->ensureCanAccessBank($request->user(), $questionBank);
+
         $questionBank->load(['subject:id,kode,nama', 'questions']);
 
         return Inertia::render('cbt/question-banks/show', [
@@ -104,6 +126,7 @@ class QuestionBankController extends Controller
     public function storeQuestion(Request $request, QuestionBank $questionBank): RedirectResponse
     {
         $this->ensureCanManage($request->user());
+        $this->ensureCanAccessBank($request->user(), $questionBank);
 
         $validated = $request->validate([
             'type' => ['required', 'in:multiple_choice,true_false,essay'],
@@ -158,6 +181,7 @@ class QuestionBankController extends Controller
     public function destroyQuestion(Request $request, QuestionBank $questionBank, Question $question): RedirectResponse
     {
         $this->ensureCanManage($request->user());
+        $this->ensureCanAccessBank($request->user(), $questionBank);
         if ($question->question_bank_id !== $questionBank->id) {
             abort(404);
         }
@@ -177,6 +201,7 @@ class QuestionBankController extends Controller
     public function import(Request $request, QuestionBank $questionBank): RedirectResponse
     {
         $this->ensureCanManage($request->user());
+        $this->ensureCanAccessBank($request->user(), $questionBank);
 
         $request->validate([
             'file' => ['required', 'file', 'mimes:xlsx', 'max:5120'],
@@ -197,6 +222,7 @@ class QuestionBankController extends Controller
     public function destroy(Request $request, QuestionBank $questionBank): RedirectResponse
     {
         $this->ensureCanManage($request->user());
+        $this->ensureCanAccessBank($request->user(), $questionBank);
         $title = $questionBank->title;
         $this->audit->record('delete', 'cbt', $questionBank, ['title' => $title], null);
         $questionBank->delete();
@@ -220,6 +246,20 @@ class QuestionBankController extends Controller
     {
         if (! $this->canManage($user)) {
             abort(403, 'Anda tidak memiliki izin mengelola bank soal.');
+        }
+    }
+
+    private function ensureCanAccessBank(?User $user, QuestionBank $questionBank): void
+    {
+        if ($this->scope->bypasses($user)) {
+            return;
+        }
+
+        $isOwner = (int) $questionBank->created_by === (int) $user?->id;
+        $isTaughtSubject = in_array((int) $questionBank->subject_id, $this->scope->taughtSubjectIds($user) ?? [], true);
+
+        if (! $isOwner && ! $isTaughtSubject) {
+            abort(403, 'Anda hanya dapat mengakses bank soal yang Anda buat atau mapel yang Anda ampu.');
         }
     }
 }

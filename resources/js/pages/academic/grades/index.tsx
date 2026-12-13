@@ -47,8 +47,9 @@ type Props = {
     selectedSubjectId: number | null;
     weights: { formative: number; midterm: number; final: number };
     rows: GradeRow[];
-    canManage: boolean;
+    canEdit: boolean;
     canEditWeights: boolean;
+    scopeNotice?: string | null;
     status?: string;
 };
 
@@ -67,8 +68,9 @@ export default function GradesPage({
     selectedSubjectId,
     weights,
     rows: initialRows,
-    canManage,
+    canEdit,
     canEditWeights,
+    scopeNotice,
     status,
 }: Props) {
     const [rows, setRows] = useState<GradeRow[]>(initialRows);
@@ -160,7 +162,7 @@ export default function GradesPage({
                         berbasis KKM.
                     </p>
                 </div>
-                {canManage && rows.length > 0 && (
+                {canEdit && rows.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                         <Button
                             variant="outline"
@@ -181,6 +183,12 @@ export default function GradesPage({
                     </div>
                 )}
             </div>
+
+            {scopeNotice && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+                    {scopeNotice}
+                </div>
+            )}
 
             {status && (
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
@@ -320,7 +328,9 @@ export default function GradesPage({
                                     colSpan={6}
                                     className="p-6 text-center text-muted-foreground"
                                 >
-                                    Tidak ada siswa terdaftar pada kelas ini.
+                                    {selectedClassId && selectedSubjectId
+                                        ? 'Tidak ada siswa terdaftar pada kelas ini.'
+                                        : 'Pilih kelas dan mata pelajaran terlebih dahulu untuk mulai menilai.'}
                                 </td>
                             </tr>
                         ) : (
@@ -346,7 +356,7 @@ export default function GradesPage({
                                             min={0}
                                             max={100}
                                             step="0.5"
-                                            disabled={!canManage}
+                                            disabled={!canEdit}
                                             value={r.formative_score ?? ''}
                                             onChange={(e) =>
                                                 setRows((prev) =>
@@ -377,7 +387,7 @@ export default function GradesPage({
                                             min={0}
                                             max={100}
                                             step="0.5"
-                                            disabled={!canManage}
+                                            disabled={!canEdit}
                                             value={r.midterm_score ?? ''}
                                             onChange={(e) =>
                                                 setRows((prev) =>
@@ -408,7 +418,7 @@ export default function GradesPage({
                                             min={0}
                                             max={100}
                                             step="0.5"
-                                            disabled={!canManage}
+                                            disabled={!canEdit}
                                             value={r.final_score ?? ''}
                                             onChange={(e) =>
                                                 setRows((prev) =>
@@ -449,7 +459,7 @@ export default function GradesPage({
                                     </td>
                                     <td className="p-2">
                                         <Input
-                                            disabled={!canManage}
+                                            disabled={!canEdit}
                                             value={r.competency_note}
                                             onChange={(e) =>
                                                 setRows((prev) =>

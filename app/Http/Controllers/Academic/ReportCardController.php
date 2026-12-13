@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\GradingAndReportService;
 use App\Services\LetterheadService;
 use App\Services\LetterTemplateService;
+use App\Services\TeacherScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -27,6 +28,7 @@ class ReportCardController extends Controller
         private readonly GradingAndReportService $gradingService,
         private readonly LetterheadService $letterhead,
         private readonly LetterTemplateService $templateService,
+        private readonly TeacherScopeService $scope,
     ) {}
 
     public function index(Request $request): Response
@@ -73,13 +75,23 @@ class ReportCardController extends Controller
             ]);
         }
 
+        $allowedClassIds = $this->scope->allowedClassIds($user, $periodId);
+
         $classes = SchoolClass::query()
             ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
+            ->when($allowedClassIds !== null, fn ($q) => $q->whereIn('id', $allowedClassIds))
             ->orderBy('tingkat')
             ->orderBy('nama')
             ->get(['id', 'nama', 'tingkat']);
 
-        $selectedClassId = $request->integer('class_id') ?: ($classes->first()->id ?? 0);
+        $requestedClassId = $request->integer('class_id');
+        $selectedClassId = $classes->contains('id', $requestedClassId)
+            ? $requestedClassId
+            : (int) ($classes->first()->id ?? 0);
+
+        $canManageNotes = $this->canManage($user)
+            && ($this->scope->bypasses($user)
+                || $this->scope->isHomeroomOf($user, $selectedClassId, $periodId));
 
         $studentRows = [];
         if ($periodId > 0 && $selectedClassId > 0) {
@@ -130,7 +142,7 @@ class ReportCardController extends Controller
             'classes' => $classes,
             'selectedClassId' => $selectedClassId ?: null,
             'students' => $studentRows,
-            'canManage' => $canManage,
+            'canManage' => $canManageNotes,
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -150,6 +162,36 @@ class ReportCardController extends Controller
             'extracurricular_json' => ['nullable', 'array'],
             'promotion_status' => ['required', 'in:belum_ditentukan,naik_kelas,tinggal_kelas,lulus'],
         ]);
+
+        $user = $request->user();
+        $periodId = (int) $validated['academic_period_id'];
+        $studentId = (int) $validated['student_id'];
+        $classId = isset($validated['class_id']) ? (int) $validated['class_id'] : 0;
+
+        if ($classId === 0) {
+            $classId = (int) ClassEnrollment::query()
+                ->where('student_id', $studentId)
+                ->where('academic_period_id', $periodId)
+                ->value('class_id');
+        }
+
+        if (! $this->scope->bypasses($user)) {
+            if ($classId === 0 || ! $this->scope->isHomeroomOf($user, $classId, $periodId)) {
+                abort(403, 'Hanya wali kelas yang dapat mengubah catatan rapor kelas tersebut.');
+            }
+        }
+
+        $isEnrolled = ClassEnrollment::query()
+            ->where('class_id', $classId)
+            ->where('student_id', $studentId)
+            ->where('academic_period_id', $periodId)
+            ->exists();
+
+        if (! $isEnrolled) {
+            abort(403, 'Siswa tersebut bukan anggota kelas yang dipilih.');
+        }
+
+        $validated['class_id'] = $classId;
 
         StudentReportNote::query()->updateOrCreate(
             [
@@ -176,14 +218,29 @@ class ReportCardController extends Controller
             abort(403);
         }
 
-        if ($user->hasRole(UserRole::Siswa) && $student->user_id !== $user->id) {
-            abort(403, 'Anda hanya dapat mengunduh rapor milik Anda sendiri.');
-        }
-
         $periodId = $request->integer('period_id');
         $period = $periodId > 0
             ? AcademicPeriod::query()->findOrFail($periodId)
             : (AcademicPeriod::active() ?? AcademicPeriod::query()->latest('id')->firstOrFail());
+
+        if ($user->hasRole(UserRole::Siswa)) {
+            if ((int) $student->user_id !== (int) $user->id) {
+                abort(403, 'Anda hanya dapat mengunduh rapor milik Anda sendiri.');
+            }
+        } elseif (! $this->scope->bypasses($user)) {
+            if (! $user->hasRole(UserRole::Teacher)) {
+                abort(403, 'Anda tidak memiliki akses ke rapor siswa.');
+            }
+
+            $studentClassId = (int) ClassEnrollment::query()
+                ->where('student_id', $student->id)
+                ->where('academic_period_id', $period->id)
+                ->value('class_id');
+
+            if ($studentClassId === 0 || ! $this->scope->canAccessClass($user, $studentClassId, $period->id)) {
+                abort(403, 'Anda hanya dapat mengunduh rapor siswa pada kelas yang Anda ampu.');
+            }
+        }
 
         $pdfBytes = $this->gradingService->renderReportCardPdf(
             $student,

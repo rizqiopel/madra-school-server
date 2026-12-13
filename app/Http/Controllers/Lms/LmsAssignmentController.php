@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\TeacherScopeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -24,6 +25,7 @@ class LmsAssignmentController extends Controller
 {
     public function __construct(
         private readonly AuditService $audit,
+        private readonly TeacherScopeService $scope,
     ) {}
 
     public function index(Request $request): Response
@@ -53,6 +55,20 @@ class LmsAssignmentController extends Controller
                 if (is_numeric($studentClassId)) {
                     $q->orWhere('class_id', (int) $studentClassId);
                 }
+            });
+        }
+
+        $allowedClassIds = $this->scope->allowedClassIds($user, $activePeriod?->id);
+        $taughtSubjectIds = $this->scope->taughtSubjectIds($user, $activePeriod?->id);
+
+        if (! $isStudent && $taughtSubjectIds !== null) {
+            $assignmentsQuery->whereIn('subject_id', $taughtSubjectIds);
+        }
+
+        if (! $isStudent && $allowedClassIds !== null) {
+            $assignmentsQuery->where(function ($q) use ($allowedClassIds, $user): void {
+                $q->whereIn('class_id', $allowedClassIds)
+                    ->orWhere('created_by', $user?->id);
             });
         }
 
@@ -95,10 +111,16 @@ class LmsAssignmentController extends Controller
 
         return Inertia::render('lms/assignments/index', [
             'assignments' => $assignments,
-            'subjects' => $canManage ? Subject::query()->orderBy('nama')->get(['id', 'nama']) : [],
+            'subjects' => $canManage
+                ? Subject::query()
+                    ->when($taughtSubjectIds !== null, fn ($q) => $q->whereIn('id', $taughtSubjectIds))
+                    ->orderBy('nama')
+                    ->get(['id', 'nama'])
+                : [],
             'classes' => $canManage
                 ? SchoolClass::query()
                     ->when($activePeriod !== null, fn ($q) => $q->where('academic_period_id', $activePeriod->id))
+                    ->when($allowedClassIds !== null, fn ($q) => $q->whereIn('id', $allowedClassIds))
                     ->orderBy('tingkat')
                     ->orderBy('nama')
                     ->get(['id', 'nama'])
@@ -123,6 +145,16 @@ class LmsAssignmentController extends Controller
             'due_at' => ['nullable', 'date'],
             'max_score' => ['required', 'integer', 'min:1', 'max:1000'],
         ]);
+
+        $user = $request->user();
+        $classId = isset($validated['class_id']) ? (int) $validated['class_id'] : 0;
+        $subjectId = (int) $validated['subject_id'];
+
+        if (! $this->scope->bypasses($user)) {
+            if ($classId === 0 || ! $this->scope->canTeach($user, $classId, $subjectId)) {
+                abort(403, 'Anda hanya dapat membuat tugas pada kelas dan mapel yang Anda ampu.');
+            }
+        }
 
         $activePeriod = AcademicPeriod::active();
 
@@ -197,6 +229,12 @@ class LmsAssignmentController extends Controller
             abort(403, 'Anda tidak memiliki izin menilai tugas.');
         }
 
+        $assignment = $submission->assignment;
+        if ($assignment !== null && ! $this->scope->bypasses($request->user())
+            && (int) $assignment->created_by !== (int) $request->user()?->id) {
+            abort(403, 'Anda hanya dapat menilai tugas yang Anda buat sendiri.');
+        }
+
         $validated = $request->validate([
             'score' => ['required', 'numeric', 'min:0', 'max:1000'],
             'feedback' => ['nullable', 'string', 'max:2000'],
@@ -216,8 +254,17 @@ class LmsAssignmentController extends Controller
     {
         $user = $request->user();
         $studentId = Student::query()->where('user_id', $user?->id)->value('id');
-        if (! $this->canManage($user) && ! ($user !== null && $user->hasRole(UserRole::Headmaster)) && (! is_numeric($studentId) || $submission->student_id !== (int) $studentId)) {
-            abort(403);
+
+        $isOwnSubmission = is_numeric($studentId) && (int) $submission->student_id === (int) $studentId;
+        $canManageAll = $this->scope->bypasses($user) || ($user !== null && $user->hasRole(UserRole::Headmaster));
+
+        if (! $isOwnSubmission && ! $canManageAll) {
+            $assignment = $submission->assignment;
+            $isOwnAssignment = $assignment !== null && (int) $assignment->created_by === (int) $user?->id;
+
+            if (! $this->canManage($user) || ! $isOwnAssignment) {
+                abort(403);
+            }
         }
 
         if ($submission->file_path === null) {
@@ -236,6 +283,11 @@ class LmsAssignmentController extends Controller
     {
         if (! $this->canManage($request->user())) {
             abort(403);
+        }
+
+        if (! $this->scope->bypasses($request->user())
+            && (int) $lmsAssignment->created_by !== (int) $request->user()?->id) {
+            abort(403, 'Anda hanya dapat menghapus tugas yang Anda buat sendiri.');
         }
 
         $title = $lmsAssignment->title;

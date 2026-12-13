@@ -12,6 +12,7 @@ use App\Models\StudentGrade;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAttendance;
+use App\Models\TeachingAssignment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -23,6 +24,7 @@ class GradingReportPromotionLeaveTest extends TestCase
     public function test_bulk_grades_calculation_and_report_card_pdf(): void
     {
         $teacherUser = User::factory()->create(['role' => UserRole::Teacher->value]);
+        $teacher = Teacher::factory()->create(['user_id' => $teacherUser->id, 'nama' => 'Ustadz Ahmad']);
         $studentUser = User::factory()->create(['role' => UserRole::Siswa->value]);
 
         $period = AcademicPeriod::query()->create([
@@ -37,8 +39,15 @@ class GradingReportPromotionLeaveTest extends TestCase
             'academic_period_id' => $period->id,
             'nama' => '8A',
             'tingkat' => '8',
+            'wali_kelas_id' => $teacher->id,
         ]);
         $subject = Subject::query()->create(['kode' => 'AQD', 'nama' => 'Akidah Akhlak', 'kelompok' => 'agama', 'kkm' => 75]);
+        TeachingAssignment::query()->create([
+            'academic_period_id' => $period->id,
+            'class_id' => $class->id,
+            'subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+        ]);
         $student = Student::factory()->create(['user_id' => $studentUser->id, 'nama' => 'Fatimah Zahra', 'status' => 'aktif']);
         $student->enrollments()->create(['class_id' => $class->id, 'academic_period_id' => $period->id]);
 
