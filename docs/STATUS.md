@@ -92,4 +92,5 @@
 
 ## Blocker / Catatan
 
-- Belum ada blocker.
+- GitHub Actions CI (`.github/workflows/tests.yml`) masih memakai `php-version: '8.3'`, sedangkan `openspout/openspout` v5.15 & `symfony/*` v8.2 di `composer.lock` membutuhkan PHP `>= 8.4` — perlu diperbarui ke PHP `8.4`/`8.5` (dan selaraskan syarat PHP di `README.md` & `composer.json`) agar badge CI hijau.
+- Branch `main` di GitHub belum memakai Ruleset / Branch Protection (opsional: aktifkan anti-force-push, anti-hapus, & status check `ci` dengan bypass Admin).

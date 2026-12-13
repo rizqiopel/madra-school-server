@@ -82,9 +82,9 @@ Menyiapkan repository GitHub publik yang rapi, aman, dan ramah bagi dua jenis pe
     - Buat `.github/ISSUE_TEMPLATE/bug_report.yml` & `feature_request.yml` agar feedback dari penonton sosmed terstruktur (versi Windows, langkah reproduksi, screenshot).
     - Verifikasi: File tersedia di root dan `.github/ISSUE_TEMPLATE/`.
 
-- [ ] **Task 5 (Opsional):** Siapkan aset visual (`docs/screenshots/`) & _Demo Seeder_
-    - Ambil 4–6 screenshot tampilan kunci (Dashboard, Panel Server LAN + QR, Presensi QR, CBT, Rapor/Surat PDF, Keuangan) untuk `README.md` sekaligus bahan postingan sosmed.
-    - Opsional: tambah seeder data dummy madrasah agar penguji developer bisa langsung melihat aplikasi terisi data.
+- [x] **Task 5 (Opsional):** Siapkan aset visual (`docs/screenshots/`) & banner Social Preview (`1280×640`)
+    - 6 screenshot tampilan kunci (`01-dashboard.png` s.d. `06-keuangan-bos.png`) + `social-preview.png` (`1280×640`) disimpan di `docs/screenshots/` dan ditampilkan di `README.md`.
+    - Tinggal unggah `docs/screenshots/social-preview.png` di GitHub _Settings → General → Social preview_ (GitHub API belum mendukung upload Social Preview otomatis).
 
 ### Bagian 3 — Pembuatan Repo GitHub & Rilis Perdana
 
@@ -115,3 +115,5 @@ Menyiapkan repository GitHub publik yang rapi, aman, dan ramah bagi dua jenis pe
 - **Windows SmartScreen Warning:** Karena installer `.exe` belum ditandatangani sertifikat EV Code Signing, Windows akan menampilkan peringatan _"Windows protected your PC"_. Solusi jangka pendek: sertakan screenshot panduan _"More info → Run anyway"_ + `SHA256SUMS.txt` di Release Notes.
 - **Bundling `frankenphp.exe`:** Perlu dipastikan saat `php artisan native:build win` apakah `bin/frankenphp.exe` otomatis masuk ke paket installer atau perlu ditaruh di folder tertentu agar pengguna non-teknis tidak perlu mengunduh sidecar manual.
 - **Ukuran & Kuota GitHub Releases:** File ~144 MB sangat aman di GitHub Releases (batas 2 GB per file, bandwidth unduh gratis untuk repo publik).
+- **CI GitHub Actions (PHP Version):** Workflow `.github/workflows/tests.yml` saat ini masih memakai PHP `8.3`, sementara `composer.lock` (`openspout` v5.15 & `symfony/*` v8.2) membutuhkan PHP `>= 8.4`. Perlu dinaikkan ke PHP `8.4`/`8.5` (plus syarat PHP di `README.md` & `composer.json`) pada pembaruan berikutnya agar badge CI hijau.
+- **Proteksi Branch `main`:** Opsional mengaktifkan GitHub Ruleset ringan (anti-force-push, anti-hapus, dan wajib lulus check `ci` untuk PR, dengan bypass Admin).

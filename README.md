@@ -23,6 +23,22 @@ _Manage Smarter. Educate Better._
 
 ---
 
+## Tampilan Aplikasi
+
+|                   Dashboard Madrasah                    |                   Panel Server LAN & QR Akses                   |
+| :-----------------------------------------------------: | :-------------------------------------------------------------: |
+| ![Dashboard MADRA](./docs/screenshots/01-dashboard.png) | ![Panel Server LAN](./docs/screenshots/02-panel-server-lan.png) |
+
+|                  Scanner Presensi QR Hybrid                   |                      Surat Keluar Kemenag & PDF                       |
+| :-----------------------------------------------------------: | :-------------------------------------------------------------------: |
+| ![Scanner Presensi QR](./docs/screenshots/03-presensi-qr.png) | ![Surat Keluar Kemenag](./docs/screenshots/04-persuratan-kemenag.png) |
+
+|           Ujian Berbasis Komputer (CBT)           |                  Buku Kas Umum BOS & Komite                  |
+| :-----------------------------------------------: | :----------------------------------------------------------: |
+| ![Ujian CBT](./docs/screenshots/05-ujian-cbt.png) | ![Buku Kas Umum BOS](./docs/screenshots/06-keuangan-bos.png) |
+
+---
+
 ## Fitur Utama
 
 | Modul                      | Ringkasan Fitur                                                                                                                                                                                                                                             |
