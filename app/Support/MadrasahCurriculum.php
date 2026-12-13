@@ -72,7 +72,7 @@ class MadrasahCurriculum
                 ['kode' => 'INF', 'nama' => 'Informatika', 'kelompok' => 'Umum', 'kkm' => 75],
                 ['kode' => 'P5RA', 'nama' => 'Projek P5RA', 'kelompok' => 'Kokurikuler (P5RA)', 'kkm' => 75],
             ],
-            'MA', 'MAK' => array_values(array_merge([
+            'MA', 'MAK' => array_merge([
                 ['kode' => 'QH', 'nama' => "Al-Qur'an Hadis", 'kelompok' => 'PAI & Bahasa Arab', 'kkm' => 75],
                 ['kode' => 'AA', 'nama' => 'Akidah Akhlak', 'kelompok' => 'PAI & Bahasa Arab', 'kkm' => 75],
                 ['kode' => 'FIQ', 'nama' => 'Fikih', 'kelompok' => 'PAI & Bahasa Arab', 'kkm' => 75],
@@ -95,7 +95,7 @@ class MadrasahCurriculum
                 ['kode' => 'P5RA', 'nama' => 'Projek P5RA', 'kelompok' => 'Kokurikuler (P5RA)', 'kkm' => 75],
             ], $jenjang === 'MAK' ? [
                 ['kode' => 'KEJ', 'nama' => 'Dasar-Dasar Program Keahlian (Kejuruan)', 'kelompok' => 'Kejuruan', 'kkm' => 75],
-            ] : [])),
+            ] : []),
             default => [],
         };
     }

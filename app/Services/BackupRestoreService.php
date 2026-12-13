@@ -120,12 +120,12 @@ class BackupRestoreService
             return [];
         }
 
-        return collect(File::files($dir))
+        return array_values(collect(File::files($dir))
             ->filter(fn (SplFileInfo $file): bool => in_array(strtolower($file->getExtension()), ['zip', 'sqlite'], true))
             ->sortByDesc(fn (SplFileInfo $file): int => $file->getMTime())
             ->values()
             ->map(function (SplFileInfo $file): array {
-                $bytes = $file->getSize();
+                $bytes = (int) $file->getSize();
 
                 return [
                     'filename' => $file->getFilename(),
@@ -135,7 +135,7 @@ class BackupRestoreService
                     'type' => strtolower($file->getExtension()),
                 ];
             })
-            ->all();
+            ->all());
     }
 
     public function resolveStoredBackupPath(string $filename, ?string $directory = null): ?string

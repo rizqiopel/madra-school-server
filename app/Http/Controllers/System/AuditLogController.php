@@ -26,7 +26,7 @@ class AuditLogController extends Controller
                 'module' => $log->module,
                 'entity_type' => $log->entity_type,
                 'entity_id' => $log->entity_id,
-                'user_name' => $log->user?->name ?? 'Sistem',
+                'user_name' => $log->user->name ?? 'Sistem',
                 'username' => $log->user?->username,
                 'ip_address' => $log->ip_address,
                 'created_at' => $log->created_at->format('Y-m-d H:i:s'),

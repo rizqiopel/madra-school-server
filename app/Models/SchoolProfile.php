@@ -68,6 +68,6 @@ class SchoolProfile extends Model
             return null;
         }
 
-        return route('institution.logo', ['v' => $this->updated_at?->timestamp ?? 1]);
+        return route('institution.logo', ['v' => $this->updated_at->timestamp ?? 1]);
     }
 }

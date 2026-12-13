@@ -67,7 +67,7 @@ class InstitutionController extends Controller
         unset($validated['logo']);
 
         if (! empty($validated['headmaster_teacher_id'])) {
-            $headmaster = Teacher::query()->find($validated['headmaster_teacher_id']);
+            $headmaster = Teacher::query()->find((int) $validated['headmaster_teacher_id']);
             if ($headmaster !== null) {
                 $validated['nama_kepala_madrasah'] = $headmaster->nama;
             }

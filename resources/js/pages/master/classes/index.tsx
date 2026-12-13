@@ -91,7 +91,9 @@ export default function SchoolClassesIndex({
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<SchoolClassItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>(
+        {},
+    );
 
     const defaultPeriod = selectedPeriodId ? String(selectedPeriodId) : '';
     const defaultTingkat = tingkatOptions[0] ?? 'Kelas 7';
@@ -389,7 +391,9 @@ export default function SchoolClassesIndex({
                                 </Label>
                                 <Select
                                     value={watch('tingkat')}
-                                    onValueChange={(v) => setValue('tingkat', v)}
+                                    onValueChange={(v) =>
+                                        setValue('tingkat', v)
+                                    }
                                 >
                                     <SelectTrigger id="tingkat">
                                         <SelectValue placeholder="Pilih tingkat" />

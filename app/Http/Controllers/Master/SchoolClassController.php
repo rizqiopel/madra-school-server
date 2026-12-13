@@ -26,7 +26,7 @@ class SchoolClassController extends Controller
             ->get(['id', 'tahun_ajaran', 'semester', 'is_active']);
 
         $selectedPeriodId = $request->integer('academic_period_id')
-            ?: ($periods->firstWhere('is_active', true)?->id ?? $periods->first()?->id);
+            ?: ($periods->firstWhere('is_active', true)->id ?? $periods->first()?->id);
 
         $classes = SchoolClass::query()
             ->when($selectedPeriodId, fn ($q) => $q->where('academic_period_id', $selectedPeriodId))
@@ -54,7 +54,7 @@ class SchoolClassController extends Controller
             ->orderBy('nama')
             ->get(['id', 'nama']);
 
-        $jenjang = SchoolProfile::current()?->jenjang ?? 'MTs';
+        $jenjang = SchoolProfile::current()->jenjang ?? 'MTs';
         $tingkatOptions = match ($jenjang) {
             'RA' => ['Kelompok A', 'Kelompok B'],
             'MI' => ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
@@ -110,15 +110,15 @@ class SchoolClassController extends Controller
             ->where('class_id', $schoolClass->id)
             ->with('student:id,nisn,nism,nama,jenis_kelamin,status')
             ->get()
-            ->sortBy(fn (ClassEnrollment $e): string => $e->student?->nama ?? '')
+            ->sortBy(fn (ClassEnrollment $e): string => $e->student->nama ?? '')
             ->values()
             ->map(fn (ClassEnrollment $enrollment): array => [
                 'id' => $enrollment->id,
                 'student_id' => $enrollment->student_id,
-                'nisn' => $enrollment->student?->nisn ?? '',
+                'nisn' => $enrollment->student->nisn ?? '',
                 'nism' => $enrollment->student?->nism,
-                'nama' => $enrollment->student?->nama ?? '',
-                'jenis_kelamin' => $enrollment->student?->jenis_kelamin ?? 'L',
+                'nama' => $enrollment->student->nama ?? '',
+                'jenis_kelamin' => $enrollment->student->jenis_kelamin ?? 'L',
             ]);
 
         $enrolledStudentIdsInPeriod = ClassEnrollment::query()

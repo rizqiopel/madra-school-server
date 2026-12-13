@@ -17,7 +17,7 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if (! $user || ($roles !== [] && ! $user->hasAnyRole($roles))) {
+        if (! $user || ($roles !== [] && ! $user->hasAnyRole(array_values($roles)))) {
             abort(403, 'Anda tidak memiliki izin untuk mengakses halaman ini.');
         }
 

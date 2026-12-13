@@ -123,8 +123,8 @@ class StudentController extends Controller
                     'period' => $e->academicPeriod
                         ? "{$e->academicPeriod->tahun_ajaran} ({$e->academicPeriod->semester})"
                         : '—',
-                    'class_name' => $e->schoolClass?->nama ?? '—',
-                    'tingkat' => $e->schoolClass?->tingkat ?? '—',
+                    'class_name' => $e->schoolClass->nama ?? '—',
+                    'tingkat' => $e->schoolClass->tingkat ?? '—',
                 ]),
             'hasValidNsm' => $this->nismGenerator->hasValidNsm(),
             'canViewNik' => $this->canViewNik($request),
@@ -308,7 +308,7 @@ class StudentController extends Controller
             'tanggal_keluar.required' => 'Tanggal kelulusan wajib diisi.',
         ]);
 
-        $schoolClass = SchoolClass::query()->findOrFail($validated['class_id']);
+        $schoolClass = SchoolClass::query()->findOrFail((int) $validated['class_id']);
         $studentIds = $schoolClass->enrollments()->pluck('student_id');
 
         $count = 0;

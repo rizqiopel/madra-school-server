@@ -43,8 +43,8 @@ class AuditService
             'entity_id' => $entity !== null ? (string) $entity->getKey() : null,
             'old_values' => $oldValues !== null ? $this->redact($oldValues) : null,
             'new_values' => $newValues !== null ? $this->redact($newValues) : null,
-            'ip_address' => $request?->ip(),
-            'user_agent' => $request?->userAgent(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
             'created_at' => now(),
         ]);
     }

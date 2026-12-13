@@ -45,11 +45,11 @@ class DocumentController extends Controller
                 'document_number' => $doc->document_number,
                 'document_date' => $doc->document_date?->format('Y-m-d'),
                 'category_id' => $doc->category_id,
-                'category_name' => $doc->category?->name ?? '—',
+                'category_name' => $doc->category->name ?? '—',
                 'period_label' => $doc->academicPeriod
                     ? "{$doc->academicPeriod->tahun_ajaran} ({$doc->academicPeriod->semester})"
                     : '—',
-                'uploader_name' => $doc->uploader?->name ?? '—',
+                'uploader_name' => $doc->uploader->name ?? '—',
                 'file_name' => $doc->file_name,
                 'file_size_human' => $this->formatBytes($doc->file_size),
                 'visibility' => $doc->visibility,

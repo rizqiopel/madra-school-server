@@ -200,9 +200,9 @@ class ExcelMasterService
                             ? "{$enrollment->schoolClass->tingkat} - {$enrollment->schoolClass->nama}"
                             : '';
 
-                        $ayah = $student->guardians->first(fn (Guardian $g): bool => strtolower((string) $g->pivot?->relationship) === 'ayah')?->full_name ?? '';
-                        $ibu = $student->guardians->first(fn (Guardian $g): bool => strtolower((string) $g->pivot?->relationship) === 'ibu')?->full_name ?? '';
-                        $wali = $student->guardians->first(fn (Guardian $g): bool => strtolower((string) $g->pivot?->relationship) === 'wali')?->full_name ?? '';
+                        $ayah = $student->guardians->first(fn (Guardian $g): bool => strtolower((string) $g->pivot?->getAttribute('relationship')) === 'ayah')->full_name ?? '';
+                        $ibu = $student->guardians->first(fn (Guardian $g): bool => strtolower((string) $g->pivot?->getAttribute('relationship')) === 'ibu')->full_name ?? '';
+                        $wali = $student->guardians->first(fn (Guardian $g): bool => strtolower((string) $g->pivot?->getAttribute('relationship')) === 'wali')->full_name ?? '';
 
                         $writer->addRow(Row::fromValues([
                             $student->nisn,
@@ -289,7 +289,7 @@ class ExcelMasterService
                 );
 
                 if ($rowIndex === 1) {
-                    $headers = array_map(fn (string $h): string => $this->normalizeHeader($h), $cells);
+                    $headers = array_values(array_map(fn (string $h): string => $this->normalizeHeader($h), $cells));
                     if ($this->looksLikeEmisHeaders($headers)) {
                         $detectedFormat = 'emis';
                     }
@@ -699,7 +699,7 @@ class ExcelMasterService
             'email' => $email !== '' ? $email : null,
             'jenis_kepegawaian' => $jenisKepegawaian,
             'kategori_gtk' => $kategoriGtk,
-            'jabatan' => $jabatan !== '' ? $jabatan : null,
+            'jabatan' => $jabatan,
             'status' => $status,
         ], $errors];
     }
@@ -880,7 +880,7 @@ class ExcelMasterService
         foreach (['Y-m-d', 'd-m-Y', 'd/m/Y', 'Y/m/d'] as $format) {
             try {
                 $parsed = Carbon::createFromFormat($format, $clean);
-                if ($parsed !== false && $parsed->format($format) === $clean) {
+                if ($parsed !== null && $parsed->format($format) === $clean) {
                     return $parsed->format('Y-m-d');
                 }
             } catch (\Throwable) {

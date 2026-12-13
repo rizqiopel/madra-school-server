@@ -72,7 +72,9 @@ export default function SubjectsIndex({
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<SubjectItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>(
+        {},
+    );
 
     const defaultKelompok = kelompokOptions[0] ?? 'PAI & Bahasa Arab';
 

@@ -52,7 +52,9 @@ type Props = {
 };
 
 const periodSchema = z.object({
-    tahun_ajaran: z.string().min(4, 'Tahun ajaran wajib diisi (mis. 2026/2027)'),
+    tahun_ajaran: z
+        .string()
+        .min(4, 'Tahun ajaran wajib diisi (mis. 2026/2027)'),
     semester: z.enum(['Ganjil', 'Genap']),
     tanggal_mulai: z.string().min(1, 'Tanggal mulai wajib diisi'),
     tanggal_selesai: z.string().min(1, 'Tanggal selesai wajib diisi'),
@@ -64,7 +66,9 @@ export default function AcademicPeriodsIndex({ periods, status }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<AcademicPeriodItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>(
+        {},
+    );
 
     const {
         register,
@@ -130,7 +134,11 @@ export default function AcademicPeriodsIndex({ periods, status }: Props) {
     };
 
     const handleDelete = (item: AcademicPeriodItem) => {
-        if (!window.confirm(`Hapus periode ${item.tahun_ajaran} (${item.semester})?`)) {
+        if (
+            !window.confirm(
+                `Hapus periode ${item.tahun_ajaran} (${item.semester})?`,
+            )
+        ) {
             return;
         }
         router.delete(destroyPeriod.url(item.id), { preserveScroll: true });
@@ -254,8 +262,8 @@ export default function AcademicPeriodsIndex({ periods, status }: Props) {
                                 : 'Tambah Periode Akademik'}
                         </DialogTitle>
                         <DialogDescription>
-                            Tentukan tahun ajaran, semester, dan rentang
-                            tanggal efektif.
+                            Tentukan tahun ajaran, semester, dan rentang tanggal
+                            efektif.
                         </DialogDescription>
                     </DialogHeader>
 

@@ -124,12 +124,12 @@ class TeacherScopeService
         $key = "{$teacherId}:{$periodId}";
 
         if (! isset($this->homeroomCache[$key])) {
-            $this->homeroomCache[$key] = SchoolClass::query()
+            $this->homeroomCache[$key] = array_values(SchoolClass::query()
                 ->where('wali_kelas_id', $teacherId)
                 ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
                 ->pluck('id')
                 ->map(fn ($id): int => (int) $id)
-                ->all();
+                ->all());
         }
 
         return $this->homeroomCache[$key];
@@ -176,7 +176,7 @@ class TeacherScopeService
      */
     private function assignedPairs(int $teacherId, int $periodId): array
     {
-        return TeachingAssignment::query()
+        return array_values(TeachingAssignment::query()
             ->where('teacher_id', $teacherId)
             ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
             ->get(['class_id', 'subject_id'])
@@ -184,7 +184,7 @@ class TeacherScopeService
                 'class_id' => (int) $ta->class_id,
                 'subject_id' => (int) $ta->subject_id,
             ])
-            ->all();
+            ->all());
     }
 
     private function resolvePeriodId(?int $periodId): int
@@ -193,7 +193,7 @@ class TeacherScopeService
             return $periodId;
         }
 
-        return (int) (AcademicPeriod::active()?->id ?? 0);
+        return (int) (AcademicPeriod::active()->id ?? 0);
     }
 
     /**

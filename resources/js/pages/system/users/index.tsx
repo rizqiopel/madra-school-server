@@ -124,7 +124,8 @@ export default function UsersManagementPage({
 
     const selectableTeachers = teachers.filter(
         (t) =>
-            t.user_id === null || (editing !== null && t.user_id === editing.id),
+            t.user_id === null ||
+            (editing !== null && t.user_id === editing.id),
     );
 
     const toggleRole = (roleValue: string) => {

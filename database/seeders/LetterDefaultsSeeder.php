@@ -187,7 +187,7 @@ class LetterDefaultsSeeder extends Seeder
                 [
                     'name' => $template['name'],
                     'category' => $template['category'],
-                    'classification_id' => $classificationMap[$template['classification_code']] ?? null,
+                    'classification_id' => $classificationMap[$template['classification_code']],
                     'subject_template' => $template['subject_template'],
                     'body_template' => $template['body_template'],
                     'variables_json' => $template['variables_json'],

@@ -88,11 +88,7 @@ class User extends Authenticatable implements PasskeyUser
      */
     public function roleSlugs(): array
     {
-        $slugs = [];
-
-        if ($this->role instanceof UserRole) {
-            $slugs[] = $this->role->value;
-        }
+        $slugs = [$this->role->value];
 
         $pivotRoles = $this->relationLoaded('roles')
             ? $this->roles->pluck('name')->all()

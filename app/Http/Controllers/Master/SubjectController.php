@@ -17,7 +17,7 @@ class SubjectController extends Controller
 {
     public function index(Request $request): Response
     {
-        $jenjang = SchoolProfile::current()?->jenjang ?? 'MTs';
+        $jenjang = SchoolProfile::current()->jenjang ?? 'MTs';
         $subjects = Subject::query()
             ->orderBy('kelompok')
             ->orderBy('kode')
@@ -33,7 +33,7 @@ class SubjectController extends Controller
 
     public function seedDefaults(): RedirectResponse
     {
-        $jenjang = SchoolProfile::current()?->jenjang ?? 'MTs';
+        $jenjang = SchoolProfile::current()->jenjang ?? 'MTs';
         $defaults = MadrasahCurriculum::defaultSubjectsForJenjang($jenjang);
         $added = 0;
 

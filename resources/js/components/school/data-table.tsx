@@ -70,7 +70,7 @@ export function DataTable<TData, TValue>({
 
             <div className="overflow-x-auto rounded-lg border bg-background">
                 <table className="w-full text-left text-sm">
-                    <thead className="border-b bg-muted/50 text-xs uppercase text-muted-foreground">
+                    <thead className="border-b bg-muted/50 text-xs text-muted-foreground uppercase">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <tr key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => {

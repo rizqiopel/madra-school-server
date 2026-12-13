@@ -36,17 +36,17 @@ return [
     /**
      * The copyright notice for your application.
      */
-    'copyright' => env('NATIVEPHP_APP_COPYRIGHT'),
+    'copyright' => env('NATIVEPHP_APP_COPYRIGHT', 'Copyright © 2026 MADRA Project'),
 
     /**
      * The description of your application.
      */
-    'description' => env('NATIVEPHP_APP_DESCRIPTION', 'All-in-One Local-First School Server & LMS'),
+    'description' => env('NATIVEPHP_APP_DESCRIPTION', 'All-in-One Local-First Madrasah Management System & School Server'),
 
     /**
      * The Website of your application.
      */
-    'website' => env('NATIVEPHP_APP_WEBSITE', 'https://nativephp.com'),
+    'website' => env('NATIVEPHP_APP_WEBSITE', 'https://github.com/rizqiopel/madra-school-server'),
 
     /**
      * The repository information used by electron-builder when publishing.
@@ -54,7 +54,7 @@ return [
      */
     'repository' => [
         'type' => env('NATIVEPHP_REPOSITORY_TYPE', 'git'),
-        'url' => env('NATIVEPHP_REPOSITORY_URL'),
+        'url' => env('NATIVEPHP_REPOSITORY_URL', 'https://github.com/rizqiopel/madra-school-server.git'),
     ],
 
     /**

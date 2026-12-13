@@ -199,7 +199,7 @@ class ReportCardController extends Controller
                 'student_id' => (int) $validated['student_id'],
             ],
             [
-                'class_id' => $validated['class_id'] ?? null,
+                'class_id' => $classId,
                 'attitude_predicate' => $validated['attitude_predicate'],
                 'homeroom_note' => $validated['homeroom_note'] ?? null,
                 'extracurricular_json' => $validated['extracurricular_json'] ?? [],

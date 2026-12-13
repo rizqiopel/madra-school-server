@@ -20,10 +20,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    generateNism,
-    index as studentsIndex,
-} from '@/routes/master/students';
+import { generateNism, index as studentsIndex } from '@/routes/master/students';
 import {
     destroy as destroyGuardian,
     store as storeGuardian,
@@ -199,9 +196,7 @@ export default function StudentShowPage({
                         <div>
                             <p className="text-xs text-muted-foreground">NIK</p>
                             <p className="font-mono">
-                                {canViewNik
-                                    ? (student.nik ?? '—')
-                                    : 'Terbatas'}
+                                {canViewNik ? (student.nik ?? '—') : 'Terbatas'}
                             </p>
                         </div>
                         <div>
@@ -358,7 +353,9 @@ export default function StudentShowPage({
                         className="grid gap-3 rounded-lg border bg-muted/30 p-4 sm:grid-cols-4"
                     >
                         <div className="grid gap-1.5">
-                            <Label htmlFor="g_name">Nama Orang Tua/Wali *</Label>
+                            <Label htmlFor="g_name">
+                                Nama Orang Tua/Wali *
+                            </Label>
                             <Input
                                 id="g_name"
                                 value={fullName}

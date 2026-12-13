@@ -181,9 +181,9 @@ class DashboardController extends Controller
         ]) ?? false;
 
         $teacherSummary = null;
-        if ($isTeacher && $user !== null) {
+        if ($isTeacher) {
             $teacherId = (int) ($user->teacher()->value('id') ?? 0);
-            $periodId = (int) ($activePeriod?->id ?? 0);
+            $periodId = (int) ($activePeriod->id ?? 0);
 
             $assignments = TeachingAssignment::query()
                 ->where('teacher_id', $teacherId)
@@ -207,7 +207,7 @@ class DashboardController extends Controller
         }
 
         $studentSummary = null;
-        if ($isStudent && $user !== null) {
+        if ($isStudent) {
             $student = Student::query()->where('user_id', $user->id)->first();
             if ($student !== null) {
                 $classId = ClassEnrollment::query()

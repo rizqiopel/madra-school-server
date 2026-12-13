@@ -123,7 +123,9 @@ export default function StudentsIndex({
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<StudentItem | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>(
+        {},
+    );
 
     const [resetTarget, setResetTarget] = useState<StudentItem | null>(null);
     const [newPassword, setNewPassword] = useState('');
