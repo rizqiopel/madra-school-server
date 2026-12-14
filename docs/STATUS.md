@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-13  
-**Fase Aktif:** Publikasi GitHub (`rizqiopel/madra-school-server`) Selesai — Siap Uji Integrasi LAN & Rilis Installer `.exe`  
-**Plan Aktif:** [16-github-repo-dan-distribusi.md](./plans/16-github-repo-dan-distribusi.md) _(Task 1–4 & 6 selesai; Task 5 screenshot/demo & Task 7 rilis `.exe` menyusul setelah uji LAN)_
+**Terakhir diperbarui:** 2026-12-14  
+**Fase Aktif:** Dashboard Adaptif 8 Peran + Grafik Selesai — Siap Uji Integrasi LAN & Rilis Installer `.exe`  
+**Plan Terakhir Selesai:** [17-dashboard-adaptif-per-peran.md](./plans/17-dashboard-adaptif-per-peran.md) _(Status: Selesai — 5/5 task)_
 
 ---
 
@@ -81,6 +81,7 @@
 - [x] Logo madrasah tampil di header dashboard, `apple-touch-icon` tunggal, dan `logoUrl()` memakai cache-buster
 - [~] Penegakan tabel `permissions` (middleware/Gate) **ditunda** atas permintaan user; `User::hasPermission()` sudah ada dan teruji, siap dipakai pada plan lanjutan
 - Verifikasi Plan 16 (Publikasi GitHub): `composer ci:check` lulus 100% (`vp check` 137 file bersih, `tsc --noEmit` bersih, `pint` lulus, `phpstan` level 7 0 error, `phpunit` 111/111 — 772 assertions). Repository publik `https://github.com/rizqiopel/madra-school-server` (MIT) telah dibuat lengkap dengan `README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, dan template GitHub Issues.
+- [x] **Dashboard Adaptif 8 Peran & Grafik (Plan 17 — Selesai):** `DashboardDataService` kondisional per peran, urutan tumpuk otomatis multi-role (Opsi B), grafik `recharts` (`AttendanceTrendChart` 7 hari & `CashflowChart` 6 bulan), workspace harian khusus Guru (Jadwal Hari Ini, CBT, Aksi Cepat), Siswa (CBT Aktif, Jadwal Hari Ini, Tugas LMS, progress kehadiran ringan), Kepala Madrasah (Butuh Persetujuan), Bendahara (Keuangan detail + 5 transaksi terakhir tanpa noise kehadiran), TU, dan Admin/Operator (`latestBackup`) — Verifikasi `composer ci:check` lulus 100% (`phpunit` 115/115 — 926 assertions, `phpstan` 0 error, `vp build` bersih).
 
 ---
 
