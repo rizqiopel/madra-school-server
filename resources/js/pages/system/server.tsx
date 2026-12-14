@@ -664,9 +664,10 @@ export default function ServerPanel({ server, tunnel, status, error }: Props) {
                             </Badge>
                         </div>
                         <CardDescription>
-                            Pemeriksaan pembaruan bersifat opsional (membutuhkan
-                            koneksi internet). Aplikasi tetap berjalan 100%
-                            offline tanpa pengecekan ini.
+                            Dari Operator untuk Madrasah Indonesia. Pemeriksaan
+                            pembaruan bersifat opsional (membutuhkan koneksi
+                            internet) — aplikasi tetap berjalan 100% offline
+                            tanpa pengecekan ini.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">

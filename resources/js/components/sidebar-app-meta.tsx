@@ -140,6 +140,10 @@ export function SidebarAppMeta() {
                     )}
                 </div>
 
+                <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+                    Dari Operator untuk Madrasah Indonesia
+                </p>
+
                 <a
                     href={appMeta.support_url}
                     target="_blank"

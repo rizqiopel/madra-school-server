@@ -231,8 +231,8 @@ export default function Welcome() {
 
                 <footer className="border-t py-4 text-center text-xs text-muted-foreground">
                     {isConfigured
-                        ? `${school.nama_sekolah} — Didukung oleh MADRA`
-                        : 'MADRA — Madrasah Management System • Local-First Desktop Server'}
+                        ? `${school.nama_sekolah} — Didukung oleh MADRA • Dari Operator untuk Madrasah Indonesia`
+                        : 'MADRA — Madrasah Management System • Dari Operator untuk Madrasah Indonesia'}
                 </footer>
             </div>
         </>
