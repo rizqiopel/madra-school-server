@@ -5,13 +5,16 @@ namespace App\Providers;
 use App\Models\User;
 use App\Services\AuditService;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Native\Desktop\Http\Middleware\PreventRegularBrowserAccess;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,7 +33,29 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSqlite();
+        $this->allowLanServerBrowserAccess();
         $this->registerAuditListeners();
+    }
+
+    /**
+     * Allow regular browsers and mobile devices on the school Wi-Fi LAN to access
+     * the FrankenPHP sidecar process while keeping NativePHP's internal server locked down.
+     */
+    protected function allowLanServerBrowserAccess(): void
+    {
+        $raw = $_SERVER['MADRA_LAN_SERVER'] ?? $_ENV['MADRA_LAN_SERVER'] ?? getenv('MADRA_LAN_SERVER');
+
+        if (! filter_var($raw, FILTER_VALIDATE_BOOL)) {
+            return;
+        }
+
+        $this->app->bind(PreventRegularBrowserAccess::class, static fn (): PreventRegularBrowserAccess => new class extends PreventRegularBrowserAccess
+        {
+            public function handle(Request $request, Closure $next): mixed
+            {
+                return $next($request);
+            }
+        });
     }
 
     /**

@@ -4,9 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use App\Services\LanServerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia as Assert;
+use Native\Desktop\Http\Middleware\PreventRegularBrowserAccess;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class ServerPanelTest extends TestCase
@@ -65,5 +69,38 @@ class ServerPanelTest extends TestCase
 
         $response->assertRedirect(route('system.server.index'));
         $response->assertSessionHas('error');
+    }
+
+    public function test_lan_server_process_bypasses_nativephp_regular_browser_block(): void
+    {
+        config([
+            'nativephp-internal.running' => true,
+            'nativephp-internal.secret' => 'test-secret',
+        ]);
+
+        $middleware = app(PreventRegularBrowserAccess::class);
+        $request = Request::create('/');
+
+        try {
+            $middleware->handle($request, fn () => response('ok'));
+            $this->fail('Expected PreventRegularBrowserAccess to abort with 403 outside LAN server mode.');
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+
+        $_SERVER['MADRA_LAN_SERVER'] = '1';
+
+        try {
+            $provider = new AppServiceProvider($this->app);
+            $provider->boot();
+
+            $lanMiddleware = app(PreventRegularBrowserAccess::class);
+            $response = $lanMiddleware->handle($request, fn () => response('ok'));
+
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertSame('ok', $response->getContent());
+        } finally {
+            unset($_SERVER['MADRA_LAN_SERVER']);
+        }
     }
 }

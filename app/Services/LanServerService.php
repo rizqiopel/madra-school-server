@@ -138,6 +138,9 @@ class LanServerService
                     cmd: $command,
                     alias: self::CHILD_PROCESS_ALIAS,
                     cwd: base_path(),
+                    env: [
+                        'MADRA_LAN_SERVER' => '1',
+                    ],
                     persistent: true,
                 );
             } else {

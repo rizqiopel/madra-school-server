@@ -106,7 +106,6 @@ class NativeAppServiceProvider implements ProvidesPhpIni
             'memory_limit' => '512M',
             'upload_max_filesize' => '50M',
             'post_max_size' => '55M',
-            'max_execution_time' => '120',
             'date.timezone' => (string) config('app.timezone', 'Asia/Jakarta'),
         ];
     }
