@@ -4,6 +4,8 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-14
+
 ### Added
 
 - **Fase 1 & 1B (Fondasi Server, Master Data & Identitas Madrasah):**

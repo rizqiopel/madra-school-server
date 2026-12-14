@@ -3,7 +3,7 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2026-12-14  
-**Fase Aktif:** Dashboard Adaptif 8 Peran + Grafik Selesai — Siap Uji Integrasi LAN & Rilis Installer `.exe`  
+**Fase Aktif:** Rilis Beta `v0.1.0-beta.1` Windows Installer `.exe` & Siap Uji Lapangan LAN  
 **Plan Terakhir Selesai:** [17-dashboard-adaptif-per-peran.md](./plans/17-dashboard-adaptif-per-peran.md) _(Status: Selesai — 5/5 task)_
 
 ---
@@ -87,10 +87,10 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Uji end-to-end seluruh modul Fase 1-5 di server lokal / jaringan LAN (termasuk skenario FrankenPHP, Presensi QR, CBT, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional) serta skenario RBAC Plan 15.
-2. Opsional: tambahkan screenshot tampilan kunci ke `docs/screenshots/` dan pasang Social Preview banner (1280×640) di pengaturan GitHub repo untuk posting media sosial.
-3. Jalankan build rilis Windows Desktop Installer (`php artisan native:build win`) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md) dan unggah ke GitHub Releases (`v0.1.0-beta.1`) bersama `SHA256SUMS.txt`.
+1. Uji end-to-end seluruh modul Fase 1-5 di jaringan Wi-Fi LAN nyata (termasuk skenario FrankenPHP multi-HP, Presensi QR, CBT simultan, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional) menggunakan installer `v0.1.0-beta.1`.
+2. Opsional: penegakan tabel `permissions` di middleware/Gate (Plan 15 Task 3) pada plan lanjutan bila diperlukan.
 
 ## Blocker / Catatan
 
-- Branch `main` di GitHub belum memakai Ruleset / Branch Protection (opsional: aktifkan anti-force-push, anti-hapus, & status check `ci` dengan bypass Admin).
+- Branch `main` di GitHub sudah dilindungi Ruleset `Protect main` (anti-hapus, anti-force-push, wajib status check `ci`, dengan bypass Admin), dan Dependabot PR #1 sudah di-merge.
+- Rilis prarilis `v0.1.0-beta.1` (`MADRA School Server-0.1.0-setup.exe`, 189.39 MB + `SHA256SUMS.txt`) telah di-build dan dipublikasikan ke GitHub Releases.
