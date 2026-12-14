@@ -7,7 +7,6 @@ use App\Models\QuestionBank;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 
 class QuestionExcelService
@@ -79,22 +78,20 @@ class QuestionExcelService
      */
     public function importFromXlsx(QuestionBank $bank, string $filePath): array
     {
-        $reader = new Reader;
-        $reader->open($filePath);
+        $sheets = app(XlsxSheetReader::class)->readSheets($filePath);
 
         $rowsToInsert = [];
         $skipped = 0;
         $maxOrder = (int) (Question::query()->where('question_bank_id', $bank->id)->max('order_index') ?? 0);
 
-        foreach ($reader->getSheetIterator() as $sheet) {
+        foreach ($sheets as $sheet) {
             $rowIndex = 0;
-            foreach ($sheet->getRowIterator() as $row) {
+            foreach ($sheet['rows'] as $cells) {
                 $rowIndex++;
                 if ($rowIndex === 1) {
                     continue;
                 }
 
-                $cells = $row->toArray();
                 $rawType = strtoupper($this->cellToString($cells[0] ?? 'PG'));
                 $questionText = $this->cellToString($cells[1] ?? '');
 
@@ -153,8 +150,6 @@ class QuestionExcelService
             }
             break; // First sheet only
         }
-
-        $reader->close();
 
         foreach (array_chunk($rowsToInsert, 100) as $chunk) {
             DB::transaction(function () use ($chunk): void {

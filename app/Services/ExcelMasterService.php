@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 
 class ExcelMasterService
@@ -245,8 +244,7 @@ class ExcelMasterService
     {
         $this->assertValidType($type);
 
-        $reader = new Reader;
-        $reader->open($filePath);
+        $sheets = app(XlsxSheetReader::class)->readSheets($filePath);
 
         $validRows = [];
         $errorRows = [];
@@ -275,21 +273,21 @@ class ExcelMasterService
             ],
         };
 
-        foreach ($reader->getSheetIterator() as $sheet) {
-            $sheetName = trim($sheet->getName());
+        foreach ($sheets as $sheet) {
+            $sheetName = $sheet['name'];
             $headers = [];
             $rowIndex = 0;
             $sheetHasRows = false;
 
-            foreach ($sheet->getRowIterator() as $row) {
+            foreach ($sheet['rows'] as $rowValues) {
                 $rowIndex++;
                 $cells = array_map(
                     fn ($value): string => $this->stringifyCell($value),
-                    $row->toArray(),
+                    $rowValues,
                 );
 
                 if ($rowIndex === 1) {
-                    $headers = array_values(array_map(fn (string $h): string => $this->normalizeHeader($h), $cells));
+                    $headers = array_map(fn (string $h): string => $this->normalizeHeader($h), $cells);
                     if ($this->looksLikeEmisHeaders($headers)) {
                         $detectedFormat = 'emis';
                     }
@@ -334,8 +332,6 @@ class ExcelMasterService
                 $sheetsRead++;
             }
         }
-
-        $reader->close();
 
         return [
             'total' => count($validRows) + count($errorRows),

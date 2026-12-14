@@ -37,6 +37,7 @@ import {
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { SidebarAppMeta } from '@/components/sidebar-app-meta';
 import {
     Sidebar,
     SidebarContent,
@@ -440,6 +441,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
+                <SidebarAppMeta />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

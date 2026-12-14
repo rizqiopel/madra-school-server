@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\SchoolProfile;
 use App\Services\AiConfigService;
+use App\Services\AppUpdateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
@@ -60,6 +61,7 @@ class HandleInertiaRequests extends Middleware
             'aiEnabled' => Schema::hasTable('system_settings')
                 ? app(AiConfigService::class)->isEnabled()
                 : false,
+            'appMeta' => app(AppUpdateService::class)->metadata(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

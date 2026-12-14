@@ -35,6 +35,7 @@ use App\Http\Controllers\Master\SubjectController;
 use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Setup\SetupWizardController;
 use App\Http\Controllers\System\AiSettingsController;
+use App\Http\Controllers\System\AppUpdateController;
 use App\Http\Controllers\System\AuditLogController;
 use App\Http\Controllers\System\BackupController;
 use App\Http\Controllers\System\ServerPanelController;
@@ -104,6 +105,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('excel/{type}/preview', [MasterExcelController::class, 'preview'])->name('excel.preview');
         Route::post('excel/{type}/commit', [MasterExcelController::class, 'commit'])->name('excel.commit');
     });
+
+    Route::get('system/update-check', AppUpdateController::class)
+        ->middleware(['role:super_admin,operator,headmaster,head_of_administration'])
+        ->name('system.update-check');
 
     Route::middleware(['role:super_admin,operator'])->prefix('system')->name('system.')->group(function () {
         Route::get('users', [UserManagementController::class, 'index'])->name('users.index');

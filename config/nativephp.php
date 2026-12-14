@@ -9,6 +9,7 @@ return [
      * Increment this value every time you release a new version of your app.
      */
     'version' => env('NATIVEPHP_APP_VERSION', '0.1.0'),
+    'release_tag' => env('NATIVEPHP_RELEASE_TAG', 'v0.1.0-beta.1'),
 
     /**
      * The ID of your application. This should be a unique identifier

@@ -1,9 +1,12 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import {
+    ArrowUpCircle,
     Check,
     Cloud,
     Copy,
     ExternalLink,
+    Heart,
+    Info,
     Play,
     QrCode,
     RefreshCw,
@@ -14,6 +17,10 @@ import {
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
+import type {
+    AppMetaProps,
+    UpdateCheckResult,
+} from '@/components/sidebar-app-meta';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -76,6 +83,37 @@ export default function ServerPanel({ server, tunnel, status, error }: Props) {
     const [busyAction, setBusyAction] = useState<
         'start' | 'stop' | 'tunnel-start' | 'tunnel-stop' | null
     >(null);
+    const { appMeta } = usePage<{ appMeta?: AppMetaProps }>().props;
+    const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(
+        null,
+    );
+    const [checkingUpdate, setCheckingUpdate] = useState(false);
+
+    const handleCheckUpdate = async () => {
+        setCheckingUpdate(true);
+        try {
+            const res = await fetch('/system/update-check?force=1', {
+                headers: { Accept: 'application/json' },
+            });
+            if (res.ok) {
+                const data = (await res.json()) as UpdateCheckResult;
+                setUpdateResult(data);
+            }
+        } catch {
+            setUpdateResult({
+                status: 'offline',
+                has_update: false,
+                current_version: appMeta?.version ?? '0.1.0-beta.1',
+                latest_version: null,
+                release_name: null,
+                release_url: appMeta?.releases_url ?? '#',
+                published_at: null,
+                checked_at: new Date().toISOString(),
+            });
+        } finally {
+            setCheckingUpdate(false);
+        }
+    };
 
     const { data, setData, patch, processing, errors } = useForm({
         port: String(server.port),
@@ -610,6 +648,114 @@ export default function ServerPanel({ server, tunnel, status, error }: Props) {
                     </div>
                 </CardContent>
             </Card>
+
+            {appMeta && (
+                <Card>
+                    <CardHeader>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <Info className="h-5 w-5 text-primary" />
+                                <CardTitle>
+                                    Versi Aplikasi, Pembaruan &amp; Dukungan
+                                </CardTitle>
+                            </div>
+                            <Badge variant="outline" className="font-mono">
+                                MADRA {appMeta.release_tag}
+                            </Badge>
+                        </div>
+                        <CardDescription>
+                            Pemeriksaan pembaruan bersifat opsional (membutuhkan
+                            koneksi internet). Aplikasi tetap berjalan 100%
+                            offline tanpa pengecekan ini.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {updateResult && (
+                            <div
+                                className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm ${
+                                    updateResult.has_update
+                                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                        : 'border-border bg-muted/40 text-foreground'
+                                }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    {updateResult.has_update ? (
+                                        <ArrowUpCircle className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                    ) : (
+                                        <Check className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                    )}
+                                    <span>
+                                        {updateResult.status ===
+                                        'update_available'
+                                            ? `Pembaruan tersedia: ${updateResult.release_name ?? `v${updateResult.latest_version}`} (versi terpasang: v${updateResult.current_version}).`
+                                            : updateResult.status ===
+                                                'up_to_date'
+                                              ? `Aplikasi sudah menggunakan versi terbaru (v${updateResult.current_version}).`
+                                              : 'Tidak dapat menghubungi GitHub (mode offline / tanpa koneksi internet).'}
+                                    </span>
+                                </div>
+                                {updateResult.has_update && (
+                                    <Button asChild size="sm" variant="default">
+                                        <a
+                                            href={updateResult.release_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Unduh Pembaruan
+                                            <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                                        </a>
+                                    </Button>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void handleCheckUpdate()}
+                                disabled={checkingUpdate}
+                            >
+                                <RefreshCw
+                                    className={`mr-1.5 h-3.5 w-3.5 ${checkingUpdate ? 'animate-spin' : ''}`}
+                                />
+                                {checkingUpdate
+                                    ? 'Memeriksa...'
+                                    : 'Cek Pembaruan'}
+                            </Button>
+
+                            <Button asChild variant="outline" size="sm">
+                                <a
+                                    href={appMeta.releases_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    Halaman Rilis GitHub
+                                    <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                                </a>
+                            </Button>
+
+                            <Button
+                                asChild
+                                size="sm"
+                                variant="secondary"
+                                className="border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-950/70"
+                            >
+                                <a
+                                    href={appMeta.support_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <Heart className="mr-1.5 h-3.5 w-3.5 text-rose-500" />
+                                    Dukung Pengembang (Trakteer)
+                                    <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                                </a>
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
         </div>
     );
 }
