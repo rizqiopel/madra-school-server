@@ -4,6 +4,21 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-16
+
+### Added
+
+- **Penomoran Surat Keluar Fleksibel:** Pilihan 5 preset format madrasah/Kemenag, token `{sifat}` & `{tahun_ajaran}`, nomor urut awal, aturan reset tahunan/lanjut terus, sifat surat default (`B`/`P`/`S`/`R`), serta mode penomoran otomatis/manual per surat keluar.
+- **Multi-Penandatangan Surat Keluar:** Dukungan 1 hingga 4 penandatangan lengkap dengan keterangan atas opsional (`Mengetahui,`), pengisian cepat dari data GTK, dan tata letak PDF adaptif.
+
+### Changed
+
+- **QR Verifikasi Surat Keluar:** Kode QR verifikasi dipindahkan ke bagian footer bawah halaman PDF (`@page` margin bawah disesuaikan) tanpa mengulangi teks nomor surat.
+
+### Fixed
+
+- **Penanggalan Surat PDF:** Tata letak tabel header meta surat kini memakai `table-layout: fixed` dan lebar kolom proporsional agar tanggal surat tidak melebihi batas tepi kanan halaman A4.
+
 ## [0.1.0-beta.1] - 2026-12-14
 
 ### Added

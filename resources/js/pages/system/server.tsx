@@ -103,7 +103,7 @@ export default function ServerPanel({ server, tunnel, status, error }: Props) {
             setUpdateResult({
                 status: 'offline',
                 has_update: false,
-                current_version: appMeta?.version ?? '0.1.0-beta.1',
+                current_version: appMeta?.version ?? '0.1.0-beta.2',
                 latest_version: null,
                 release_name: null,
                 release_url: appMeta?.releases_url ?? '#',

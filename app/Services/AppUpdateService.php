@@ -9,7 +9,7 @@ class AppUpdateService
 {
     public const CACHE_KEY = 'madra_app_update_check';
 
-    public const DEFAULT_RELEASE_TAG = 'v0.1.0-beta.1';
+    public const DEFAULT_RELEASE_TAG = 'v0.1.0-beta.2';
 
     public const REPOSITORY_SLUG = 'rizqiopel/madra-school-server';
 
