@@ -10,6 +10,7 @@ use App\Models\OutgoingLetter;
 use App\Models\SchoolClass;
 use App\Models\SchoolProfile;
 use App\Models\Student;
+use App\Models\SystemSetting;
 use App\Models\Teacher;
 use App\Services\LetterNumberingService;
 use App\Services\LetterTemplateService;
@@ -152,5 +153,73 @@ class LetterFoundationTest extends TestCase
         $this->assertStringContainsString('MA Al-Hidayah', $rendered);
         $this->assertStringNotContainsString('<script>', $rendered);
         $this->assertStringNotContainsString('onclick=', $rendered);
+    }
+
+    public function test_letter_numbering_supports_presets_academic_year_sequence_start_and_reset_mode(): void
+    {
+        $this->seed(LetterDefaultsSeeder::class);
+
+        AcademicPeriod::query()->create([
+            'tahun_ajaran' => '2026/2027',
+            'semester' => 'Ganjil',
+            'tanggal_mulai' => '2026-07-13',
+            'tanggal_selesai' => '2026-12-18',
+            'is_active' => true,
+        ]);
+
+        SchoolProfile::query()->update([
+            'nama_sekolah' => 'MTsN 1 Contoh',
+            'npsn' => '12345678',
+            'jenjang' => 'MTs',
+            'status_madrasah' => 'negeri',
+            'timezone' => 'Asia/Jakarta',
+        ]);
+
+        SystemSetting::setValue('letter_number_format', '{sifat}-{seq}/{instansi}/{klasifikasi}/{bulan}/{tahun}');
+        SystemSetting::setValue('letter_sequence_start', '15');
+        SystemSetting::setValue('letter_sequence_reset', 'never');
+        SystemSetting::setValue('letter_default_nature', 'P');
+
+        $service = app(LetterNumberingService::class);
+        $classification = LetterClassification::query()->where('code', 'PP.00')->firstOrFail();
+
+        $presets = $service->presets();
+        $this->assertCount(5, $presets);
+        $this->assertSame('kemenag_kma', $presets[1]['key']);
+
+        $first = $service->nextOutgoingNumber($classification, '2026-12-07');
+        $this->assertSame(15, $first['sequence']);
+        $this->assertSame('P-015/MTSN/PP.00/12/2026', $first['letter_number']);
+
+        OutgoingLetter::query()->create([
+            'sequence_number' => $first['sequence'],
+            'sequence_year' => $first['year'],
+            'letter_number' => $first['letter_number'],
+            'letter_date' => '2026-12-07',
+            'classification_id' => $classification->id,
+            'recipient' => 'Wali Murid',
+            'subject' => 'Undangan',
+            'body_html' => '<p>Halo</p>',
+            'status' => 'final',
+        ]);
+
+        $continued = $service->nextOutgoingNumber($classification, '2027-01-05');
+        $this->assertSame(16, $continued['sequence']);
+        $this->assertSame('P-016/MTSN/PP.00/01/2027', $continued['letter_number']);
+
+        $academicFormat = $service->formatOutgoingNumber(
+            sequence: 16,
+            date: '2026-12-07',
+            classificationCode: 'PP.00',
+            formatOverride: '{seq}/{instansi}/{klasifikasi}/{tahun_ajaran}',
+        );
+        $this->assertSame('016/MTSN/PP.00/2026-2027', $academicFormat);
+
+        SystemSetting::setValue('letter_sequence_reset', 'yearly');
+        SystemSetting::setValue('letter_sequence_start', '1');
+
+        $yearlyReset = $service->nextOutgoingNumber($classification, '2027-01-05');
+        $this->assertSame(1, $yearlyReset['sequence']);
+        $this->assertSame('P-001/MTSN/PP.00/01/2027', $yearlyReset['letter_number']);
     }
 }

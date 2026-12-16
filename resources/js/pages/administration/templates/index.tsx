@@ -77,6 +77,45 @@ type PlaceholderGroup = {
     items: { token: string; label: string }[];
 };
 
+type NumberingPreset = {
+    key: string;
+    label: string;
+    description: string;
+    format: string;
+    example: string;
+};
+
+type NatureOption = {
+    code: string;
+    label: string;
+};
+
+const ROMAN_MONTHS = [
+    'I',
+    'II',
+    'III',
+    'IV',
+    'V',
+    'VI',
+    'VII',
+    'VIII',
+    'IX',
+    'X',
+    'XI',
+    'XII',
+];
+
+const NUMBERING_TOKENS = [
+    { token: '{seq}', label: 'Nomor Urut' },
+    { token: '{sifat}', label: 'Kode Sifat' },
+    { token: '{instansi}', label: 'Kode Madrasah' },
+    { token: '{klasifikasi}', label: 'Klasifikasi' },
+    { token: '{bulan}', label: 'Bulan (01-12)' },
+    { token: '{bulan_romawi}', label: 'Bulan Romawi' },
+    { token: '{tahun}', label: 'Tahun' },
+    { token: '{tahun_ajaran}', label: 'Tahun Pelajaran' },
+];
+
 type Props = {
     classifications: Classification[];
     templates: TemplateRow[];
@@ -84,8 +123,14 @@ type Props = {
         format: string;
         institution_code: string;
         sequence_padding: number;
+        sequence_start: number;
+        reset_mode: 'yearly' | 'never';
+        default_nature: string;
+        academic_year: string;
         preview: string;
     };
+    numberingPresets: NumberingPreset[];
+    natureOptions: NatureOption[];
     letterhead: LetterheadConfig;
     letterheadPresets: {
         negeri: Partial<LetterheadConfig>;
@@ -110,6 +155,8 @@ export default function LetterTemplatesPage({
     classifications,
     templates,
     numberingSettings,
+    numberingPresets,
+    natureOptions,
     letterhead,
     letterheadPresets,
     placeholders,
@@ -150,6 +197,15 @@ export default function LetterTemplatesPage({
     );
     const [numPadding, setNumPadding] = useState(
         String(numberingSettings.sequence_padding),
+    );
+    const [numSeqStart, setNumSeqStart] = useState(
+        String(numberingSettings.sequence_start ?? 1),
+    );
+    const [numResetMode, setNumResetMode] = useState<'yearly' | 'never'>(
+        numberingSettings.reset_mode ?? 'yearly',
+    );
+    const [numDefaultNature, setNumDefaultNature] = useState(
+        numberingSettings.default_nature ?? 'B',
     );
     const [savingNum, setSavingNum] = useState(false);
 
@@ -222,15 +278,20 @@ export default function LetterTemplatesPage({
     const handleSaveNumbering = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setSavingNum(true);
+        setErrors({});
         router.post(
             '/administration/templates/numbering',
             {
                 format: numFormat,
                 institution_code: numInstCode,
                 sequence_padding: Number(numPadding),
+                sequence_start: Number(numSeqStart),
+                reset_mode: numResetMode,
+                default_nature: numDefaultNature,
             },
             {
                 preserveScroll: true,
+                onError: (errs: Record<string, string>) => setErrors(errs),
                 onFinish: () => setSavingNum(false),
             },
         );
@@ -324,16 +385,23 @@ export default function LetterTemplatesPage({
         }
     };
 
+    const nowDate = new Date();
+    const currentMonth = nowDate.getMonth() + 1;
     const liveNumberPreview = numFormat
         .replace(
             '{seq}',
-            '1'.padStart(Math.max(1, Number(numPadding) || 3), '0'),
+            String(Math.max(1, Number(numSeqStart) || 1)).padStart(
+                Math.max(1, Math.min(6, Number(numPadding) || 3)),
+                '0',
+            ),
         )
+        .replace('{sifat}', numDefaultNature || 'B')
         .replace('{instansi}', numInstCode || 'MADRA')
         .replace('{klasifikasi}', 'PP.00')
-        .replace('{bulan}', '12')
-        .replace('{bulan_romawi}', 'XII')
-        .replace('{tahun}', String(new Date().getFullYear()));
+        .replace('{bulan}', String(currentMonth).padStart(2, '0'))
+        .replace('{bulan_romawi}', ROMAN_MONTHS[currentMonth - 1] ?? 'XII')
+        .replace('{tahun}', String(nowDate.getFullYear()))
+        .replace('{tahun_ajaran}', numberingSettings.academic_year);
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
@@ -873,25 +941,81 @@ export default function LetterTemplatesPage({
                         onSubmit={handleSaveNumbering}
                         className="space-y-4 rounded-xl border bg-card p-5"
                     >
-                        <h2 className="font-semibold">
-                            Format Penomoran Surat Keluar
-                        </h2>
+                        <div>
+                            <h2 className="font-semibold">
+                                Format Penomoran Surat Keluar
+                            </h2>
+                            <p className="text-xs text-muted-foreground">
+                                Pilih preset standar madrasah/Kemenag atau
+                                sesuaikan pola format nomor secara bebas.
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label>Pilihan Preset Format Madrasah</Label>
+                            <div className="grid gap-2">
+                                {numberingPresets.map((preset) => {
+                                    const active = numFormat === preset.format;
+                                    return (
+                                        <button
+                                            key={preset.key}
+                                            type="button"
+                                            onClick={() =>
+                                                setNumFormat(preset.format)
+                                            }
+                                            className={`flex flex-col items-start gap-0.5 rounded-lg border p-2.5 text-left text-xs transition ${
+                                                active
+                                                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                                    : 'bg-background hover:bg-muted/50'
+                                            }`}
+                                        >
+                                            <div className="flex w-full items-center justify-between gap-2">
+                                                <span className="font-semibold text-foreground">
+                                                    {preset.label}
+                                                </span>
+                                                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
+                                                    {preset.example}
+                                                </code>
+                                            </div>
+                                            <span className="text-muted-foreground">
+                                                {preset.description}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
                         <div className="space-y-1.5">
                             <Label>Pola Format Nomor</Label>
                             <Input
                                 value={numFormat}
                                 onChange={(e) => setNumFormat(e.target.value)}
+                                className="font-mono text-sm"
                                 required
                             />
-                            <p className="text-xs text-muted-foreground">
-                                Token tersedia: <code>{'{seq}'}</code>,{' '}
-                                <code>{'{instansi}'}</code>,{' '}
-                                <code>{'{klasifikasi}'}</code>,{' '}
-                                <code>{'{bulan}'}</code>,{' '}
-                                <code>{'{bulan_romawi}'}</code>,{' '}
-                                <code>{'{tahun}'}</code>
-                            </p>
+                            <InputError message={errors.format} />
+                            <div className="flex flex-wrap gap-1 pt-1">
+                                {NUMBERING_TOKENS.map((item) => (
+                                    <button
+                                        key={item.token}
+                                        type="button"
+                                        onClick={() =>
+                                            setNumFormat((prev) =>
+                                                prev.trim() === ''
+                                                    ? item.token
+                                                    : `${prev}/${item.token}`,
+                                            )
+                                        }
+                                        className="rounded border bg-muted/40 px-1.5 py-0.5 font-mono text-[11px] hover:bg-primary hover:text-primary-foreground"
+                                        title={`Sisipkan ${item.label}`}
+                                    >
+                                        {item.token}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
+
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5">
                                 <Label>Kode Instansi / Madrasah</Label>
@@ -903,6 +1027,7 @@ export default function LetterTemplatesPage({
                                     placeholder="MTsN.01 / MA-ALHIDAYAH"
                                     required
                                 />
+                                <InputError message={errors.institution_code} />
                             </div>
                             <div className="space-y-1.5">
                                 <Label>Digit Nomor Urut</Label>
@@ -916,8 +1041,69 @@ export default function LetterTemplatesPage({
                                     }
                                     required
                                 />
+                                <InputError message={errors.sequence_padding} />
                             </div>
                         </div>
+
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="space-y-1.5">
+                                <Label>Nomor Urut Awal</Label>
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    max={99999}
+                                    value={numSeqStart}
+                                    onChange={(e) =>
+                                        setNumSeqStart(e.target.value)
+                                    }
+                                    required
+                                />
+                                <InputError message={errors.sequence_start} />
+                            </div>
+                            <div className="min-w-0 space-y-1.5">
+                                <Label>Reset Nomor Urut</Label>
+                                <Select
+                                    value={numResetMode}
+                                    onValueChange={(v) =>
+                                        setNumResetMode(v as 'yearly' | 'never')
+                                    }
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="yearly">
+                                            Tahunan (1 Januari)
+                                        </SelectItem>
+                                        <SelectItem value="never">
+                                            Lanjut Terus (Tidak Direset)
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="min-w-0 space-y-1.5">
+                                <Label>Sifat Surat Default</Label>
+                                <Select
+                                    value={numDefaultNature}
+                                    onValueChange={setNumDefaultNature}
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {natureOptions.map((opt) => (
+                                            <SelectItem
+                                                key={opt.code}
+                                                value={opt.code}
+                                            >
+                                                {opt.label} ({opt.code})
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
                         <div className="rounded-lg border bg-muted/40 p-3 text-sm">
                             <span className="text-muted-foreground">
                                 Pratinjau Nomor:{' '}

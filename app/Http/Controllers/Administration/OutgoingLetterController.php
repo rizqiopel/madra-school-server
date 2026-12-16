@@ -26,6 +26,7 @@ use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -47,6 +48,10 @@ class OutgoingLetterController extends Controller
         $statusFilter = trim((string) $request->query('status', ''));
         $yearFilter = $request->integer('year');
 
+        $school = SchoolProfile::current();
+        $school?->loadMissing('headmaster');
+        $defaultSifat = $this->numbering->defaultNatureCode();
+
         $letters = OutgoingLetter::query()
             ->when($statusFilter !== '', fn ($q) => $q->where('status', $statusFilter))
             ->when($yearFilter > 0, fn ($q) => $q->where('sequence_year', $yearFilter))
@@ -54,29 +59,40 @@ class OutgoingLetterController extends Controller
             ->orderByDesc('letter_date')
             ->orderByDesc('id')
             ->get()
-            ->map(fn (OutgoingLetter $l): array => [
-                'id' => $l->id,
-                'letter_number' => $l->letter_number,
-                'letter_date' => $l->letter_date->format('Y-m-d'),
-                'classification_id' => $l->classification_id,
-                'classification_label' => $l->classification
-                    ? "{$l->classification->code} — {$l->classification->name}"
-                    : '—',
-                'template_id' => $l->template_id,
-                'template_name' => $l->template->name ?? null,
-                'recipient' => $l->recipient,
-                'subject' => $l->subject,
-                'body_html' => $l->body_html,
-                'status' => $l->status,
-                'signed_by_name' => $l->signed_by_name,
-                'signed_by_nip' => $l->signed_by_nip,
-                'signed_by_title' => $l->signed_by_title,
-                'archive_document_id' => $l->archive_document_id,
-                'creator_name' => $l->creator->name ?? '—',
-            ]);
+            ->map(function (OutgoingLetter $l) use ($school, $defaultSifat): array {
+                $meta = is_array($l->metadata_json) ? $l->metadata_json : [];
+                $sifatCode = is_string($meta['sifat_code'] ?? null) ? $meta['sifat_code'] : $defaultSifat;
+                $sifatLabel = is_string($meta['sifat_label'] ?? null)
+                    ? $meta['sifat_label']
+                    : $this->numbering->natureLabel($sifatCode);
 
-        $school = SchoolProfile::current();
-        $school?->loadMissing('headmaster');
+                return [
+                    'id' => $l->id,
+                    'letter_number' => $l->letter_number,
+                    'letter_date' => $l->letter_date->format('Y-m-d'),
+                    'classification_id' => $l->classification_id,
+                    'classification_label' => $l->classification
+                        ? "{$l->classification->code} — {$l->classification->name}"
+                        : '—',
+                    'template_id' => $l->template_id,
+                    'template_name' => $l->template->name ?? null,
+                    'recipient' => $l->recipient,
+                    'subject' => $l->subject,
+                    'body_html' => $l->body_html,
+                    'status' => $l->status,
+                    'signed_by_name' => $l->signed_by_name,
+                    'signed_by_nip' => $l->signed_by_nip,
+                    'signed_by_title' => $l->signed_by_title,
+                    'signers' => $this->pdfService->resolveSigners($l, $school),
+                    'sifat_code' => $sifatCode,
+                    'sifat_label' => $sifatLabel,
+                    'numbering_mode' => is_string($meta['numbering_mode'] ?? null) ? $meta['numbering_mode'] : 'auto',
+                    'number_format_override' => is_string($meta['number_format_override'] ?? null) ? $meta['number_format_override'] : null,
+                    'custom_letter_number' => is_string($meta['custom_letter_number'] ?? null) ? $meta['custom_letter_number'] : null,
+                    'archive_document_id' => $l->archive_document_id,
+                    'creator_name' => $l->creator->name ?? '—',
+                ];
+            });
 
         $years = OutgoingLetter::query()
             ->whereNotNull('sequence_year')
@@ -109,6 +125,18 @@ class OutgoingLetterController extends Controller
                 'nip' => $school?->headmaster->nip ?? '',
                 'title' => 'Kepala Madrasah',
             ],
+            'numberingConfig' => [
+                'format' => $this->numbering->numberFormat(),
+                'institution_code' => $this->numbering->institutionCode(),
+                'sequence_padding' => $this->numbering->sequencePadding(),
+                'sequence_start' => $this->numbering->sequenceStart(),
+                'reset_mode' => $this->numbering->resetMode(),
+                'default_nature' => $defaultSifat,
+                'academic_year' => $this->numbering->activeAcademicYearSlug(),
+                'next_sequence' => $this->numbering->nextOutgoingSequence()['sequence'],
+                'presets' => $this->numbering->presets(),
+                'nature_options' => $this->numbering->natureOptions(),
+            ],
             'years' => $years,
             'filters' => [
                 'status' => $statusFilter,
@@ -137,14 +165,33 @@ class OutgoingLetterController extends Controller
             'hari_tanggal' => ['nullable', 'string', 'max:120'],
             'waktu' => ['nullable', 'string', 'max:120'],
             'tempat' => ['nullable', 'string', 'max:200'],
+            'sifat_code' => ['nullable', 'in:B,P,S,R'],
+            'numbering_mode' => ['nullable', 'in:auto,manual'],
+            'number_format_override' => ['nullable', 'string', 'max:120'],
+            'custom_letter_number' => [
+                'nullable',
+                'string',
+                'max:120',
+                'unique:outgoing_letters,letter_number',
+                Rule::requiredIf(fn (): bool => $request->boolean('issue_now') && $request->input('numbering_mode') === 'manual'),
+            ],
             'signed_by_name' => ['nullable', 'string', 'max:150'],
             'signed_by_nip' => ['nullable', 'string', 'max:50'],
             'signed_by_title' => ['nullable', 'string', 'max:100'],
+            'signers' => ['nullable', 'array', 'min:1', 'max:4'],
+            'signers.*.prefix' => ['nullable', 'string', 'max:100'],
+            'signers.*.title' => ['required_with:signers', 'string', 'max:120'],
+            'signers.*.name' => ['required_with:signers', 'string', 'max:150'],
+            'signers.*.nip' => ['nullable', 'string', 'max:50'],
             'issue_now' => ['boolean'],
         ], [
             'recipient.required' => 'Tujuan / penerima surat wajib diisi.',
             'subject.required' => 'Perihal surat wajib diisi.',
             'body_html.required' => 'Isi surat wajib diisi.',
+            'custom_letter_number.required' => 'Nomor surat manual wajib diisi jika memilih penomoran manual saat terbit.',
+            'custom_letter_number.unique' => 'Nomor surat tersebut sudah digunakan oleh surat lain.',
+            'signers.*.title.required_with' => 'Jabatan setiap penandatangan wajib diisi.',
+            'signers.*.name.required_with' => 'Nama setiap penandatangan wajib diisi.',
         ]);
 
         $issueNow = (bool) ($validated['issue_now'] ?? false);
@@ -153,23 +200,54 @@ class OutgoingLetterController extends Controller
             : null;
         $student = isset($validated['student_id']) ? Student::query()->find((int) $validated['student_id']) : null;
         $teacher = isset($validated['teacher_id']) ? Teacher::query()->find((int) $validated['teacher_id']) : null;
+        $school = SchoolProfile::current();
+        $school?->loadMissing('headmaster');
 
-        $letter = DB::transaction(function () use ($validated, $issueNow, $classification, $student, $teacher, $request): OutgoingLetter {
+        $letter = DB::transaction(function () use ($validated, $issueNow, $classification, $student, $teacher, $school, $request): OutgoingLetter {
             $sequence = null;
             $year = null;
             $letterNumber = null;
             $verificationToken = null;
 
+            $sifatCode = is_string($validated['sifat_code'] ?? null)
+                ? $validated['sifat_code']
+                : $this->numbering->defaultNatureCode();
+            $numberingMode = ($validated['numbering_mode'] ?? 'auto') === 'manual' ? 'manual' : 'auto';
+            $formatOverride = is_string($validated['number_format_override'] ?? null) && trim($validated['number_format_override']) !== ''
+                ? trim($validated['number_format_override'])
+                : null;
+            $customNumber = is_string($validated['custom_letter_number'] ?? null) && trim($validated['custom_letter_number']) !== ''
+                ? trim($validated['custom_letter_number'])
+                : null;
+
             if ($issueNow) {
-                $generated = $this->numbering->nextOutgoingNumber($classification, $validated['letter_date']);
-                $sequence = $generated['sequence'];
-                $year = $generated['year'];
-                $letterNumber = $generated['letter_number'];
+                if ($numberingMode === 'manual' && $customNumber !== null) {
+                    $letterNumber = $customNumber;
+                } else {
+                    $generated = $this->numbering->nextOutgoingNumber(
+                        classification: $classification,
+                        date: $validated['letter_date'],
+                        formatOverride: $formatOverride,
+                        sifatCode: $sifatCode,
+                    );
+                    $sequence = $generated['sequence'];
+                    $year = $generated['year'];
+                    $letterNumber = $generated['letter_number'];
+                }
                 $verificationToken = Str::random(32);
             }
 
+            $signers = $this->pdfService->normalizeSignerList(
+                rawSigners: $validated['signers'] ?? null,
+                fallbackName: $validated['signed_by_name'] ?? null,
+                fallbackNip: $validated['signed_by_nip'] ?? null,
+                fallbackTitle: $validated['signed_by_title'] ?? null,
+                school: $school,
+            );
+            $primarySigner = $signers[0];
+
             $context = $this->templateService->buildContext(
-                school: SchoolProfile::current(),
+                school: $school,
                 student: $student,
                 teacher: $teacher,
                 extra: [
@@ -199,11 +277,17 @@ class OutgoingLetterController extends Controller
                 'metadata_json' => [
                     'student_id' => $student?->id,
                     'teacher_id' => $teacher?->id,
+                    'sifat_code' => $sifatCode,
+                    'sifat_label' => $this->numbering->natureLabel($sifatCode),
+                    'numbering_mode' => $numberingMode,
+                    'number_format_override' => $formatOverride,
+                    'custom_letter_number' => $issueNow ? null : $customNumber,
+                    'signers' => $signers,
                 ],
                 'status' => $issueNow ? 'final' : 'draft',
-                'signed_by_name' => $validated['signed_by_name'] ?? null,
-                'signed_by_nip' => $validated['signed_by_nip'] ?? null,
-                'signed_by_title' => $validated['signed_by_title'] ?? 'Kepala Madrasah',
+                'signed_by_name' => $primarySigner['name'],
+                'signed_by_nip' => $primarySigner['nip'] !== '' ? $primarySigner['nip'] : null,
+                'signed_by_title' => $primarySigner['title'],
                 'verification_token' => $verificationToken,
                 'created_by' => $request->user()?->id,
             ]);
@@ -229,21 +313,71 @@ class OutgoingLetterController extends Controller
         $validated = $request->validate([
             'letter_date' => ['required', 'date'],
             'classification_id' => ['nullable', 'integer', 'exists:letter_classifications,id'],
+            'letter_number' => ['nullable', 'string', 'max:120', Rule::unique('outgoing_letters', 'letter_number')->ignore($outgoingLetter->id)],
             'recipient' => ['required', 'string', 'max:255'],
             'subject' => ['required', 'string', 'max:255'],
             'body_html' => ['required', 'string'],
             'status' => ['required', 'in:draft,final,sent,archived'],
+            'sifat_code' => ['nullable', 'in:B,P,S,R'],
+            'numbering_mode' => ['nullable', 'in:auto,manual'],
+            'number_format_override' => ['nullable', 'string', 'max:120'],
+            'custom_letter_number' => ['nullable', 'string', 'max:120', Rule::unique('outgoing_letters', 'letter_number')->ignore($outgoingLetter->id)],
             'signed_by_name' => ['nullable', 'string', 'max:150'],
             'signed_by_nip' => ['nullable', 'string', 'max:50'],
             'signed_by_title' => ['nullable', 'string', 'max:100'],
+            'signers' => ['nullable', 'array', 'min:1', 'max:4'],
+            'signers.*.prefix' => ['nullable', 'string', 'max:100'],
+            'signers.*.title' => ['required_with:signers', 'string', 'max:120'],
+            'signers.*.name' => ['required_with:signers', 'string', 'max:150'],
+            'signers.*.nip' => ['nullable', 'string', 'max:50'],
+        ], [
+            'letter_number.unique' => 'Nomor surat tersebut sudah digunakan oleh surat lain.',
+            'custom_letter_number.unique' => 'Nomor surat tersebut sudah digunakan oleh surat lain.',
+            'signers.*.title.required_with' => 'Jabatan setiap penandatangan wajib diisi.',
+            'signers.*.name.required_with' => 'Nama setiap penandatangan wajib diisi.',
         ]);
+
+        $existingMeta = is_array($outgoingLetter->metadata_json) ? $outgoingLetter->metadata_json : [];
+        $effectiveNumberingMode = ($validated['numbering_mode'] ?? $existingMeta['numbering_mode'] ?? 'auto') === 'manual'
+            ? 'manual'
+            : 'auto';
+
+        if ($outgoingLetter->letter_number === null && $validated['status'] !== 'draft' && $effectiveNumberingMode === 'manual') {
+            $manualCandidate = trim((string) ($validated['custom_letter_number'] ?? $validated['letter_number'] ?? $existingMeta['custom_letter_number'] ?? ''));
+            if ($manualCandidate === '') {
+                return back()->withErrors([
+                    'custom_letter_number' => 'Nomor surat manual wajib diisi sebelum menerbitkan surat.',
+                ]);
+            }
+        }
 
         $classification = isset($validated['classification_id'])
             ? LetterClassification::query()->find((int) $validated['classification_id'])
             : $outgoingLetter->classification;
 
-        DB::transaction(function () use ($outgoingLetter, $validated, $classification): void {
+        $school = SchoolProfile::current();
+        $school?->loadMissing('headmaster');
+
+        DB::transaction(function () use ($outgoingLetter, $validated, $classification, $school, $existingMeta, $effectiveNumberingMode): void {
             $bodyHtml = $this->templateService->sanitizeHtml($validated['body_html']);
+            $meta = $existingMeta;
+
+            $sifatCode = is_string($validated['sifat_code'] ?? null)
+                ? $validated['sifat_code']
+                : (is_string($meta['sifat_code'] ?? null) ? $meta['sifat_code'] : $this->numbering->defaultNatureCode());
+            $meta['sifat_code'] = $sifatCode;
+            $meta['sifat_label'] = $this->numbering->natureLabel($sifatCode);
+            $meta['numbering_mode'] = $effectiveNumberingMode;
+
+            $formatOverride = array_key_exists('number_format_override', $validated)
+                ? (is_string($validated['number_format_override']) && trim($validated['number_format_override']) !== '' ? trim($validated['number_format_override']) : null)
+                : (is_string($meta['number_format_override'] ?? null) ? $meta['number_format_override'] : null);
+            $meta['number_format_override'] = $formatOverride;
+
+            $customNumber = array_key_exists('custom_letter_number', $validated)
+                ? (is_string($validated['custom_letter_number']) && trim($validated['custom_letter_number']) !== '' ? trim($validated['custom_letter_number']) : null)
+                : (is_string($meta['custom_letter_number'] ?? null) ? $meta['custom_letter_number'] : null);
+
             $updateData = [
                 'letter_date' => $validated['letter_date'],
                 'classification_id' => $classification?->id,
@@ -256,18 +390,75 @@ class OutgoingLetterController extends Controller
                 'signed_by_title' => $validated['signed_by_title'] ?? $outgoingLetter->signed_by_title,
             ];
 
-            if ($outgoingLetter->letter_number === null && $validated['status'] !== 'draft') {
-                $generated = $this->numbering->nextOutgoingNumber($classification, $validated['letter_date']);
-                $updateData['sequence_number'] = $generated['sequence'];
-                $updateData['sequence_year'] = $generated['year'];
-                $updateData['letter_number'] = $generated['letter_number'];
-                $updateData['verification_token'] = Str::random(32);
-                $updateData['body_html'] = str_replace(
-                    ['{{nomor_surat}}', '(Draft)'],
-                    $generated['letter_number'],
-                    $bodyHtml,
+            if (isset($validated['signers']) && is_array($validated['signers'])) {
+                $signers = $this->pdfService->normalizeSignerList(
+                    rawSigners: $validated['signers'],
+                    fallbackName: $validated['signed_by_name'] ?? $outgoingLetter->signed_by_name,
+                    fallbackNip: $validated['signed_by_nip'] ?? $outgoingLetter->signed_by_nip,
+                    fallbackTitle: $validated['signed_by_title'] ?? $outgoingLetter->signed_by_title,
+                    school: $school,
+                );
+                $meta['signers'] = $signers;
+                $updateData['signed_by_name'] = $signers[0]['name'];
+                $updateData['signed_by_nip'] = $signers[0]['nip'] !== '' ? $signers[0]['nip'] : null;
+                $updateData['signed_by_title'] = $signers[0]['title'];
+            } elseif (
+                (isset($validated['signed_by_name']) || isset($validated['signed_by_title']) || isset($validated['signed_by_nip']))
+                && (! isset($meta['signers']) || ! is_array($meta['signers']) || count($meta['signers']) <= 1)
+            ) {
+                $meta['signers'] = $this->pdfService->normalizeSignerList(
+                    rawSigners: null,
+                    fallbackName: $updateData['signed_by_name'],
+                    fallbackNip: $updateData['signed_by_nip'],
+                    fallbackTitle: $updateData['signed_by_title'],
+                    school: $school,
                 );
             }
+
+            if ($outgoingLetter->letter_number !== null) {
+                $newNumber = is_string($validated['letter_number'] ?? null) && trim($validated['letter_number']) !== ''
+                    ? trim($validated['letter_number'])
+                    : null;
+                if ($newNumber !== null && $newNumber !== $outgoingLetter->letter_number) {
+                    $updateData['letter_number'] = $newNumber;
+                    if (str_contains($bodyHtml, $outgoingLetter->letter_number)) {
+                        $updateData['body_html'] = str_replace($outgoingLetter->letter_number, $newNumber, $bodyHtml);
+                    }
+                }
+            } elseif ($validated['status'] !== 'draft') {
+                $manualCandidate = $customNumber ?? (is_string($validated['letter_number'] ?? null) && trim($validated['letter_number']) !== '' ? trim($validated['letter_number']) : null);
+                if ($effectiveNumberingMode === 'manual' && $manualCandidate !== null) {
+                    $updateData['sequence_number'] = null;
+                    $updateData['sequence_year'] = null;
+                    $updateData['letter_number'] = $manualCandidate;
+                    $updateData['verification_token'] = Str::random(32);
+                    $updateData['body_html'] = str_replace(
+                        ['{{nomor_surat}}', '(Draft)'],
+                        $manualCandidate,
+                        $bodyHtml,
+                    );
+                    $customNumber = null;
+                } else {
+                    $generated = $this->numbering->nextOutgoingNumber(
+                        classification: $classification,
+                        date: $validated['letter_date'],
+                        formatOverride: $formatOverride,
+                        sifatCode: $sifatCode,
+                    );
+                    $updateData['sequence_number'] = $generated['sequence'];
+                    $updateData['sequence_year'] = $generated['year'];
+                    $updateData['letter_number'] = $generated['letter_number'];
+                    $updateData['verification_token'] = Str::random(32);
+                    $updateData['body_html'] = str_replace(
+                        ['{{nomor_surat}}', '(Draft)'],
+                        $generated['letter_number'],
+                        $bodyHtml,
+                    );
+                }
+            }
+
+            $meta['custom_letter_number'] = $customNumber;
+            $updateData['metadata_json'] = $meta;
 
             $outgoingLetter->update($updateData);
         });
@@ -288,10 +479,57 @@ class OutgoingLetterController extends Controller
             return back()->with('status', "Surat sudah memiliki nomor resmi: {$outgoingLetter->letter_number}.");
         }
 
-        DB::transaction(function () use ($outgoingLetter): void {
+        $meta = is_array($outgoingLetter->metadata_json) ? $outgoingLetter->metadata_json : [];
+        $numberingMode = ($meta['numbering_mode'] ?? 'auto') === 'manual' ? 'manual' : 'auto';
+        $customNumber = is_string($meta['custom_letter_number'] ?? null) && trim($meta['custom_letter_number']) !== ''
+            ? trim($meta['custom_letter_number'])
+            : null;
+
+        if ($numberingMode === 'manual' && $customNumber !== null) {
+            $duplicate = OutgoingLetter::query()
+                ->where('letter_number', $customNumber)
+                ->where('id', '!=', $outgoingLetter->id)
+                ->exists();
+
+            if ($duplicate) {
+                return back()->withErrors([
+                    'custom_letter_number' => 'Nomor surat manual sudah digunakan oleh surat lain.',
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($outgoingLetter, $meta, $numberingMode, $customNumber): void {
+            if ($numberingMode === 'manual' && $customNumber !== null) {
+                $updatedMeta = $meta;
+                $updatedMeta['custom_letter_number'] = null;
+
+                $outgoingLetter->update([
+                    'sequence_number' => null,
+                    'sequence_year' => null,
+                    'letter_number' => $customNumber,
+                    'status' => 'final',
+                    'verification_token' => Str::random(32),
+                    'metadata_json' => $updatedMeta,
+                    'body_html' => str_replace(
+                        ['{{nomor_surat}}', '(Draft)'],
+                        $customNumber,
+                        $outgoingLetter->body_html,
+                    ),
+                ]);
+
+                return;
+            }
+
+            $formatOverride = is_string($meta['number_format_override'] ?? null) && trim($meta['number_format_override']) !== ''
+                ? trim($meta['number_format_override'])
+                : null;
+            $sifatCode = is_string($meta['sifat_code'] ?? null) ? $meta['sifat_code'] : null;
+
             $generated = $this->numbering->nextOutgoingNumber(
-                $outgoingLetter->classification,
-                $outgoingLetter->letter_date,
+                classification: $outgoingLetter->classification,
+                date: $outgoingLetter->letter_date,
+                formatOverride: $formatOverride,
+                sifatCode: $sifatCode,
             );
 
             $outgoingLetter->update([

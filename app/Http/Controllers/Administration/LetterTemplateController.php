@@ -62,8 +62,18 @@ class LetterTemplateController extends Controller
                 'format' => $this->numbering->numberFormat(),
                 'institution_code' => $this->numbering->institutionCode(),
                 'sequence_padding' => $this->numbering->sequencePadding(),
-                'preview' => $this->numbering->formatOutgoingNumber(1, now(), 'PP.00'),
+                'sequence_start' => $this->numbering->sequenceStart(),
+                'reset_mode' => $this->numbering->resetMode(),
+                'default_nature' => $this->numbering->defaultNatureCode(),
+                'academic_year' => $this->numbering->activeAcademicYearSlug(),
+                'preview' => $this->numbering->formatOutgoingNumber(
+                    sequence: $this->numbering->sequenceStart(),
+                    date: now(),
+                    classificationCode: 'PP.00',
+                ),
             ],
+            'numberingPresets' => $this->numbering->presets(),
+            'natureOptions' => $this->numbering->natureOptions(),
             'letterhead' => $this->letterhead->getConfig($school),
             'letterheadPresets' => [
                 'negeri' => $this->letterhead->buildDefaultPreset($school, 'negeri'),
@@ -137,13 +147,36 @@ class LetterTemplateController extends Controller
             'format' => ['required', 'string', 'max:120'],
             'institution_code' => ['required', 'string', 'max:40'],
             'sequence_padding' => ['required', 'integer', 'min:1', 'max:6'],
+            'sequence_start' => ['nullable', 'integer', 'min:1', 'max:99999'],
+            'reset_mode' => ['nullable', 'in:yearly,never'],
+            'default_nature' => ['nullable', 'in:B,P,S,R'],
         ]);
+
+        $sequenceStart = isset($validated['sequence_start']) && is_numeric($validated['sequence_start'])
+            ? (int) $validated['sequence_start']
+            : $this->numbering->sequenceStart();
+        $resetMode = is_string($validated['reset_mode'] ?? null)
+            ? $validated['reset_mode']
+            : $this->numbering->resetMode();
+        $defaultNature = is_string($validated['default_nature'] ?? null)
+            ? $validated['default_nature']
+            : $this->numbering->defaultNatureCode();
 
         SystemSetting::setValue('letter_number_format', trim($validated['format']));
         SystemSetting::setValue('letter_institution_code', trim($validated['institution_code']));
         SystemSetting::setValue('letter_sequence_padding', (string) $validated['sequence_padding']);
+        SystemSetting::setValue('letter_sequence_start', (string) $sequenceStart);
+        SystemSetting::setValue('letter_sequence_reset', $resetMode);
+        SystemSetting::setValue('letter_default_nature', $defaultNature);
 
-        $this->audit->record('update', 'administration', null, null, $validated);
+        $this->audit->record('update', 'administration', null, null, [
+            'format' => trim($validated['format']),
+            'institution_code' => trim($validated['institution_code']),
+            'sequence_padding' => (int) $validated['sequence_padding'],
+            'sequence_start' => $sequenceStart,
+            'reset_mode' => $resetMode,
+            'default_nature' => $defaultNature,
+        ]);
 
         return back()->with('status', 'Format penomoran surat otomatis berhasil disimpan.');
     }

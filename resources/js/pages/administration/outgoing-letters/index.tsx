@@ -34,6 +34,34 @@ import {
 } from '@/components/ui/select';
 import type { BreadcrumbItem } from '@/types';
 
+type SignerInput = {
+    prefix: string;
+    title: string;
+    name: string;
+    nip: string;
+};
+
+type NumberingPreset = {
+    key: string;
+    label: string;
+    description: string;
+    format: string;
+    example: string;
+};
+
+type NumberingConfig = {
+    format: string;
+    institution_code: string;
+    sequence_padding: number;
+    sequence_start: number;
+    reset_mode: 'yearly' | 'never';
+    default_nature: string;
+    academic_year: string;
+    next_sequence: number;
+    presets: NumberingPreset[];
+    nature_options: { code: string; label: string }[];
+};
+
 type OutgoingLetterRow = {
     id: number;
     letter_number: string | null;
@@ -49,6 +77,12 @@ type OutgoingLetterRow = {
     signed_by_name: string | null;
     signed_by_nip: string | null;
     signed_by_title: string | null;
+    signers: SignerInput[];
+    sifat_code: string;
+    sifat_label: string;
+    numbering_mode: 'auto' | 'manual';
+    number_format_override: string | null;
+    custom_letter_number: string | null;
     archive_document_id: number | null;
     creator_name: string;
 };
@@ -83,11 +117,87 @@ type Props = {
     students: StudentOption[];
     teachers: TeacherOption[];
     defaultSigner: { name: string; nip: string; title: string };
+    numberingConfig: NumberingConfig;
     years: number[];
     filters: { status: string; year: number | null };
     canManage: boolean;
     status?: string;
 };
+
+const ROMAN_MONTHS = [
+    'I',
+    'II',
+    'III',
+    'IV',
+    'V',
+    'VI',
+    'VII',
+    'VIII',
+    'IX',
+    'X',
+    'XI',
+    'XII',
+];
+
+function getSignerSlotLabel(index: number, total: number): string {
+    if (total === 1) {
+        return 'Penandatangan (Kanan)';
+    }
+    if (total === 2) {
+        return index === 0
+            ? 'Penandatangan 1 (Kiri)'
+            : 'Penandatangan 2 (Kanan)';
+    }
+    if (total === 3) {
+        return index === 0
+            ? 'Penandatangan 1 (Kiri)'
+            : index === 1
+              ? 'Penandatangan 2 (Kanan)'
+              : 'Penandatangan 3 (Tengah Bawah / Mengetahui)';
+    }
+    return (
+        [
+            'Penandatangan 1 (Baris 1 Kiri)',
+            'Penandatangan 2 (Baris 1 Kanan)',
+            'Penandatangan 3 (Baris 2 Kiri)',
+            'Penandatangan 4 (Baris 2 Kanan)',
+        ][index] ?? `Penandatangan ${index + 1}`
+    );
+}
+
+function getSignerLayoutDescription(total: number): string {
+    if (total === 1) return '1 penandatangan: posisi kanan bawah';
+    if (total === 2) return '2 penandatangan: kiri & kanan sejajar';
+    if (total === 3)
+        return '3 penandatangan: 2 sejajar di atas + 1 di tengah bawah';
+    return '4 penandatangan: grid 2×2 sejajar';
+}
+
+function buildNumberPreview(
+    format: string,
+    sequence: number,
+    padding: number,
+    sifatCode: string,
+    institutionCode: string,
+    classificationCode: string,
+    letterDate: string,
+    academicYear: string,
+): string {
+    const parsed = letterDate ? new Date(`${letterDate}T00:00:00`) : new Date();
+    const validDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+    const month = validDate.getMonth() + 1;
+    const year = validDate.getFullYear();
+
+    return format
+        .replace('{seq}', String(Math.max(1, sequence)).padStart(padding, '0'))
+        .replace('{sifat}', sifatCode || 'B')
+        .replace('{instansi}', institutionCode || 'MADRA')
+        .replace('{klasifikasi}', classificationCode || 'UM.00')
+        .replace('{bulan}', String(month).padStart(2, '0'))
+        .replace('{bulan_romawi}', ROMAN_MONTHS[month - 1] ?? 'XII')
+        .replace('{tahun}', String(year))
+        .replace('{tahun_ajaran}', academicYear);
+}
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
@@ -109,6 +219,7 @@ export default function OutgoingLettersPage({
     students,
     teachers,
     defaultSigner,
+    numberingConfig,
     years,
     filters,
     canManage,
@@ -134,9 +245,23 @@ export default function OutgoingLettersPage({
     const [hariTanggal, setHariTanggal] = useState('');
     const [waktu, setWaktu] = useState('');
     const [tempat, setTempat] = useState('');
-    const [signerName, setSignerName] = useState(defaultSigner.name);
-    const [signerNip, setSignerNip] = useState(defaultSigner.nip);
-    const [signerTitle, setSignerTitle] = useState(defaultSigner.title);
+    const [sifatCode, setSifatCode] = useState(
+        numberingConfig.default_nature || 'B',
+    );
+    const [numberingMode, setNumberingMode] = useState<'auto' | 'manual'>(
+        'auto',
+    );
+    const [numberFormatOverride, setNumberFormatOverride] = useState('default');
+    const [customLetterNumber, setCustomLetterNumber] = useState('');
+    const [editLetterNumber, setEditLetterNumber] = useState('');
+    const [signers, setSigners] = useState<SignerInput[]>([
+        {
+            prefix: '',
+            title: defaultSigner.title,
+            name: defaultSigner.name,
+            nip: defaultSigner.nip,
+        },
+    ]);
     const [issueNow, setIssueNow] = useState(true);
     const [editStatus, setEditStatus] = useState('final');
 
@@ -157,9 +282,19 @@ export default function OutgoingLettersPage({
         setHariTanggal('');
         setWaktu('');
         setTempat('');
-        setSignerName(defaultSigner.name);
-        setSignerNip(defaultSigner.nip);
-        setSignerTitle(defaultSigner.title);
+        setSifatCode(numberingConfig.default_nature || 'B');
+        setNumberingMode('auto');
+        setNumberFormatOverride('default');
+        setCustomLetterNumber('');
+        setEditLetterNumber('');
+        setSigners([
+            {
+                prefix: '',
+                title: defaultSigner.title || 'Kepala Madrasah',
+                name: defaultSigner.name || '',
+                nip: defaultSigner.nip || '',
+            },
+        ]);
         setIssueNow(true);
         setErrors({});
         setOpen(true);
@@ -175,13 +310,97 @@ export default function OutgoingLettersPage({
         setRecipient(row.recipient);
         setSubject(row.subject);
         setBodyHtml(row.body_html);
-        setSignerName(row.signed_by_name ?? defaultSigner.name);
-        setSignerNip(row.signed_by_nip ?? defaultSigner.nip);
-        setSignerTitle(row.signed_by_title ?? defaultSigner.title);
+        setSifatCode(row.sifat_code || numberingConfig.default_nature || 'B');
+        setNumberingMode(row.numbering_mode || 'auto');
+        setNumberFormatOverride(row.number_format_override || 'default');
+        setCustomLetterNumber(row.custom_letter_number ?? '');
+        setEditLetterNumber(row.letter_number ?? '');
+        setSigners(
+            row.signers && row.signers.length > 0
+                ? row.signers.map((s) => ({ ...s }))
+                : [
+                      {
+                          prefix: '',
+                          title: row.signed_by_title ?? defaultSigner.title,
+                          name: row.signed_by_name ?? defaultSigner.name,
+                          nip: row.signed_by_nip ?? defaultSigner.nip,
+                      },
+                  ],
+        );
         setEditStatus(row.status);
         setErrors({});
         setOpen(true);
     };
+
+    const addSigner = () => {
+        if (signers.length >= 4) return;
+        setSigners((prev) => [
+            ...prev,
+            {
+                prefix: prev.length === 2 ? 'Mengetahui,' : '',
+                title: '',
+                name: '',
+                nip: '',
+            },
+        ]);
+    };
+
+    const removeSigner = (index: number) => {
+        if (signers.length <= 1) return;
+        setSigners((prev) => prev.filter((_, idx) => idx !== index));
+    };
+
+    const updateSigner = (
+        index: number,
+        field: keyof SignerInput,
+        value: string,
+    ) => {
+        setSigners((prev) =>
+            prev.map((item, idx) =>
+                idx === index ? { ...item, [field]: value } : item,
+            ),
+        );
+    };
+
+    const fillSignerFromTeacher = (index: number, teacherIdVal: string) => {
+        if (teacherIdVal === 'none') return;
+        const found = teachers.find((t) => String(t.id) === teacherIdVal);
+        if (!found) return;
+        setSigners((prev) =>
+            prev.map((item, idx) =>
+                idx === index
+                    ? {
+                          ...item,
+                          name: found.nama,
+                          nip: found.nip ?? '',
+                          title: found.jabatan?.trim()
+                              ? found.jabatan
+                              : item.title,
+                      }
+                    : item,
+            ),
+        );
+    };
+
+    const selectedClassificationCode =
+        classifications.find((c) => String(c.id) === classificationId)?.code ??
+        'UM.00';
+
+    const activeFormatString =
+        numberFormatOverride !== 'default'
+            ? numberFormatOverride
+            : numberingConfig.format;
+
+    const liveAutoNumberPreview = buildNumberPreview(
+        activeFormatString,
+        numberingConfig.next_sequence,
+        numberingConfig.sequence_padding,
+        sifatCode,
+        numberingConfig.institution_code,
+        selectedClassificationCode,
+        letterDate,
+        numberingConfig.academic_year,
+    );
 
     const handleTemplateSelect = (val: string) => {
         setTemplateId(val);
@@ -200,6 +419,16 @@ export default function OutgoingLettersPage({
         setSubmitting(true);
         setErrors({});
 
+        const primarySigner = signers[0] ?? {
+            prefix: '',
+            title: defaultSigner.title,
+            name: defaultSigner.name,
+            nip: defaultSigner.nip,
+        };
+
+        const resolvedFormatOverride =
+            numberFormatOverride !== 'default' ? numberFormatOverride : null;
+
         if (editing) {
             router.put(
                 `/administration/outgoing-letters/${editing.id}`,
@@ -209,13 +438,24 @@ export default function OutgoingLettersPage({
                         classificationId !== 'none'
                             ? Number(classificationId)
                             : null,
+                    letter_number: editing.letter_number
+                        ? editLetterNumber || null
+                        : null,
                     recipient,
                     subject,
                     body_html: bodyHtml,
                     status: editStatus,
-                    signed_by_name: signerName,
-                    signed_by_nip: signerNip || null,
-                    signed_by_title: signerTitle,
+                    sifat_code: sifatCode,
+                    numbering_mode: numberingMode,
+                    number_format_override: resolvedFormatOverride,
+                    custom_letter_number:
+                        !editing.letter_number && numberingMode === 'manual'
+                            ? customLetterNumber || null
+                            : null,
+                    signed_by_name: primarySigner.name,
+                    signed_by_nip: primarySigner.nip || null,
+                    signed_by_title: primarySigner.title,
+                    signers,
                 },
                 {
                     preserveScroll: true,
@@ -245,9 +485,17 @@ export default function OutgoingLettersPage({
                     hari_tanggal: hariTanggal || null,
                     waktu: waktu || null,
                     tempat: tempat || null,
-                    signed_by_name: signerName,
-                    signed_by_nip: signerNip || null,
-                    signed_by_title: signerTitle,
+                    sifat_code: sifatCode,
+                    numbering_mode: numberingMode,
+                    number_format_override: resolvedFormatOverride,
+                    custom_letter_number:
+                        numberingMode === 'manual'
+                            ? customLetterNumber || null
+                            : null,
+                    signed_by_name: primarySigner.name,
+                    signed_by_nip: primarySigner.nip || null,
+                    signed_by_title: primarySigner.title,
+                    signers,
                     issue_now: issueNow,
                 },
                 {
@@ -284,6 +532,9 @@ export default function OutgoingLettersPage({
                     </div>
                     <div className="text-xs text-muted-foreground">
                         {row.original.letter_date}
+                        {row.original.signers.length > 1
+                            ? ` • ${row.original.signers.length} penandatangan`
+                            : ''}
                     </div>
                 </div>
             ),
@@ -568,7 +819,7 @@ export default function OutgoingLettersPage({
                             </div>
                         )}
 
-                        <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="space-y-1.5">
                                 <Label>Tanggal Surat *</Label>
                                 <Input
@@ -580,7 +831,30 @@ export default function OutgoingLettersPage({
                                     required
                                 />
                             </div>
-                            <div className="space-y-1.5">
+                            <div className="min-w-0 space-y-1.5">
+                                <Label>Sifat Surat</Label>
+                                <Select
+                                    value={sifatCode}
+                                    onValueChange={setSifatCode}
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {numberingConfig.nature_options.map(
+                                            (opt) => (
+                                                <SelectItem
+                                                    key={opt.code}
+                                                    value={opt.code}
+                                                >
+                                                    {opt.label} ({opt.code})
+                                                </SelectItem>
+                                            ),
+                                        )}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="min-w-0 space-y-1.5">
                                 <Label>Klasifikasi</Label>
                                 <Select
                                     value={classificationId}
@@ -617,6 +891,131 @@ export default function OutgoingLettersPage({
                                 <InputError message={errors.recipient} />
                             </div>
                         </div>
+
+                        {editing && editing.letter_number ? (
+                            <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                                <Label>Nomor Surat Resmi</Label>
+                                <Input
+                                    value={editLetterNumber}
+                                    onChange={(e) =>
+                                        setEditLetterNumber(e.target.value)
+                                    }
+                                    className="font-mono text-sm"
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                    Anda dapat menyesuaikan nomor surat terbit
+                                    jika madrasah memiliki penomoran khusus.
+                                </p>
+                                <InputError message={errors.letter_number} />
+                            </div>
+                        ) : (
+                            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
+                                        <Label>Mode Penomoran Surat</Label>
+                                        <Select
+                                            value={numberingMode}
+                                            onValueChange={(v) =>
+                                                setNumberingMode(
+                                                    v as 'auto' | 'manual',
+                                                )
+                                            }
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="auto">
+                                                    Otomatis (Format Madrasah)
+                                                </SelectItem>
+                                                <SelectItem value="manual">
+                                                    Manual / Sesuaikan Sendiri
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+
+                                    {numberingMode === 'auto' ? (
+                                        <div className="min-w-0 space-y-1.5">
+                                            <Label>Pola Format Nomor</Label>
+                                            <Select
+                                                value={numberFormatOverride}
+                                                onValueChange={
+                                                    setNumberFormatOverride
+                                                }
+                                            >
+                                                <SelectTrigger className="w-full">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="default">
+                                                        Format Bawaan Madrasah
+                                                    </SelectItem>
+                                                    {numberingConfig.presets.map(
+                                                        (preset) => (
+                                                            <SelectItem
+                                                                key={preset.key}
+                                                                value={
+                                                                    preset.format
+                                                                }
+                                                            >
+                                                                {preset.label}
+                                                            </SelectItem>
+                                                        ),
+                                                    )}
+                                                    {numberFormatOverride !==
+                                                        'default' &&
+                                                        !numberingConfig.presets.some(
+                                                            (p) =>
+                                                                p.format ===
+                                                                numberFormatOverride,
+                                                        ) && (
+                                                            <SelectItem
+                                                                value={
+                                                                    numberFormatOverride
+                                                                }
+                                                            >
+                                                                Kustom:{' '}
+                                                                {
+                                                                    numberFormatOverride
+                                                                }
+                                                            </SelectItem>
+                                                        )}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-1.5">
+                                            <Label>Nomor Surat Manual</Label>
+                                            <Input
+                                                value={customLetterNumber}
+                                                onChange={(e) =>
+                                                    setCustomLetterNumber(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder="Contoh: B-014/MTs.01/PP.00/12/2026"
+                                                className="font-mono text-sm"
+                                            />
+                                            <InputError
+                                                message={
+                                                    errors.custom_letter_number
+                                                }
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                {numberingMode === 'auto' && (
+                                    <div className="text-xs text-muted-foreground">
+                                        Perkiraan nomor otomatis:{' '}
+                                        <code className="rounded bg-background px-1.5 py-0.5 font-mono font-semibold text-foreground">
+                                            {liveAutoNumberPreview}
+                                        </code>
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         <div className="space-y-1.5">
                             <Label>Perihal Surat *</Label>
@@ -705,33 +1104,172 @@ export default function OutgoingLettersPage({
                             <InputError message={errors.body_html} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-3">
-                            <div className="space-y-1.5">
-                                <Label>Jabatan Penandatangan</Label>
-                                <Input
-                                    value={signerTitle}
-                                    onChange={(e) =>
-                                        setSignerTitle(e.target.value)
-                                    }
-                                />
+                        <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <Label className="text-sm font-semibold">
+                                        Penandatangan Surat ({signers.length}/4)
+                                    </Label>
+                                    <p className="text-xs text-muted-foreground">
+                                        {getSignerLayoutDescription(
+                                            signers.length,
+                                        )}
+                                    </p>
+                                </div>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={addSigner}
+                                    disabled={signers.length >= 4}
+                                >
+                                    <Plus className="mr-1 h-3.5 w-3.5" />
+                                    Tambah Penandatangan
+                                </Button>
                             </div>
-                            <div className="space-y-1.5">
-                                <Label>Nama Penandatangan</Label>
-                                <Input
-                                    value={signerName}
-                                    onChange={(e) =>
-                                        setSignerName(e.target.value)
-                                    }
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label>NIP Penandatangan (Opsional)</Label>
-                                <Input
-                                    value={signerNip}
-                                    onChange={(e) =>
-                                        setSignerNip(e.target.value)
-                                    }
-                                />
+
+                            <div className="space-y-3">
+                                {signers.map((signer, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="space-y-3 rounded-md border bg-background p-3"
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-xs font-semibold text-muted-foreground">
+                                                {getSignerSlotLabel(
+                                                    idx,
+                                                    signers.length,
+                                                )}
+                                            </span>
+                                            <div className="flex items-center gap-2">
+                                                <Select
+                                                    value="none"
+                                                    onValueChange={(val) =>
+                                                        fillSignerFromTeacher(
+                                                            idx,
+                                                            val,
+                                                        )
+                                                    }
+                                                >
+                                                    <SelectTrigger className="h-7 w-[190px] text-xs">
+                                                        <SelectValue placeholder="Isi dari Data GTK" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="none">
+                                                            — Isi dari Data GTK
+                                                            —
+                                                        </SelectItem>
+                                                        {teachers.map((t) => (
+                                                            <SelectItem
+                                                                key={t.id}
+                                                                value={String(
+                                                                    t.id,
+                                                                )}
+                                                            >
+                                                                {t.nama}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                {signers.length > 1 && (
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        className="h-7 w-7"
+                                                        title="Hapus penandatangan"
+                                                        onClick={() =>
+                                                            removeSigner(idx)
+                                                        }
+                                                    >
+                                                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                                            <div className="space-y-1">
+                                                <Label className="text-xs">
+                                                    Keterangan Atas (Opsional)
+                                                </Label>
+                                                <Input
+                                                    value={signer.prefix}
+                                                    onChange={(e) =>
+                                                        updateSigner(
+                                                            idx,
+                                                            'prefix',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="Mengetahui,"
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label className="text-xs">
+                                                    Jabatan *
+                                                </Label>
+                                                <Input
+                                                    value={signer.title}
+                                                    onChange={(e) =>
+                                                        updateSigner(
+                                                            idx,
+                                                            'title',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="Kepala Madrasah"
+                                                    required
+                                                />
+                                                <InputError
+                                                    message={
+                                                        errors[
+                                                            `signers.${idx}.title`
+                                                        ]
+                                                    }
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label className="text-xs">
+                                                    Nama Penandatangan *
+                                                </Label>
+                                                <Input
+                                                    value={signer.name}
+                                                    onChange={(e) =>
+                                                        updateSigner(
+                                                            idx,
+                                                            'name',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    required
+                                                />
+                                                <InputError
+                                                    message={
+                                                        errors[
+                                                            `signers.${idx}.name`
+                                                        ]
+                                                    }
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label className="text-xs">
+                                                    NIP (Opsional)
+                                                </Label>
+                                                <Input
+                                                    value={signer.nip}
+                                                    onChange={(e) =>
+                                                        updateSigner(
+                                                            idx,
+                                                            'nip',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
 

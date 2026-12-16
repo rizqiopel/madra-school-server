@@ -15,9 +15,10 @@ class LetterPdfService
     public function __construct(
         private readonly LetterheadService $letterhead,
         private readonly LetterTemplateService $templateService,
+        private readonly LetterNumberingService $numbering,
     ) {}
 
-    public function renderOutgoingLetterPdf(OutgoingLetter $letter): string
+    public function renderOutgoingLetterHtml(OutgoingLetter $letter): string
     {
         $letter->loadMissing(['classification', 'template']);
         $school = SchoolProfile::current();
@@ -28,7 +29,7 @@ class LetterPdfService
         $isCenteredTitle = str_contains($letter->body_html, 'SURAT KETERANGAN')
             || str_contains($letter->body_html, 'SURAT TUGAS');
 
-        $html = view('pdf.outgoing-letter', [
+        return view('pdf.outgoing-letter', [
             'letter' => $letter,
             'school' => $school,
             'letterhead' => $this->letterhead->getConfig($school),
@@ -36,7 +37,14 @@ class LetterPdfService
             'cityName' => $this->resolveCityName($school),
             'qrDataUri' => $qrDataUri,
             'isCenteredTitle' => $isCenteredTitle,
+            'signers' => $this->resolveSigners($letter, $school),
+            'letterNature' => $this->resolveLetterNature($letter),
         ])->render();
+    }
+
+    public function renderOutgoingLetterPdf(OutgoingLetter $letter): string
+    {
+        $html = $this->renderOutgoingLetterHtml($letter);
 
         $options = new Options;
         $options->set('defaultFont', 'Times-Roman');
@@ -49,6 +57,89 @@ class LetterPdfService
         $dompdf->render();
 
         return (string) $dompdf->output();
+    }
+
+    /**
+     * @return list<array{prefix: string, title: string, name: string, nip: string}>
+     */
+    public function resolveSigners(OutgoingLetter $letter, ?SchoolProfile $school = null): array
+    {
+        $meta = is_array($letter->metadata_json) ? $letter->metadata_json : [];
+
+        return $this->normalizeSignerList(
+            rawSigners: $meta['signers'] ?? null,
+            fallbackName: $letter->signed_by_name,
+            fallbackNip: $letter->signed_by_nip,
+            fallbackTitle: $letter->signed_by_title,
+            school: $school,
+        );
+    }
+
+    /**
+     * @return list<array{prefix: string, title: string, name: string, nip: string}>
+     */
+    public function normalizeSignerList(
+        mixed $rawSigners,
+        ?string $fallbackName,
+        ?string $fallbackNip,
+        ?string $fallbackTitle,
+        ?SchoolProfile $school = null,
+    ): array {
+        $resolved = [];
+
+        if (is_array($rawSigners)) {
+            foreach ($rawSigners as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                $prefix = trim((string) ($item['prefix'] ?? ''));
+                $title = trim((string) ($item['title'] ?? ''));
+                $name = trim((string) ($item['name'] ?? ''));
+                $nip = trim((string) ($item['nip'] ?? ''));
+
+                if ($name === '' && $title === '') {
+                    continue;
+                }
+
+                $resolved[] = [
+                    'prefix' => $prefix,
+                    'title' => $title !== '' ? $title : 'Kepala Madrasah',
+                    'name' => $name !== '' ? $name : 'Kepala Madrasah',
+                    'nip' => $nip,
+                ];
+
+                if (count($resolved) >= 4) {
+                    break;
+                }
+            }
+        }
+
+        if ($resolved !== []) {
+            return $resolved;
+        }
+
+        return [[
+            'prefix' => '',
+            'title' => trim((string) ($fallbackTitle ?: 'Kepala Madrasah')),
+            'name' => trim((string) ($fallbackName ?: ($school?->headmaster->nama ?? $school->nama_kepala_madrasah ?? 'Kepala Madrasah'))),
+            'nip' => trim((string) ($fallbackNip ?: ($school?->headmaster->nip ?? ''))),
+        ]];
+    }
+
+    private function resolveLetterNature(OutgoingLetter $letter): string
+    {
+        $meta = is_array($letter->metadata_json) ? $letter->metadata_json : [];
+
+        if (isset($meta['sifat_label']) && is_string($meta['sifat_label']) && trim($meta['sifat_label']) !== '') {
+            return trim($meta['sifat_label']);
+        }
+
+        if (isset($meta['sifat_code']) && is_string($meta['sifat_code'])) {
+            return $this->numbering->natureLabel($meta['sifat_code']);
+        }
+
+        return 'Biasa';
     }
 
     private function generateVerificationQr(OutgoingLetter $letter, ?SchoolProfile $school): ?string
