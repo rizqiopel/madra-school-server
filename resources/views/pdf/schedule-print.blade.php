@@ -13,7 +13,8 @@
         .sub { text-align: center; font-size: 10pt; color: #444; margin-bottom: 14px; }
         .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .day-card { border: 1px solid #333; border-radius: 4px; page-break-inside: avoid; }
-        .day-header { background: #ecfdf5; border-bottom: 1px solid #333; padding: 5px 8px; font-weight: bold; }
+        .day-header { background: #ecfdf5; border-bottom: 1px solid #333; padding: 5px 8px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .day-badge { font-size: 7.5pt; font-weight: normal; color: #065f46; border: 1px solid #a7f3d0; padding: 1px 5px; border-radius: 3px; background: #fff; }
         .item { padding: 5px 8px; border-bottom: 1px dashed #ccc; font-size: 9pt; }
         .item:last-child { border-bottom: none; }
         .time { font-family: monospace; font-weight: bold; color: #065f46; }
@@ -32,7 +33,12 @@
     <div class="grid">
         @foreach($days as $dayNum => $dayName)
             <div class="day-card">
-                <div class="day-header">{{ $dayName }}</div>
+                <div class="day-header">
+                    <span>{{ $dayName }}</span>
+                    @if($dayNum === 5)
+                        <span class="day-badge">Jadwal Jumat</span>
+                    @endif
+                </div>
                 @forelse($schedulesByDay->get($dayNum, collect()) as $item)
                     <div class="item">
                         <div><span class="time">{{ $item->start_time }}–{{ $item->end_time }}</span> (Jam ke-{{ $item->period_number }})</div>

@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\AcademicPeriod;
 use App\Models\Role;
 use App\Models\SchoolProfile;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SetupWizardTest extends TestCase
@@ -70,5 +72,57 @@ class SetupWizardTest extends TestCase
 
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin)->get(route('setup.index'))->assertRedirect(route('dashboard'));
+    }
+
+    public function test_configured_home_shows_portal_login_for_guest_and_redirects_authenticated_to_dashboard(): void
+    {
+        SchoolProfile::query()->create([
+            'nama_sekolah' => 'MA Al-Hikmah Nusantara',
+            'nsm' => '131232010001',
+            'npsn' => '20100003',
+            'jenjang' => 'MA',
+            'akreditasi' => 'A',
+            'status_madrasah' => 'Swasta',
+            'nama_kepala_madrasah' => 'H. Ahmad Fauzi, M.Pd',
+            'alamat' => 'Jl. Madrasah No. 10',
+            'kecamatan' => 'Cibinong',
+            'kabupaten' => 'Kab. Bogor',
+            'telepon' => '0218765432',
+            'email' => 'info@maalhikmah.sch.id',
+            'timezone' => 'Asia/Jakarta',
+        ]);
+
+        AcademicPeriod::query()->create([
+            'tahun_ajaran' => '2026/2027',
+            'semester' => 'Ganjil',
+            'tanggal_mulai' => '2026-07-13',
+            'tanggal_selesai' => '2026-12-19',
+            'is_active' => true,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('welcome')
+                ->where('school.nama_sekolah', 'MA Al-Hikmah Nusantara')
+                ->where('school.akreditasi', 'A')
+                ->where('school.telepon', '0218765432')
+                ->where('school.email', 'info@maalhikmah.sch.id')
+                ->where('school.alamat_lengkap', 'Jl. Madrasah No. 10, Kec. Cibinong, Kab. Bogor')
+                ->where('activePeriod.tahun_ajaran', '2026/2027')
+                ->where('activePeriod.semester', 'Ganjil')
+            );
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('auth/login')
+                ->where('school.nama_sekolah', 'MA Al-Hikmah Nusantara')
+            );
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)
+            ->get('/')
+            ->assertRedirect(route('dashboard'));
     }
 }

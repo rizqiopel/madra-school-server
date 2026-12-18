@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AcademicPeriod;
 use App\Models\SchoolProfile;
 use App\Services\AiConfigService;
 use App\Services\AppUpdateService;
@@ -40,6 +41,9 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $school = Schema::hasTable('school_profiles') ? SchoolProfile::current() : null;
+        $activePeriod = $school !== null && Schema::hasTable('academic_periods')
+            ? AcademicPeriod::active()
+            : null;
 
         return [
             ...parent::share($request),
@@ -49,10 +53,18 @@ class HandleInertiaRequests extends Middleware
                 'nsm' => $school->nsm,
                 'npsn' => $school->npsn,
                 'jenjang' => $school->jenjang,
+                'akreditasi' => $school->akreditasi,
                 'status_madrasah' => $school->status_madrasah,
                 'nama_kepala_madrasah' => $school->nama_kepala_madrasah,
+                'alamat_lengkap' => $school->fullAddress(),
+                'telepon' => $school->telepon,
+                'email' => $school->email,
                 'timezone' => $school->timezone,
                 'logo_url' => $school->logoUrl(),
+            ] : null,
+            'activePeriod' => $activePeriod ? [
+                'tahun_ajaran' => $activePeriod->tahun_ajaran,
+                'semester' => $activePeriod->semester,
             ] : null,
             'auth' => [
                 'user' => $request->user(),

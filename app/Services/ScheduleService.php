@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\LessonSchedule;
+use App\Models\Teacher;
 
 class ScheduleService
 {
@@ -76,6 +77,22 @@ class ScheduleService
             $className = $teacherConflict->schoolClass->nama ?? 'Kelas lain';
 
             return "Guru {$teacherName} sudah terjadwal mengajar di {$className} pada hari {$day} ({$teacherConflict->start_time}–{$teacherConflict->end_time}).";
+        }
+
+        return null;
+    }
+
+    public function checkTeacherAvailability(int $teacherId, int $dayOfWeek): ?string
+    {
+        $teacher = Teacher::query()->find($teacherId, ['id', 'nama', 'available_days']);
+        if ($teacher === null) {
+            return null;
+        }
+
+        if (! $teacher->isAvailableOnDay($dayOfWeek)) {
+            $day = $this->dayLabel($dayOfWeek);
+
+            return "Guru {$teacher->nama} tidak tersedia untuk mengajar pada hari {$day} sesuai pengaturan ketersediaan guru.";
         }
 
         return null;

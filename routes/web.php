@@ -40,13 +40,24 @@ use App\Http\Controllers\System\AuditLogController;
 use App\Http\Controllers\System\BackupController;
 use App\Http\Controllers\System\ServerPanelController;
 use App\Http\Controllers\System\UserManagementController;
+use App\Models\SchoolProfile;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/setup', [SetupWizardController::class, 'index'])->name('setup.index');
 Route::post('/setup', [SetupWizardController::class, 'store'])->name('setup.store');
 Route::get('/institution/logo', [InstitutionController::class, 'logo'])->name('institution.logo');
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', function (Request $request) {
+    if ($request->user() !== null && SchoolProfile::current() !== null) {
+        return redirect()->route('dashboard');
+    }
+
+    return Inertia::render('welcome', [
+        'status' => $request->session()->get('status'),
+    ]);
+})->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -201,6 +212,14 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
             Route::get('teaching-assignments', [TeachingAssignmentController::class, 'index'])->name('teaching-assignments.index');
             Route::post('teaching-assignments', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments.store');
+            Route::post('teaching-assignments/bulk', [TeachingAssignmentController::class, 'storeBulk'])->name('teaching-assignments.bulk');
+            Route::post('teaching-assignments/class-matrix', [TeachingAssignmentController::class, 'storeClassMatrix'])->name('teaching-assignments.class-matrix');
+            Route::post('teaching-assignments/copy-period', [TeachingAssignmentController::class, 'copyFromPeriod'])->name('teaching-assignments.copy-period');
+            Route::put('teaching-assignments/teacher-availability/{teacher}', [TeachingAssignmentController::class, 'updateAvailability'])->name('teaching-assignments.teacher-availability');
+            Route::get('teaching-assignments/excel/template', [TeachingAssignmentController::class, 'excelTemplate'])->name('teaching-assignments.excel.template');
+            Route::get('teaching-assignments/excel/export', [TeachingAssignmentController::class, 'excelExport'])->name('teaching-assignments.excel.export');
+            Route::post('teaching-assignments/excel/preview', [TeachingAssignmentController::class, 'excelPreview'])->name('teaching-assignments.excel.preview');
+            Route::post('teaching-assignments/excel/commit', [TeachingAssignmentController::class, 'excelCommit'])->name('teaching-assignments.excel.commit');
             Route::put('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'update'])->name('teaching-assignments.update');
             Route::delete('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'destroy'])->name('teaching-assignments.destroy');
         });
@@ -208,6 +227,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('schedules', [LessonScheduleController::class, 'index'])->name('schedules.index');
         Route::get('schedules/print', [LessonScheduleController::class, 'print'])->name('schedules.print');
         Route::post('schedules', [LessonScheduleController::class, 'store'])->name('schedules.store');
+        Route::post('schedules/time-slots', [LessonScheduleController::class, 'updateTimeSlots'])->name('schedules.time-slots.update');
+        Route::post('schedules/generate', [LessonScheduleController::class, 'generate'])->name('schedules.generate');
+        Route::put('schedules/{lesson_schedule}', [LessonScheduleController::class, 'update'])->name('schedules.update');
         Route::delete('schedules/{lesson_schedule}', [LessonScheduleController::class, 'destroy'])->name('schedules.destroy');
 
         Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {

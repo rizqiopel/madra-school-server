@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $alamat
  * @property string|null $foto_path
  * @property string $status
+ * @property array<int, int>|null $available_days
  * @property Carbon|null $tanggal_keluar
  * @property string|null $keterangan_keluar
  */
@@ -54,6 +55,7 @@ use Illuminate\Support\Carbon;
     'alamat',
     'foto_path',
     'status',
+    'available_days',
     'tanggal_keluar',
     'keterangan_keluar',
 ])]
@@ -71,6 +73,7 @@ class Teacher extends Model
             'tanggal_lahir' => 'date:Y-m-d',
             'tanggal_mulai_tugas' => 'date:Y-m-d',
             'tanggal_keluar' => 'date:Y-m-d',
+            'available_days' => 'array',
         ];
     }
 
@@ -115,5 +118,29 @@ class Teacher extends Model
             : null;
 
         return DurationFormatter::formatIndonesianDuration($this->tanggal_mulai_tugas, $endDate);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function normalizedAvailableDays(): array
+    {
+        if (! is_array($this->available_days) || $this->available_days === []) {
+            return [1, 2, 3, 4, 5, 6];
+        }
+
+        $days = array_values(array_unique(array_filter(
+            array_map(static fn ($d): int => (int) $d, $this->available_days),
+            static fn (int $d): bool => $d >= 1 && $d <= 6,
+        )));
+
+        sort($days);
+
+        return $days !== [] ? $days : [1, 2, 3, 4, 5, 6];
+    }
+
+    public function isAvailableOnDay(int $dayOfWeek): bool
+    {
+        return in_array($dayOfWeek, $this->normalizedAvailableDays(), true);
     }
 }

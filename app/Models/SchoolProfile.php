@@ -70,4 +70,22 @@ class SchoolProfile extends Model
 
         return route('institution.logo', ['v' => $this->updated_at->timestamp ?? 1]);
     }
+
+    public function fullAddress(): ?string
+    {
+        $parts = array_values(array_filter([
+            $this->alamat,
+            $this->desa,
+            $this->kecamatan ? 'Kec. '.$this->kecamatan : null,
+            $this->kabupaten,
+            $this->provinsi,
+            $this->kode_pos,
+        ], fn (?string $value): bool => $value !== null && trim($value) !== ''));
+
+        if ($parts === []) {
+            return null;
+        }
+
+        return implode(', ', $parts);
+    }
 }
