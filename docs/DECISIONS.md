@@ -153,6 +153,16 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
 - **Keputusan:** `App\Services\UserRoleGuardService` menolak perubahan yang menghapus role `super_admin` atau menonaktifkan akun bila pengguna tersebut adalah satu-satunya `super_admin` aktif. Penolakan dikembalikan sebagai redirect dengan pesan `error` (pola yang sudah dipakai `UserManagementController`), bukan 422, agar konsisten dengan validasi lain di halaman pengguna.
 - **Alasan:** Sistem local-first tidak memiliki jalur pemulihan admin via email/CLI; kehilangan super admin aktif berarti aplikasi terkunci permanen. Penjagaan di satu service memudahkan pengujian dan mencegah logika tersebar.
 
+## ADR-017: Portal + Login Terpadu & Generator Jadwal Otomatis Offline
+
+- **Tanggal:** 2026-12-17
+- **Status:** Disetujui
+- **Keputusan:**
+    - Menyatukan `/` (pasca-setup) dan `/login` ke satu komponen split-screen resmi (`PortalLoginView`) yang menampilkan identitas madrasah + periode aktif berdampingan dengan form login, serta mengarahkan pengguna terautentikasi di `/` langsung ke `/dashboard`.
+    - Menyimpan **Hari Ketersediaan Guru** di kolom JSON nullable `teachers.available_days` (`null` = tersedia semua hari aktif) agar portabel antara SQLite dan PostgreSQL tanpa tabel pivot tambahan.
+    - Menyimpan **Master Slot Jam Pelajaran** (`active_days`, `regular_slots`, dan `friday_slots` khusus hari Jumat lebih pendek) di `system_settings` (`schedule_time_slots`), serta menjalankan algoritma penjadwalan anti-bentrok (`AutoScheduleGeneratorService`) seluruhnya di memori PHP lalu menulis hasil akhir dalam satu `DB::transaction` singkat agar aman di SQLite WAL.
+- **Alasan:** Memangkas langkah login di jaringan LAN, mempercepat input tugas mengajar & jadwal madrasah tanpa risiko bentrok kelas/guru, dan menjaga performa SQLite WAL tetap stabil.
+
 ---
 
 ### Template ADR Baru

@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-16  
+**Terakhir diperbarui:** 2026-12-17  
 **Fase Aktif:** Rilis Beta `v0.1.0-beta.2` Windows Installer `.exe` & Siap Uji Lapangan LAN  
-**Plan Terakhir Selesai:** [17-dashboard-adaptif-per-peran.md](./plans/17-dashboard-adaptif-per-peran.md) _(Status: Selesai — 5/5 task)_
+**Plan Terakhir Selesai:** [19-portal-login-dan-penjadwalan-pintar.md](./plans/19-portal-login-dan-penjadwalan-pintar.md) _(Status: Selesai — 5/5 task)_
 
 ---
 
@@ -82,6 +82,7 @@
 - [~] Penegakan tabel `permissions` (middleware/Gate) **ditunda** atas permintaan user; `User::hasPermission()` sudah ada dan teruji, siap dipakai pada plan lanjutan
 - Verifikasi Plan 16 (Publikasi GitHub): `composer ci:check` lulus 100% (`vp check` 137 file bersih, `tsc --noEmit` bersih, `pint` lulus, `phpstan` level 7 0 error, `phpunit` 111/111 — 772 assertions). Repository publik `https://github.com/rizqiopel/madra-school-server` (MIT) telah dibuat lengkap dengan `README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, dan template GitHub Issues.
 - [x] **Dashboard Adaptif 8 Peran & Grafik (Plan 17 — Selesai):** `DashboardDataService` kondisional per peran, urutan tumpuk otomatis multi-role (Opsi B), grafik `recharts` (`AttendanceTrendChart` 7 hari & `CashflowChart` 6 bulan), workspace harian khusus Guru (Jadwal Hari Ini, CBT, Aksi Cepat), Siswa (CBT Aktif, Jadwal Hari Ini, Tugas LMS, progress kehadiran ringan), Kepala Madrasah (Butuh Persetujuan), Bendahara (Keuangan detail + 5 transaksi terakhir tanpa noise kehadiran), TU, dan Admin/Operator (`latestBackup`) — Verifikasi `composer ci:check` lulus 100% (`phpunit` 115/115 — 926 assertions, `phpstan` 0 error, `vp build` bersih).
+- [x] **Portal + Login Terpadu & Penjadwalan Mengajar Pintar (Plan 19 — Selesai):** Redesign `/` & `/login` menjadi Portal + Login Terpadu bergaya resmi portal instansi (auto-redirect `/` → `/dashboard` saat sudah login, landing pra-setup 2 kolom); pengayaan Tugas Mengajar (input multi-kelas, batch matrix per kelas, salin periode, impor/ekspor Excel `.xlsx`, dan Hari Ketersediaan Guru `teachers.available_days`); Master Slot Jam Pelajaran (`ScheduleTimeSlotService` termasuk profil khusus hari Jumat lebih pendek), Generator Jadwal Otomatis anti-bentrok (`AutoScheduleGeneratorService`), dan Grid Matriks Jadwal interaktif dengan deteksi bentrok/ketersediaan real-time — Verifikasi penuh lulus (`phpunit` 130/130 — 1.074 assertions, `pint` lulus, `phpstan` 0 error, `tsc --noEmit`, `vp check` 147 file, & `vp build` bersih).
 
 ---
 
