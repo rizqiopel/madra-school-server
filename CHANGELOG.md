@@ -4,6 +4,16 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.1.0-beta.3] - 2026-12-18
+
+### Added
+
+- **Portal + Login Terpadu (`/` & `/login`):** Tampilan split-screen resmi portal instansi (logo, jenjang/status, akreditasi, NSM/NPSN, tahun ajaran aktif, kepala madrasah, alamat & kontak) berdampingan dengan form login Fortify offline, responsif untuk HP di jaringan LAN, dan auto-redirect `/` → `/dashboard` saat sudah login.
+- **Tugas Mengajar Massal, Salin Periode & Impor Excel:** Input **Multi-Kelas** sekaligus, **Isi Cepat per Kelas (Batch Matrix)**, **Salin dari Periode Sebelumnya**, serta **Impor/Ekspor Excel (`.xlsx`)** lengkap dengan template dan pratinjau validasi per baris.
+- **Hari Ketersediaan Guru:** Pengaturan hari hadir masing-masing guru (`teachers.available_days`) yang otomatis dihormati saat penyusunan jadwal.
+- **Master Slot Jam Pelajaran & Profil Hari Jumat Pendek:** Pengaturan hari aktif KBM (5/6 hari), slot pelajaran/istirahat/pembiasaan reguler, serta profil khusus hari Jumat lebih pendek (`schedule_time_slots`).
+- **Generator Jadwal Otomatis Anti-Bentrok & Grid Matriks Interaktif:** Susun jadwal 1-klik dari Tugas Mengajar (`AutoScheduleGeneratorService`, tanpa memotong jam istirahat, menghormati ketersediaan guru, nol bentrok kelas/guru), disertai editor **Grid Matriks (Hari × Jam)** dengan indikator sisa JTM dan deteksi bentrok real-time.
+
 ## [0.1.0-beta.2] - 2026-12-16
 
 ### Added
