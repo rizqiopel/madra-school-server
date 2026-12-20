@@ -652,61 +652,40 @@ export default function ServerPanel({ server, tunnel, status, error }: Props) {
             {appMeta && (
                 <Card>
                     <CardHeader>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <Info className="h-5 w-5 text-primary" />
-                                <CardTitle>
-                                    Versi Aplikasi, Pembaruan &amp; Dukungan
-                                </CardTitle>
-                            </div>
-                            <Badge variant="outline" className="font-mono">
-                                MADRA {appMeta.release_tag}
-                            </Badge>
+                        <div className="flex items-center gap-2">
+                            <Info className="h-5 w-5 text-primary" />
+                            <CardTitle>Pembaruan &amp; Dukungan</CardTitle>
                         </div>
                         <CardDescription>
                             Dari Operator untuk Madrasah Indonesia. Pemeriksaan
                             pembaruan bersifat opsional (membutuhkan koneksi
-                            internet) — aplikasi tetap berjalan 100% offline
+                            internet) - aplikasi tetap berjalan 100% offline
                             tanpa pengecekan ini.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {updateResult && (
-                            <div
-                                className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm ${
-                                    updateResult.has_update
-                                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
-                                        : 'border-border bg-muted/40 text-foreground'
-                                }`}
-                            >
+                        {updateResult?.has_update && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
                                 <div className="flex items-center gap-2">
-                                    {updateResult.has_update ? (
-                                        <ArrowUpCircle className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                    ) : (
-                                        <Check className="h-4 w-4 shrink-0 text-muted-foreground" />
-                                    )}
+                                    <ArrowUpCircle className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                     <span>
-                                        {updateResult.status ===
-                                        'update_available'
-                                            ? `Pembaruan tersedia: ${updateResult.release_name ?? `v${updateResult.latest_version}`} (versi terpasang: v${updateResult.current_version}).`
-                                            : updateResult.status ===
-                                                'up_to_date'
-                                              ? `Aplikasi sudah menggunakan versi terbaru (v${updateResult.current_version}).`
-                                              : 'Tidak dapat menghubungi GitHub (mode offline / tanpa koneksi internet).'}
+                                        Pembaruan tersedia:{' '}
+                                        {updateResult.release_name ??
+                                            `v${updateResult.latest_version}`}{' '}
+                                        (versi terpasang: v
+                                        {updateResult.current_version}).
                                     </span>
                                 </div>
-                                {updateResult.has_update && (
-                                    <Button asChild size="sm" variant="default">
-                                        <a
-                                            href={updateResult.release_url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            Unduh Pembaruan
-                                            <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
-                                        </a>
-                                    </Button>
-                                )}
+                                <Button asChild size="sm" variant="default">
+                                    <a
+                                        href={updateResult.release_url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        Unduh Pembaruan
+                                        <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                                    </a>
+                                </Button>
                             </div>
                         )}
 

@@ -115,22 +115,16 @@ export function SidebarAppMeta() {
 
             <div className="rounded-lg border border-sidebar-border/80 bg-sidebar-accent/40 px-2.5 py-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-medium text-muted-foreground">
-                        MADRA {appMeta.release_tag}
-                    </span>
+                    <p className="text-[10px] leading-snug text-muted-foreground">
+                        Dari Operator untuk Madrasah Indonesia
+                    </p>
                     {canCheckUpdates && (
                         <button
                             type="button"
                             onClick={() => void runCheck(true)}
                             disabled={checking}
-                            title={
-                                updateInfo?.status === 'up_to_date'
-                                    ? 'Sudah versi terbaru — klik untuk cek ulang'
-                                    : updateInfo?.status === 'offline'
-                                      ? 'Mode offline — klik untuk cek pembaruan'
-                                      : 'Cek pembaruan aplikasi'
-                            }
-                            className="inline-flex items-center gap-1 rounded px-1 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-50"
+                            title="Cek pembaruan aplikasi"
+                            className="inline-flex shrink-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-50"
                         >
                             <RefreshCw
                                 className={`h-3 w-3 ${checking ? 'animate-spin' : ''}`}
@@ -139,10 +133,6 @@ export function SidebarAppMeta() {
                         </button>
                     )}
                 </div>
-
-                <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
-                    Dari Operator untuk Madrasah Indonesia
-                </p>
 
                 <a
                     href={appMeta.support_url}
@@ -157,6 +147,10 @@ export function SidebarAppMeta() {
                     <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
                 </a>
             </div>
+
+            <p className="px-0.5 text-center font-mono text-[10px] text-muted-foreground/80">
+                MADRA {appMeta.release_tag}
+            </p>
         </div>
     );
 }

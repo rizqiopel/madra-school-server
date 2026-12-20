@@ -441,8 +441,8 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <SidebarAppMeta />
                 <NavUser />
+                <SidebarAppMeta />
             </SidebarFooter>
         </Sidebar>
     );
