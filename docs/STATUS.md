@@ -2,8 +2,8 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-19  
-**Fase Aktif:** Rilis Beta `v0.1.0-beta.3` Windows Installer `.exe` & Siap Uji Lapangan LAN  
+**Terakhir diperbarui:** 2026-12-20  
+**Fase Aktif:** Rilis Beta `v0.1.0-beta.4` Windows Installer `.exe` & Siap Uji Lapangan LAN  
 **Plan Terakhir Selesai:** [19-portal-login-dan-penjadwalan-pintar.md](./plans/19-portal-login-dan-penjadwalan-pintar.md) _(Status: Selesai — 5/5 task)_
 
 ---
@@ -88,10 +88,10 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Uji end-to-end seluruh modul Fase 1-5 di jaringan Wi-Fi LAN nyata (termasuk skenario FrankenPHP multi-HP, Presensi QR, CBT simultan, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional) menggunakan installer `v0.1.0-beta.3`.
+1. Uji end-to-end seluruh modul Fase 1-5 di jaringan Wi-Fi LAN nyata (termasuk skenario FrankenPHP multi-HP, Presensi QR, CBT simultan, Rapor PDF, Keuangan/SPP, Sarpras, Cloudflare Tunnel, dan Asisten AI opsional) menggunakan installer `v0.1.0-beta.4`.
 2. Opsional: penegakan tabel `permissions` di middleware/Gate (Plan 15 Task 3) pada plan lanjutan bila diperlukan.
 
 ## Blocker / Catatan
 
 - Branch `main` di GitHub sudah dilindungi Ruleset `Protect main` (anti-hapus, anti-force-push, wajib status check `ci`, dengan bypass Admin), dan Dependabot PR #1 sudah di-merge.
-- Rilis prarilis `v0.1.0-beta.1`, `v0.1.0-beta.2`, dan `v0.1.0-beta.3` telah diterbitkan di GitHub Releases. Installer `MADRA School Server-0.1.0-beta.3-setup.exe` (189.61 MB, SHA-256 `b008617e6161d3bd47319b7fd83566f74ed8dce0a08867c439969e93ca24f349`) terverifikasi cocok dengan `SHA256SUMS.txt` di rilis GitHub.
+- Rilis prarilis `v0.1.0-beta.1`, `v0.1.0-beta.2`, dan `v0.1.0-beta.3` telah diterbitkan di GitHub Releases; versi `v0.1.0-beta.4` disiapkan dengan identitas & ikon resmi MADRA pada installer `.exe`, System Tray, favicon, dan komponen UI.

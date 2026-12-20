@@ -4,6 +4,12 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.1.0-beta.4] - 2026-12-20
+
+### Added
+
+- **Identitas & Ikon Resmi MADRA:** Penambahan master vektor logo resmi (`docs/branding/madra-mark-color.svg`, `madra-mark-mono.svg`, `madra-lockup.svg`) serta pembaruan penuh ikon desktop `.exe`/taskbar (`public/icon.ico`, `public/icon.png`), System Tray (`public/IconTemplate.png`, `IconTemplate@2x.png`), favicon browser (`public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`), dan komponen `AppLogoIcon`.
+
 ## [0.1.0-beta.3] - 2026-12-18
 
 ### Added
