@@ -1,13 +1,21 @@
-# MADRA — Madrasah Management System
+<p align="center">
+  <img src="./docs/branding/madra-mark-color.svg" alt="Logo MADRA" width="120" />
+</p>
 
-**All-in-One Local-First School Server (`.exe`) untuk Madrasah**  
-_Manage Smarter. Educate Better._
+<h1 align="center">MADRA — Madrasah Management System</h1>
 
-[![CI](https://github.com/rizqiopel/madra-school-server/actions/workflows/tests.yml/badge.svg)](https://github.com/rizqiopel/madra-school-server/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
-[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com)
-[![React 19](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev)
-[![NativePHP](https://img.shields.io/badge/NativePHP-Desktop-6366F1.svg)](https://nativephp.com)
+<p align="center">
+  <strong>All-in-One Local-First School Server (<code>.exe</code>) untuk Madrasah</strong><br />
+  <em>Manage Smarter. Educate Better.</em>
+</p>
+
+<p align="center">
+  <a href="https://github.com/rizqiopel/madra-school-server/actions/workflows/tests.yml"><img src="https://github.com/rizqiopel/madra-school-server/actions/workflows/tests.yml/badge.svg" alt="CI" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
+  <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-13-FF2D20.svg" alt="Laravel 13" /></a>
+  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB.svg" alt="React 19" /></a>
+  <a href="https://nativephp.com"><img src="https://img.shields.io/badge/NativePHP-Desktop-6366F1.svg" alt="NativePHP" /></a>
+</p>
 
 ---
 
