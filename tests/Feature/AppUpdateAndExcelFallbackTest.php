@@ -103,6 +103,84 @@ class AppUpdateAndExcelFallbackTest extends TestCase
             ]);
     }
 
+    public function test_stable_release_ignores_prereleases(): void
+    {
+        Cache::forget(AppUpdateService::CACHE_KEY);
+        config(['nativephp.release_tag' => 'v0.1.0']);
+
+        $admin = User::factory()->admin()->create();
+
+        Http::fake([
+            'api.github.com/*' => Http::response([
+                [
+                    'tag_name' => 'v0.2.0-beta.1',
+                    'name' => 'MADRA School Server v0.2.0-beta.1',
+                    'html_url' => 'https://github.com/rizqiopel/madra-school-server/releases/tag/v0.2.0-beta.1',
+                    'published_at' => '2026-12-25T08:00:00Z',
+                    'draft' => false,
+                    'prerelease' => true,
+                ],
+                [
+                    'tag_name' => 'v0.1.0',
+                    'name' => 'MADRA School Server v0.1.0',
+                    'html_url' => 'https://github.com/rizqiopel/madra-school-server/releases/tag/v0.1.0',
+                    'published_at' => '2026-12-22T08:00:00Z',
+                    'draft' => false,
+                    'prerelease' => false,
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson(route('system.update-check', ['force' => 1]))
+            ->assertOk()
+            ->assertJson([
+                'status' => 'up_to_date',
+                'has_update' => false,
+                'current_version' => '0.1.0',
+                'latest_version' => '0.1.0',
+            ]);
+    }
+
+    public function test_beta_release_detects_stable_upgrade(): void
+    {
+        Cache::forget(AppUpdateService::CACHE_KEY);
+        config(['nativephp.release_tag' => 'v0.1.0-beta.4']);
+
+        $admin = User::factory()->admin()->create();
+
+        Http::fake([
+            'api.github.com/*' => Http::response([
+                [
+                    'tag_name' => 'v0.1.0',
+                    'name' => 'MADRA School Server v0.1.0',
+                    'html_url' => 'https://github.com/rizqiopel/madra-school-server/releases/tag/v0.1.0',
+                    'published_at' => '2026-12-22T08:00:00Z',
+                    'draft' => false,
+                    'prerelease' => false,
+                ],
+                [
+                    'tag_name' => 'v0.1.0-beta.4',
+                    'name' => 'MADRA School Server v0.1.0-beta.4',
+                    'html_url' => 'https://github.com/rizqiopel/madra-school-server/releases/tag/v0.1.0-beta.4',
+                    'published_at' => '2026-12-20T08:00:00Z',
+                    'draft' => false,
+                    'prerelease' => true,
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson(route('system.update-check', ['force' => 1]))
+            ->assertOk()
+            ->assertJson([
+                'status' => 'update_available',
+                'has_update' => true,
+                'current_version' => '0.1.0-beta.4',
+                'latest_version' => '0.1.0',
+            ]);
+    }
+
     public function test_non_admin_cannot_access_update_check_endpoint(): void
     {
         $siswa = User::factory()->siswa()->create();

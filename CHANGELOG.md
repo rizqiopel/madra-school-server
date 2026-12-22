@@ -4,6 +4,19 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
+Rilis publik perdana **MADRA — Madrasah Management System** yang menggabungkan seluruh fondasi Fase 1–5, penyempurnaan dari rangkaian prarilis `v0.1.0-beta.1` hingga `v0.1.0-beta.4`.
+
+### Added
+
+- **Portal + Login Terpadu, Dashboard Adaptif 8 Peran & Penjadwalan Pintar:** Split-screen portal instansi, workspace harian kondisional per peran (termasuk tumpuk otomatis multi-role), input Tugas Mengajar massal, hari ketersediaan guru, master slot jam pelajaran (termasuk profil Jumat pendek), dan generator jadwal otomatis anti-bentrok.
+- **Identitas & Ikon Resmi MADRA:** Aset logo vektor resmi serta ikon desktop `.exe`, System Tray, dan favicon terintegrasi penuh.
+
+### Changed
+
+- **Mekanisme Pengecekan Update (`AppUpdateService`):** Instalasi rilis stabil (`v0.1.0`) kini menyaring rilis `prerelease` secara default agar hanya menawarkan pembaruan stabil, sementara pengguna versi beta tetap menerima notifikasi pembaruan ke `v0.1.0`.
+
 ## [0.1.0-beta.4] - 2026-12-20
 
 ### Added

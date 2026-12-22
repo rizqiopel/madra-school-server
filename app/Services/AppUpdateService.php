@@ -9,7 +9,7 @@ class AppUpdateService
 {
     public const CACHE_KEY = 'madra_app_update_check';
 
-    public const DEFAULT_RELEASE_TAG = 'v0.1.0-beta.2';
+    public const DEFAULT_RELEASE_TAG = 'v0.1.0';
 
     public const REPOSITORY_SLUG = 'rizqiopel/madra-school-server';
 
@@ -120,10 +120,15 @@ class AppUpdateService
                 ];
             }
 
+            $isCurrentPrerelease = str_contains($currentVersion, '-');
             $best = null;
 
             foreach ($releases as $release) {
                 if (! is_array($release) || ($release['draft'] ?? false) === true) {
+                    continue;
+                }
+
+                if (! $isCurrentPrerelease && ($release['prerelease'] ?? false) === true) {
                     continue;
                 }
 

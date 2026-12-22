@@ -65,9 +65,11 @@
 
 ### 1. Installer Windows `.exe` (Untuk Operator / Pengguna Non-Teknis)
 
-> **Status Rilis:** Saat ini sedang dalam tahap uji integrasi LAN. Installer Windows (`.exe`) siap pakai akan segera dipublikasikan di halaman [**GitHub Releases**](https://github.com/rizqiopel/madra-school-server/releases).
->
-> Klik **Watch → Releases only** atau **Star** pada repository ini untuk mendapat notifikasi saat installer perdana dirilis.
+Unduh installer Windows x64 (`MADRA-School-Server-0.1.0-setup.exe`) beserta berkas verifikasi `SHA256SUMS.txt` di halaman [**GitHub Releases**](https://github.com/rizqiopel/madra-school-server/releases) atau melalui situs resmi [**madra.web.id**](https://madra.web.id).
+
+- **Syarat Minimum PC Server:** Windows 10/11 64-bit, RAM minimal 4 GB, dan ruang disk kosong ~500 MB.
+- **Catatan Windows SmartScreen:** Karena installer belum menggunakan sertifikat _Code Signing_ berbayar, Windows mungkin menampilkan peringatan _"Windows protected your PC"_. Klik **More info → Run anyway** untuk melanjutkan instalasi.
+- **Akses Wi-Fi LAN:** Izinkan akses jaringan lokal pada port `3001` saat diminta Windows Defender Firewall (atau jalankan perintah `netsh` yang tersedia di menu **Panel Server LAN**).
 
 ### 2. Menjalankan dari Source Code (Untuk Developer / Tester)
 
