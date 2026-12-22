@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { ArrowUpCircle, ExternalLink, Heart, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import type { Auth } from '@/types';
 
 export interface AppMetaProps {
@@ -52,6 +53,9 @@ export function SidebarAppMeta() {
                 headers: { Accept: 'application/json' },
             });
             if (!res.ok) {
+                if (force) {
+                    toast.error('Gagal memeriksa pembaruan aplikasi.');
+                }
                 return;
             }
             const data = (await res.json()) as UpdateCheckResult;
@@ -64,8 +68,27 @@ export function SidebarAppMeta() {
             } catch {
                 // Ignore storage quota / private mode restrictions.
             }
+            if (force) {
+                if (data.has_update) {
+                    toast.success(
+                        `Pembaruan tersedia: ${data.release_name ?? `v${data.latest_version}`}.`,
+                    );
+                } else if (data.status === 'up_to_date') {
+                    toast.info(
+                        `MADRA sudah menggunakan versi terbaru (v${data.current_version}).`,
+                    );
+                } else {
+                    toast.warning(
+                        'Tidak dapat menghubungi GitHub (mode offline / tanpa koneksi internet).',
+                    );
+                }
+            }
         } catch {
-            // Offline-first: ignore network errors silently.
+            if (force) {
+                toast.warning(
+                    'Tidak dapat menghubungi GitHub (mode offline / tanpa koneksi internet).',
+                );
+            }
         } finally {
             setChecking(false);
         }

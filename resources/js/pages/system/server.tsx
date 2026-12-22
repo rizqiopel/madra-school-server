@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { toast } from 'sonner';
 import InputError from '@/components/input-error';
 import type {
     AppMetaProps,
@@ -98,18 +99,28 @@ export default function ServerPanel({ server, tunnel, status, error }: Props) {
             if (res.ok) {
                 const data = (await res.json()) as UpdateCheckResult;
                 setUpdateResult(data);
+                if (data.has_update) {
+                    toast.success(
+                        `Pembaruan tersedia: ${data.release_name ?? `v${data.latest_version}`}.`,
+                    );
+                } else if (data.status === 'up_to_date') {
+                    toast.info(
+                        `Aplikasi sudah menggunakan versi terbaru (v${data.current_version}).`,
+                    );
+                } else {
+                    toast.warning(
+                        'Tidak dapat menghubungi GitHub (mode offline / tanpa koneksi internet).',
+                    );
+                }
+            } else {
+                setUpdateResult(null);
+                toast.error('Gagal memeriksa pembaruan aplikasi.');
             }
         } catch {
-            setUpdateResult({
-                status: 'offline',
-                has_update: false,
-                current_version: appMeta?.version ?? '0.1.0-beta.2',
-                latest_version: null,
-                release_name: null,
-                release_url: appMeta?.releases_url ?? '#',
-                published_at: null,
-                checked_at: new Date().toISOString(),
-            });
+            setUpdateResult(null);
+            toast.warning(
+                'Tidak dapat menghubungi GitHub (mode offline / tanpa koneksi internet).',
+            );
         } finally {
             setCheckingUpdate(false);
         }
