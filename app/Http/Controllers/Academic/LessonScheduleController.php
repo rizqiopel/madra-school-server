@@ -53,7 +53,7 @@ class LessonScheduleController extends Controller
             $classId = 0;
         }
 
-        if ($user !== null && $user->hasRole(UserRole::Siswa)) {
+        if ($user !== null && $user->hasRole(UserRole::Siswa) && ! $this->scope->bypasses($user)) {
             $studentId = Student::query()->where('user_id', $user->id)->value('id');
             if (is_numeric($studentId)) {
                 $enrolledClassId = ClassEnrollment::query()
@@ -62,6 +62,8 @@ class LessonScheduleController extends Controller
                     ->orderByDesc('id')
                     ->value('class_id');
                 $classId = is_numeric($enrolledClassId) ? (int) $enrolledClassId : -1;
+            } else {
+                $classId = -1;
             }
             $teacherId = 0;
         } elseif ($user !== null && $user->hasRole(UserRole::Teacher) && ! $canManage && ! $user->hasRole(UserRole::Headmaster) && $classId === 0 && $teacherId === 0) {
@@ -421,25 +423,60 @@ class LessonScheduleController extends Controller
     {
         $activePeriod = AcademicPeriod::active();
         $periodId = $request->integer('period_id') ?: ($activePeriod->id ?? 0);
+        $selectedPeriod = $periodId > 0 ? AcademicPeriod::query()->find($periodId) : $activePeriod;
         $classId = $request->integer('class_id');
         $teacherId = $request->integer('teacher_id');
 
         $user = $request->user();
-        $allowedClassIds = $this->scope->allowedClassIds($user, $periodId);
 
-        if ($allowedClassIds !== null) {
-            if ($classId > 0 && ! in_array($classId, $allowedClassIds, true)) {
-                abort(403, 'Anda hanya dapat mencetak jadwal kelas yang Anda ampu.');
+        if (! $this->scope->bypasses($user)) {
+            if ($user === null) {
+                abort(403);
             }
 
-            $myTeacherId = $this->scope->teacherId($user);
-            $teacherId = $myTeacherId ?? 0;
+            if ($user->hasRole(UserRole::Siswa)) {
+                $studentId = Student::query()->where('user_id', $user->id)->value('id');
+                $enrolledClassId = is_numeric($studentId)
+                    ? ClassEnrollment::query()
+                        ->where('student_id', (int) $studentId)
+                        ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
+                        ->orderByDesc('id')
+                        ->value('class_id')
+                    : null;
+                $resolvedClassId = is_numeric($enrolledClassId) ? (int) $enrolledClassId : null;
+
+                if ($classId > 0 && $classId !== $resolvedClassId) {
+                    abort(403, 'Anda hanya dapat mencetak jadwal kelas Anda sendiri.');
+                }
+
+                $classId = $resolvedClassId ?? -1;
+                $teacherId = 0;
+            } elseif ($user->hasRole(UserRole::Teacher)) {
+                $allowedClassIds = $this->scope->allowedClassIds($user, $periodId) ?? [];
+                $myTeacherId = $this->scope->teacherId($user);
+
+                if ($classId > 0) {
+                    if (! in_array($classId, $allowedClassIds, true)) {
+                        abort(403, 'Anda hanya dapat mencetak jadwal kelas yang Anda ampu.');
+                    }
+
+                    if ($this->scope->isHomeroomOf($user, $classId, $periodId)) {
+                        $teacherId = ($myTeacherId !== null && $teacherId === $myTeacherId) ? $myTeacherId : 0;
+                    } else {
+                        $teacherId = $myTeacherId ?? -1;
+                    }
+                } else {
+                    $teacherId = $myTeacherId ?? -1;
+                }
+            } else {
+                abort(403, 'Anda tidak memiliki izin mencetak jadwal pelajaran.');
+            }
         }
 
         $schedules = LessonSchedule::query()
             ->when($periodId > 0, fn ($q) => $q->where('academic_period_id', $periodId))
-            ->when($classId > 0, fn ($q) => $q->where('class_id', $classId))
-            ->when($teacherId > 0, fn ($q) => $q->where('teacher_id', $teacherId))
+            ->when($classId !== 0, fn ($q) => $q->where('class_id', $classId))
+            ->when($teacherId !== 0, fn ($q) => $q->where('teacher_id', $teacherId))
             ->with(['schoolClass:id,nama', 'subject:id,kode,nama', 'teacher:id,nama'])
             ->orderBy('day_of_week')
             ->orderBy('start_time')
@@ -448,7 +485,9 @@ class LessonScheduleController extends Controller
 
         $school = SchoolProfile::current();
         $subtitle = 'Semua Kelas';
-        if ($classId > 0) {
+        if ($classId < 0 || $teacherId < 0) {
+            $subtitle = 'Belum Ada Jadwal';
+        } elseif ($classId > 0) {
             $cls = SchoolClass::query()->find($classId);
             if ($cls !== null) {
                 $subtitle = 'Kelas '.$cls->nama;
@@ -472,7 +511,7 @@ class LessonScheduleController extends Controller
             'letterhead' => $this->letterhead->getConfig($school),
             'days' => $activeDaysMap !== [] ? $activeDaysMap : ScheduleService::DAY_NAMES,
             'schedulesByDay' => $schedules,
-            'periodLabel' => $activePeriod ? "{$activePeriod->tahun_ajaran} ({$activePeriod->semester})" : '-',
+            'periodLabel' => $selectedPeriod ? "{$selectedPeriod->tahun_ajaran} ({$selectedPeriod->semester})" : '-',
             'subtitle' => $subtitle,
         ]);
     }

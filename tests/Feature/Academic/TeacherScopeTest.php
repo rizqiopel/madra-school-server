@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Academic;
 
+use App\Enums\UserRole;
 use App\Models\AcademicPeriod;
 use App\Models\ClassEnrollment;
+use App\Models\LessonSchedule;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Subject;
@@ -179,5 +181,255 @@ class TeacherScopeTest extends TestCase
                 ->has('classes', 2)
                 ->has('subjects', 2)
             );
+    }
+
+    public function test_student_schedule_print_only_shows_enrolled_class_and_blocks_other_class(): void
+    {
+        $otherTeacher = Teacher::factory()->create(['nama' => 'Ustadzah Maryam']);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectA->id,
+            'teacher_id' => $this->teacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classB->id,
+            'subject_id' => $this->subjectB->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        $studentUser = User::factory()->siswa()->create();
+        $student = Student::factory()->create([
+            'user_id' => $studentUser->id,
+            'status' => 'aktif',
+        ]);
+        ClassEnrollment::query()->create([
+            'student_id' => $student->id,
+            'class_id' => $this->classA->id,
+            'academic_period_id' => $this->period->id,
+        ]);
+
+        $this->actingAs($studentUser)
+            ->get('/academic/schedules/print')
+            ->assertOk()
+            ->assertSee('Akidah Akhlak')
+            ->assertDontSee('Fiqih');
+
+        $this->actingAs($studentUser)
+            ->get("/academic/schedules/print?class_id={$this->classA->id}")
+            ->assertOk()
+            ->assertSee('Akidah Akhlak')
+            ->assertDontSee('Fiqih');
+
+        $this->actingAs($studentUser)
+            ->get("/academic/schedules/print?class_id={$this->classB->id}")
+            ->assertForbidden();
+    }
+
+    public function test_unlinked_student_does_not_leak_all_schedules_on_index_or_print(): void
+    {
+        $otherTeacher = Teacher::factory()->create(['nama' => 'Ustadzah Maryam']);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectA->id,
+            'teacher_id' => $this->teacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classB->id,
+            'subject_id' => $this->subjectB->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        $unlinkedStudentUser = User::factory()->siswa()->create();
+
+        $this->actingAs($unlinkedStudentUser)
+            ->get('/academic/schedules/print')
+            ->assertOk()
+            ->assertDontSee('Akidah Akhlak')
+            ->assertDontSee('Fiqih')
+            ->assertSee('Tidak ada jadwal');
+
+        $this->actingAs($unlinkedStudentUser)
+            ->get('/academic/schedules')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('academic/schedules/index')
+                ->has('schedules', 0)
+            );
+    }
+
+    public function test_subject_teacher_schedule_print_is_scoped(): void
+    {
+        $otherTeacher = Teacher::factory()->create(['nama' => 'Ustadzah Maryam']);
+        $subjectC = Subject::query()->create(['kode' => 'ARB', 'nama' => 'Bahasa Arab', 'kelompok' => 'agama', 'kkm' => 75]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectA->id,
+            'teacher_id' => $this->teacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectB->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 2,
+            'start_time' => '08:15',
+            'end_time' => '09:00',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classB->id,
+            'subject_id' => $subjectC->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        $this->actingAs($this->teacherUser)
+            ->get("/academic/schedules/print?class_id={$this->classA->id}")
+            ->assertOk()
+            ->assertSee('Akidah Akhlak')
+            ->assertDontSee('Fiqih')
+            ->assertDontSee('Bahasa Arab');
+
+        $this->actingAs($this->teacherUser)
+            ->get("/academic/schedules/print?class_id={$this->classB->id}")
+            ->assertForbidden();
+
+        $this->actingAs($this->teacherUser)
+            ->get('/academic/schedules/print')
+            ->assertOk()
+            ->assertSee('Akidah Akhlak')
+            ->assertDontSee('Fiqih')
+            ->assertDontSee('Bahasa Arab');
+    }
+
+    public function test_homeroom_teacher_can_print_full_class_schedule(): void
+    {
+        $otherTeacher = Teacher::factory()->create(['nama' => 'Ustadzah Maryam']);
+        $subjectC = Subject::query()->create(['kode' => 'ARB', 'nama' => 'Bahasa Arab', 'kelompok' => 'agama', 'kkm' => 75]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectA->id,
+            'teacher_id' => $this->teacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectB->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 2,
+            'start_time' => '08:15',
+            'end_time' => '09:00',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classB->id,
+            'subject_id' => $subjectC->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        $this->classA->update(['wali_kelas_id' => $this->teacher->id]);
+
+        $this->actingAs($this->teacherUser)
+            ->get("/academic/schedules/print?class_id={$this->classA->id}")
+            ->assertOk()
+            ->assertSee('Akidah Akhlak')
+            ->assertSee('Fiqih')
+            ->assertDontSee('Bahasa Arab');
+    }
+
+    public function test_unlinked_teacher_and_non_academic_roles_cannot_leak_schedules_on_print(): void
+    {
+        $otherTeacher = Teacher::factory()->create(['nama' => 'Ustadzah Maryam']);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classA->id,
+            'subject_id' => $this->subjectA->id,
+            'teacher_id' => $this->teacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        LessonSchedule::query()->create([
+            'academic_period_id' => $this->period->id,
+            'class_id' => $this->classB->id,
+            'subject_id' => $this->subjectB->id,
+            'teacher_id' => $otherTeacher->id,
+            'day_of_week' => 1,
+            'period_number' => 1,
+            'start_time' => '07:30',
+            'end_time' => '08:15',
+        ]);
+
+        $unlinkedTeacher = User::factory()->teacher()->create();
+        $staff = User::factory()->create(['role' => UserRole::Staff->value]);
+        $operator = User::factory()->operator()->create();
+
+        $this->actingAs($unlinkedTeacher)
+            ->get('/academic/schedules/print')
+            ->assertOk()
+            ->assertDontSee('Akidah Akhlak')
+            ->assertDontSee('Fiqih');
+
+        $this->actingAs($staff)
+            ->get('/academic/schedules/print')
+            ->assertForbidden();
+
+        $this->actingAs($operator)
+            ->get('/academic/schedules/print')
+            ->assertOk()
+            ->assertSee('Akidah Akhlak')
+            ->assertSee('Fiqih');
     }
 }
