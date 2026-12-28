@@ -4,6 +4,15 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+Rilis patch untuk memperbaiki error `500 Server Error` saat perangkat di jaringan Wi-Fi LAN mengakses Server LAN (FrankenPHP port `3001`).
+
+### Fixed
+
+- **Server LAN FrankenPHP (`LanServerService`):** Membuat `storage/framework/frankenphp/php.ini` secara dinamis saat runtime dengan `extension_dir` menunjuk langsung ke `bin/ext` milik instalasi aktif (melalui environment `PHPRC`), memperbaiki kegagalan muat driver `pdo_sqlite` (`PDOException: could not find driver`) akibat path `extension_dir` absolut yang sebelumnya ter-hardcode di `bin/php.ini`.
+- **Fallback Windows (`startDetachedFallback`):** Meneruskan variabel environment runtime (`MADRA_LAN_SERVER=1` dan `PHPRC`) ke proses FrankenPHP yang dijalankan di luar NativePHP.
+
 ## [0.1.0] - 2026-12-22
 
 Rilis publik perdana **MADRA — Madrasah Management System** yang menggabungkan seluruh fondasi Fase 1–5, penyempurnaan dari rangkaian prarilis `v0.1.0-beta.1` hingga `v0.1.0-beta.4`.

@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-22  
-**Fase Aktif:** Rilis Publik Perdana `v0.1.0` (Siap Build Installer `.exe` & Distribusi)  
-**Plan Terakhir Selesai:** [20-persiapan-rilis-v010.md](./plans/20-persiapan-rilis-v010.md) _(Status: Selesai — 3/3 task)_
+**Terakhir diperbarui:** 2026-12-28  
+**Fase Aktif:** Rilis Patch `v0.1.1` (Perbaikan Server LAN FrankenPHP `pdo_sqlite` — Siap Build Installer `.exe` & Distribusi)  
+**Plan Terakhir Selesai:** [20-persiapan-rilis-v010.md](./plans/20-persiapan-rilis-v010.md) _(Status: Selesai — 3/3 task)_ + Hotfix `v0.1.1`
 
 ---
 
@@ -88,8 +88,8 @@
 
 ## Next Step (Langkah Berikutnya)
 
-1. Jalankan `npm run build` dan `php artisan native:build win` untuk menghasilkan installer `v0.1.0`, lalu uji upgrade di atas `v0.1.0-beta.4` dan akses Wi-Fi LAN sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
-2. Terbitkan tag & GitHub Release **`v0.1.0`** (non-prerelease) lengkap dengan `.exe` dan `SHA256SUMS.txt`.
+1. Jalankan `npm run build` dan `php artisan native:build win` untuk menghasilkan installer **`v0.1.1`**, lalu uji upgrade di atas `v0.1.0` dan akses Wi-Fi LAN (port `3001` dari HP/laptop) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
+2. Terbitkan tag & GitHub Release **`v0.1.1`** lengkap dengan `.exe` dan `SHA256SUMS.txt`.
 3. Bangun Landing Page & Interactive Guided Demo statis di repo terpisah (`madra.web.id`) menggunakan Cloudflare Pages.
 4. Opsional: penegakan tabel `permissions` di middleware/Gate (Plan 15 Task 3) pada rilis `v0.2.0`.
 

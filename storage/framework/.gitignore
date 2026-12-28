@@ -2,6 +2,8 @@ compiled.php
 config.php
 down
 events.scanned.php
+frankenphp/
+lan-server.pid
 lsp-*.php
 maintenance.php
 routes.php
