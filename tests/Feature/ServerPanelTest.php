@@ -8,6 +8,7 @@ use App\Providers\AppServiceProvider;
 use App\Services\LanServerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia as Assert;
 use Native\Desktop\Http\Middleware\PreventRegularBrowserAccess;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -101,6 +102,31 @@ class ServerPanelTest extends TestCase
             $this->assertSame('ok', $response->getContent());
         } finally {
             unset($_SERVER['MADRA_LAN_SERVER']);
+        }
+    }
+
+    public function test_runtime_php_ini_uses_dynamic_extension_directory_without_hardcoded_build_path(): void
+    {
+        $fakeExtDir = storage_path('framework/testing-fake-ext');
+        File::ensureDirectoryExists($fakeExtDir);
+        File::put($fakeExtDir.DIRECTORY_SEPARATOR.'php_pdo_sqlite.dll', '');
+        File::put($fakeExtDir.DIRECTORY_SEPARATOR.'php_zip.dll', '');
+
+        try {
+            $service = app(LanServerService::class);
+            $iniDir = $service->ensureRuntimePhpIni($fakeExtDir);
+
+            $this->assertNotNull($iniDir);
+            $iniFile = $iniDir.DIRECTORY_SEPARATOR.'php.ini';
+            $this->assertFileExists($iniFile);
+
+            $content = File::get($iniFile);
+            $this->assertStringContainsString('extension_dir = "'.$fakeExtDir.'"', $content);
+            $this->assertStringContainsString('extension=pdo_sqlite', $content);
+            $this->assertStringContainsString('extension=zip', $content);
+            $this->assertStringNotContainsString('extension=intl', $content);
+        } finally {
+            File::deleteDirectory($fakeExtDir);
         }
     }
 }
