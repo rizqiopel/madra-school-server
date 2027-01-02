@@ -29,6 +29,10 @@ class LetterPdfService
         $isCenteredTitle = str_contains($letter->body_html, 'SURAT KETERANGAN')
             || str_contains($letter->body_html, 'SURAT TUGAS');
 
+        $standard = $this->numbering->letterStandard();
+        $paperSize = $this->numbering->paperSize();
+        $meta = is_array($letter->metadata_json) ? $letter->metadata_json : [];
+
         return view('pdf.outgoing-letter', [
             'letter' => $letter,
             'school' => $school,
@@ -39,21 +43,34 @@ class LetterPdfService
             'isCenteredTitle' => $isCenteredTitle,
             'signers' => $this->resolveSigners($letter, $school),
             'letterNature' => $this->resolveLetterNature($letter),
+            'letterStandard' => $standard,
+            'paperSize' => $paperSize,
+            'attachmentLabel' => is_string($meta['attachment_label'] ?? null) && trim($meta['attachment_label']) !== ''
+                ? trim($meta['attachment_label'])
+                : '-',
         ])->render();
     }
 
     public function renderOutgoingLetterPdf(OutgoingLetter $letter): string
     {
         $html = $this->renderOutgoingLetterHtml($letter);
+        $standard = $this->numbering->letterStandard();
+        $paperSize = $this->numbering->paperSize();
 
         $options = new Options;
-        $options->set('defaultFont', 'Times-Roman');
+        $options->set('defaultFont', $standard === 'pma_2026' ? 'Helvetica' : 'Times-Roman');
         $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);
 
         $dompdf = new Dompdf($options);
         $dompdf->loadHtml($html, 'UTF-8');
-        $dompdf->setPaper('A4', 'portrait');
+
+        if ($paperSize === 'F4') {
+            $dompdf->setPaper([0, 0, 609.45, 935.43], 'portrait');
+        } else {
+            $dompdf->setPaper('A4', 'portrait');
+        }
+
         $dompdf->render();
 
         return (string) $dompdf->output();

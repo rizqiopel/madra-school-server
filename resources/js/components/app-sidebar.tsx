@@ -5,6 +5,7 @@ import {
     BookMarked,
     BookOpen,
     BookOpenCheck,
+    BookOpenText,
     Bot,
     Boxes,
     Building2,
@@ -30,6 +31,7 @@ import {
     Send,
     Server,
     ShieldCheck,
+    SlidersHorizontal,
     Sparkles,
     Users,
     Wallet,
@@ -62,11 +64,14 @@ import { index as usersIndex } from '@/routes/system/users';
 import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { auth, aiEnabled } = usePage<{
+    const { auth, aiEnabled, enabledModules } = usePage<{
         auth: Auth;
         aiEnabled?: boolean;
+        enabledModules?: Record<string, boolean>;
     }>().props;
+    const isModuleEnabled = (key: string) => enabledModules?.[key] ?? true;
     const roles = auth?.roles ?? (auth?.user?.role ? [auth.user.role] : []);
+    const isSuperAdmin = roles.includes('super_admin');
     const isSystemAdmin =
         roles.includes('super_admin') || roles.includes('operator');
     const canViewAudit = isSystemAdmin || roles.includes('headmaster');
@@ -130,53 +135,57 @@ export function AppSidebar() {
         : [];
 
     const administrasiItems: NavItem[] = [
-        ...(canManageCorrespondence
+        ...(isModuleEnabled('administration')
             ? [
+                  ...(canManageCorrespondence
+                      ? [
+                            {
+                                title: 'Surat Masuk',
+                                href: '/administration/incoming-letters',
+                                icon: Mail,
+                            },
+                        ]
+                      : []),
+                  ...(isStaffMember
+                      ? [
+                            {
+                                title: 'Disposisi',
+                                href: '/administration/dispositions',
+                                icon: ClipboardList,
+                            },
+                        ]
+                      : []),
+                  ...(canManageCorrespondence
+                      ? [
+                            {
+                                title: 'Surat Keluar',
+                                href: '/administration/outgoing-letters',
+                                icon: Send,
+                            },
+                        ]
+                      : []),
                   {
-                      title: 'Surat Masuk',
-                      href: '/administration/incoming-letters',
-                      icon: Mail,
+                      title: 'Layanan Surat',
+                      href: '/administration/letter-requests',
+                      icon: FileCheck2,
+                  },
+                  ...(canManageCorrespondence
+                      ? [
+                            {
+                                title: 'Kop & Template Surat',
+                                href: '/administration/templates',
+                                icon: FileText,
+                            },
+                        ]
+                      : []),
+                  {
+                      title: 'Agenda Kegiatan',
+                      href: '/administration/agendas',
+                      icon: CalendarDays,
                   },
               ]
             : []),
-        ...(isStaffMember
-            ? [
-                  {
-                      title: 'Disposisi',
-                      href: '/administration/dispositions',
-                      icon: ClipboardList,
-                  },
-              ]
-            : []),
-        ...(canManageCorrespondence
-            ? [
-                  {
-                      title: 'Surat Keluar',
-                      href: '/administration/outgoing-letters',
-                      icon: Send,
-                  },
-              ]
-            : []),
-        {
-            title: 'Layanan Surat',
-            href: '/administration/letter-requests',
-            icon: FileCheck2,
-        },
-        ...(canManageCorrespondence
-            ? [
-                  {
-                      title: 'Kop & Template Surat',
-                      href: '/administration/templates',
-                      icon: FileText,
-                  },
-              ]
-            : []),
-        {
-            title: 'Agenda Kegiatan',
-            href: '/administration/agendas',
-            icon: CalendarDays,
-        },
-        ...(isStaffMember
+        ...(isModuleEnabled('hr') && isStaffMember
             ? [
                   {
                       title: 'Cuti & Izin GTK',
@@ -194,136 +203,178 @@ export function AppSidebar() {
     const canScanAttendance = canManageAcademic || roles.includes('staff');
 
     const akademikItems: NavItem[] = [
-        ...(canManageAcademic
+        ...(isModuleEnabled('schedule')
             ? [
+                  ...(canManageAcademic
+                      ? [
+                            {
+                                title: 'Tugas Mengajar',
+                                href: '/academic/teaching-assignments',
+                                icon: BookOpenCheck,
+                            },
+                        ]
+                      : []),
                   {
-                      title: 'Tugas Mengajar',
-                      href: '/academic/teaching-assignments',
-                      icon: BookOpenCheck,
+                      title: 'Jadwal Pelajaran',
+                      href: '/academic/schedules',
+                      icon: CalendarClock,
                   },
               ]
             : []),
-        {
-            title: 'Jadwal Pelajaran',
-            href: '/academic/schedules',
-            icon: CalendarClock,
-        },
-        ...(canScanAttendance
+        ...(isModuleEnabled('journals') && canManageAcademic
             ? [
                   {
-                      title: 'Scan Presensi QR',
-                      href: '/attendance/scanner',
+                      title: 'Jurnal Harian Guru',
+                      href: '/academic/teaching-journals',
+                      icon: BookOpenText,
+                  },
+                  {
+                      title: 'Administrasi Kelas',
+                      href: '/academic/class-journals',
+                      icon: ClipboardList,
+                  },
+              ]
+            : []),
+        ...(isModuleEnabled('attendance')
+            ? [
+                  ...(canScanAttendance
+                      ? [
+                            {
+                                title: 'Scan Presensi QR',
+                                href: '/attendance/scanner',
+                                icon: QrCode,
+                            },
+                        ]
+                      : []),
+                  {
+                      title: isStaffMember
+                          ? 'Presensi Harian'
+                          : 'Kehadiran Saya',
+                      href: '/attendance/daily',
+                      icon: ClipboardCheck,
+                  },
+                  ...(canScanAttendance
+                      ? [
+                            {
+                                title: 'Rekap Kehadiran',
+                                href: '/attendance/recap',
+                                icon: BarChart3,
+                            },
+                        ]
+                      : []),
+                  {
+                      title: isStaffMember
+                          ? 'Kartu QR & Aturan'
+                          : 'Kartu QR Saya',
+                      href: '/attendance/settings',
                       icon: QrCode,
                   },
               ]
             : []),
-        {
-            title: isStaffMember ? 'Presensi Harian' : 'Kehadiran Saya',
-            href: '/attendance/daily',
-            icon: ClipboardCheck,
-        },
-        ...(canScanAttendance
+        ...(isModuleEnabled('grading')
             ? [
+                  ...(canManageAcademic
+                      ? [
+                            {
+                                title: 'Penilaian',
+                                href: '/academic/grades',
+                                icon: Award,
+                            },
+                        ]
+                      : []),
                   {
-                      title: 'Rekap Kehadiran',
-                      href: '/attendance/recap',
-                      icon: BarChart3,
+                      title: isStaffMember ? 'Rapor PDF' : 'Rapor Saya',
+                      href: '/academic/report-cards',
+                      icon: FileText,
                   },
-              ]
-            : []),
-        {
-            title: isStaffMember ? 'Kartu QR & Aturan' : 'Kartu QR Saya',
-            href: '/attendance/settings',
-            icon: QrCode,
-        },
-        ...(canManageAcademic
-            ? [
-                  {
-                      title: 'Penilaian',
-                      href: '/academic/grades',
-                      icon: Award,
-                  },
-              ]
-            : []),
-        {
-            title: isStaffMember ? 'Rapor PDF' : 'Rapor Saya',
-            href: '/academic/report-cards',
-            icon: FileText,
-        },
-        ...(canManageMaster || roles.includes('headmaster')
-            ? [
-                  {
-                      title: 'Kenaikan Kelas',
-                      href: '/academic/promotions',
-                      icon: GraduationCap,
-                  },
+                  ...(canManageMaster || roles.includes('headmaster')
+                      ? [
+                            {
+                                title: 'Kenaikan Kelas',
+                                href: '/academic/promotions',
+                                icon: GraduationCap,
+                            },
+                        ]
+                      : []),
               ]
             : []),
     ];
 
     const cbtLmsItems: NavItem[] = [
-        ...(canManageAcademic
+        ...(isModuleEnabled('cbt')
             ? [
+                  ...(canManageAcademic
+                      ? [
+                            {
+                                title: 'Bank Soal',
+                                href: '/cbt/question-banks',
+                                icon: BookMarked,
+                            },
+                        ]
+                      : []),
                   {
-                      title: 'Bank Soal',
-                      href: '/cbt/question-banks',
-                      icon: BookMarked,
+                      title: 'Ujian CBT',
+                      href: '/cbt/exams',
+                      icon: Laptop,
                   },
               ]
             : []),
-        {
-            title: 'Ujian CBT',
-            href: '/cbt/exams',
-            icon: Laptop,
-        },
-        {
-            title: 'Materi Pembelajaran',
-            href: '/lms/materials',
-            icon: BookOpen,
-        },
-        {
-            title: 'Tugas Siswa',
-            href: '/lms/assignments',
-            icon: ClipboardEdit,
-        },
-    ];
-
-    const keuanganItems: NavItem[] = [
-        ...(canManageFinance
+        ...(isModuleEnabled('lms')
             ? [
                   {
-                      title: 'Kas & Anggaran',
-                      href: '/finance/cashbook',
-                      icon: Wallet,
+                      title: 'Materi Pembelajaran',
+                      href: '/lms/materials',
+                      icon: BookOpen,
+                  },
+                  {
+                      title: 'Tugas Siswa',
+                      href: '/lms/assignments',
+                      icon: ClipboardEdit,
                   },
               ]
             : []),
-        {
-            title: isStaffMember ? 'Tagihan & SPP' : 'Tagihan & SPP Saya',
-            href: '/finance/bills',
-            icon: Receipt,
-        },
     ];
 
-    const sarprasItems: NavItem[] = canManageInventory
+    const keuanganItems: NavItem[] = isModuleEnabled('finance')
         ? [
+              ...(canManageFinance
+                  ? [
+                        {
+                            title: 'Kas & Anggaran',
+                            href: '/finance/cashbook',
+                            icon: Wallet,
+                        },
+                    ]
+                  : []),
               {
-                  title: 'Inventaris Sarpras',
-                  href: '/inventory/items',
-                  icon: Boxes,
+                  title: isStaffMember ? 'Tagihan & SPP' : 'Tagihan & SPP Saya',
+                  href: '/finance/bills',
+                  icon: Receipt,
               },
           ]
         : [];
 
-    const arsipItems: NavItem[] = isStaffMember
-        ? [
-              {
-                  title: 'Arsip Digital',
-                  href: documentsIndex(),
-                  icon: FileArchive,
-              },
-          ]
-        : [];
+    const sarprasItems: NavItem[] =
+        isModuleEnabled('inventory') && canManageInventory
+            ? [
+                  {
+                      title: 'Inventaris Sarpras',
+                      href: '/inventory/items',
+                      icon: Boxes,
+                  },
+              ]
+            : [];
+
+    const arsipItems: NavItem[] =
+        isModuleEnabled('archive') && isStaffMember
+            ? [
+                  {
+                      title: 'Arsip Digital',
+                      href: documentsIndex(),
+                      icon: FileArchive,
+                  },
+              ]
+            : [];
 
     const systemItems: NavItem[] = [
         ...(isSystemAdmin
@@ -345,6 +396,15 @@ export function AppSidebar() {
                   },
               ]
             : []),
+        ...(isSuperAdmin
+            ? [
+                  {
+                      title: 'Kelola Modul',
+                      href: '/system/modules',
+                      icon: SlidersHorizontal,
+                  },
+              ]
+            : []),
         ...(canViewAudit
             ? [
                   {
@@ -356,26 +416,28 @@ export function AppSidebar() {
             : []),
     ];
 
-    const aiItems: NavItem[] = [
-        ...(isStaffMember && (aiEnabled || isSystemAdmin)
-            ? [
-                  {
-                      title: 'Asisten AI',
-                      href: '/ai/assistant',
-                      icon: Sparkles,
-                  },
-              ]
-            : []),
-        ...(isSystemAdmin
-            ? [
-                  {
-                      title: 'Pengaturan AI',
-                      href: '/system/ai',
-                      icon: Bot,
-                  },
-              ]
-            : []),
-    ];
+    const aiItems: NavItem[] = isModuleEnabled('ai')
+        ? [
+              ...(isStaffMember && (aiEnabled || isSystemAdmin)
+                  ? [
+                        {
+                            title: 'Asisten AI',
+                            href: '/ai/assistant',
+                            icon: Sparkles,
+                        },
+                    ]
+                  : []),
+              ...(isSystemAdmin
+                  ? [
+                        {
+                            title: 'Pengaturan AI',
+                            href: '/system/ai',
+                            icon: Bot,
+                        },
+                    ]
+                  : []),
+          ]
+        : [];
 
     return (
         <Sidebar collapsible="icon" variant="inset">

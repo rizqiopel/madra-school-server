@@ -184,8 +184,9 @@ class LetterFoundationTest extends TestCase
         $classification = LetterClassification::query()->where('code', 'PP.00')->firstOrFail();
 
         $presets = $service->presets();
-        $this->assertCount(5, $presets);
-        $this->assertSame('kemenag_kma', $presets[1]['key']);
+        $this->assertCount(7, $presets);
+        $this->assertSame('pma_2026', $presets[0]['key']);
+        $this->assertContains('kemenag_kma', array_column($presets, 'key'));
 
         $first = $service->nextOutgoingNumber($classification, '2026-12-07');
         $this->assertSame(15, $first['sequence']);

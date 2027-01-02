@@ -16,6 +16,7 @@ import {
     StudentWorkspaceSection,
     TeacherWorkspaceSection,
 } from '@/components/dashboard/role-workspaces';
+import { StudentDemographicsCard } from '@/components/dashboard/student-demographics-card';
 import type { DashboardProps } from '@/components/dashboard/types';
 import { dashboard } from '@/routes';
 import type { Auth, BreadcrumbItem } from '@/types';
@@ -111,6 +112,7 @@ export default function Dashboard({
     school,
     activePeriod,
     stats,
+    studentDemographics,
     capabilities,
     approvalsSummary,
     teacherSummary,
@@ -142,7 +144,17 @@ export default function Dashboard({
             ) : null,
         stats: () =>
             stats ? (
-                <MasterStatsSection stats={stats} activePeriod={activePeriod} />
+                <div className="space-y-6">
+                    <MasterStatsSection
+                        stats={stats}
+                        activePeriod={activePeriod}
+                    />
+                    {studentDemographics && (
+                        <StudentDemographicsCard
+                            demographics={studentDemographics}
+                        />
+                    )}
+                </div>
             ) : null,
         server_master: () => (
             <ServerAndMasterRow

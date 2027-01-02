@@ -4,6 +4,15 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+### Added
+
+- **Detail Siswa — Kelas & Rombel Aktif:** Halaman detail siswa (`/master/students/{id}`) kini menampilkan badge & informasi Kelas/Tingkat, Rombel aktif, Jurusan/Peminatan, Wali Kelas, dan Jenis Kelamin secara menonjol beserta riwayat rombel.
+- **Dashboard Admin — Demografi Siswa:** Kartu demografi baru menampilkan jumlah siswa Laki-laki & Perempuan keseluruhan, rata-rata umur, serta tab rincian **Per Kelas/Tingkat**, **Per Rombel**, dan **Per Umur** (masing-masing memisahkan L, P, dan Total).
+- **Kelola Modul (`/system/modules`):** Super Admin dapat mengaktifkan atau menonaktifkan 12 modul opsional (Persuratan, Arsip, Cuti GTK, Jadwal, Presensi QR, Jurnal Guru & Kelas, Penilaian/Rapor, CBT, LMS, Keuangan, Sarpras, Asisten AI) dengan proteksi middleware `EnsureModuleEnabled` dan penyembunyian otomatis di sidebar & dashboard.
+- **Jurnal Harian Guru & Administrasi Kelas:** Modul baru `/academic/teaching-journals` (input jurnal digital + cetak PDF Cover, Daftar Nilai, Daftar Hadir, Template/Rekap Jurnal Mengajar, serta Paket Lengkap PDF) dan `/academic/class-journals` (input jurnal kelas + cetak PDF Template/Rekap Jurnal Kelas, Absensi Siswa bulanan, serta Paket Lengkap PDF).
+- **Progres & Notifikasi Unduh Pembaruan Aplikasi (`.exe`):** Modal pembaruan di sidebar kini menampilkan progress bar real-time (`%` & MB terunduh / total MB), toast notifikasi saat mulai/selesai/gagal, serta tombol **Jalankan Installer** dan **Buka Folder Unduhan**.
+- **Standar Surat PMA Nomor 12 Tahun 2026:** Preset penomoran default baru `PMA 12/2026` dengan token `{kode_jabatan}` dan `{kode_naskah}`, pilihan kertas `A4`/`F4`, font Arial/Helvetica 11pt, baris Lampiran, dan format tujuan `Yth.` (preset lama & mode klasik tetap tersedia).
+
 ## [0.1.1] - 2026-12-28
 
 Rilis patch untuk memperbaiki error `500 Server Error` saat perangkat di jaringan Wi-Fi LAN mengakses Server LAN (FrankenPHP port `3001`).

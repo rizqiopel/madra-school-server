@@ -163,6 +163,15 @@ Log keputusan teknis penting proyek **MADRA Local-First School Server**. Setiap 
     - Menyimpan **Master Slot Jam Pelajaran** (`active_days`, `regular_slots`, dan `friday_slots` khusus hari Jumat lebih pendek) di `system_settings` (`schedule_time_slots`), serta menjalankan algoritma penjadwalan anti-bentrok (`AutoScheduleGeneratorService`) seluruhnya di memori PHP lalu menulis hasil akhir dalam satu `DB::transaction` singkat agar aman di SQLite WAL.
 - **Alasan:** Memangkas langkah login di jaringan LAN, mempercepat input tugas mengajar & jadwal madrasah tanpa risiko bentrok kelas/guru, dan menjaga performa SQLite WAL tetap stabil.
 
+## ADR-018: Pengaturan Aktif/Nonaktifkan Modul (`ModuleConfigService`) & Standar Surat PMA Nomor 12 Tahun 2026
+
+- **Tanggal:** 2027-01-02
+- **Status:** Disetujui
+- **Keputusan:**
+    - Menambahkan sistem feature-flag modul di `App\Services\ModuleConfigService` (disimpan di `system_settings` kunci `enabled_modules`, default seluruh 12 modul opsional aktif agar backward-compatible) yang ditegakkan lewat middleware `EnsureModuleEnabled` (`module:<key>`), filter sidebar `app-sidebar.tsx`, dan gating widget di `DashboardDataService`. Modul inti (Dashboard, Data Master, Sistem & Server) selalu aktif.
+    - Menyelaraskan standar surat keluar dengan **PMA Nomor 12 Tahun 2026** tentang Tata Naskah Dinas pada Kementerian Agama (pengganti KMA 9/2016) sebagai default baru (`letter_standard = pma_2026`, font Arial/Helvetica 11pt, pilihan kertas `A4`/`F4`, margin penjilidan 25mm, baris Lampiran, penulisan tujuan `Yth.`, serta token penomoran `{kode_jabatan}` dan `{kode_naskah}`), sambil tetap mempertahankan mode `klasik` dan preset penomoran lama.
+- **Alasan:** Memberi fleksibilitas madrasah menyederhanakan menu sesuai kesiapan adopsi tanpa menghapus data, sekaligus memastikan tata naskah dinas MADRA mengikuti regulasi Kemenag terbaru tahun 2026.
+
 ---
 
 ### Template ADR Baru

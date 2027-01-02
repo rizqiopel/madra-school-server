@@ -29,6 +29,35 @@ export type DashboardStats = {
     active_users: number;
 };
 
+export type StudentDemographics = {
+    total: number;
+    male: number;
+    female: number;
+    average_age: number | null;
+    unassigned_count: number;
+    by_grade: {
+        tingkat: string;
+        male: number;
+        female: number;
+        total: number;
+    }[];
+    by_class: {
+        class_id: number;
+        class_name: string;
+        tingkat: string;
+        male: number;
+        female: number;
+        total: number;
+    }[];
+    by_age: {
+        age: number | null;
+        label: string;
+        male: number;
+        female: number;
+        total: number;
+    }[];
+};
+
 export type DashboardCapabilities = {
     global_stats: boolean;
     master_actions: boolean;
@@ -194,6 +223,7 @@ export type DashboardProps = {
     school: DashboardSchool | null;
     activePeriod: DashboardPeriod | null;
     stats: DashboardStats | null;
+    studentDemographics?: StudentDemographics | null;
     capabilities: DashboardCapabilities;
     approvalsSummary?: ApprovalsSummary | null;
     teacherSummary?: TeacherSummary | null;

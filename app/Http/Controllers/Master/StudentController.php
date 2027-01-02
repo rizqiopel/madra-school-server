@@ -79,9 +79,33 @@ class StudentController extends Controller
         $student->load([
             'user:id,username,is_active',
             'guardians',
-            'enrollments.schoolClass:id,nama,tingkat,jurusan',
-            'enrollments.academicPeriod:id,tahun_ajaran,semester',
+            'enrollments.schoolClass:id,nama,tingkat,jurusan,wali_kelas_id',
+            'enrollments.schoolClass.waliKelas:id,nama',
+            'enrollments.academicPeriod:id,tahun_ajaran,semester,is_active',
         ]);
+
+        $sortedEnrollments = $student->enrollments
+            ->sortByDesc(fn ($e): array => [
+                $e->academicPeriod?->is_active ? 1 : 0,
+                (int) $e->academic_period_id,
+                (int) $e->id,
+            ])
+            ->values();
+
+        $mappedEnrollments = $sortedEnrollments->map(fn ($e): array => [
+            'id' => $e->id,
+            'period' => $e->academicPeriod
+                ? "{$e->academicPeriod->tahun_ajaran} ({$e->academicPeriod->semester})"
+                : '—',
+            'class_name' => $e->schoolClass->nama ?? '—',
+            'tingkat' => $e->schoolClass->tingkat ?? '—',
+            'jurusan' => $e->schoolClass?->jurusan,
+            'wali_kelas' => $e->schoolClass?->waliKelas?->nama,
+            'is_active_period' => (bool) ($e->academicPeriod->is_active ?? false),
+        ]);
+
+        $activeEnrollment = $mappedEnrollments->firstWhere('is_active_period', true)
+            ?? $mappedEnrollments->first();
 
         return Inertia::render('master/students/show', [
             'student' => [
@@ -105,6 +129,7 @@ class StudentController extends Controller
                 'keterangan_keluar' => $student->keterangan_keluar,
                 'username' => $student->user?->username,
             ],
+            'activeEnrollment' => $activeEnrollment,
             'guardians' => $student->guardians->map(fn (Guardian $g): array => [
                 'id' => $g->id,
                 'full_name' => $g->full_name,
@@ -115,17 +140,7 @@ class StudentController extends Controller
                 'relationship' => (string) ($g->pivot->relationship ?? 'Wali'),
                 'is_primary' => (bool) ($g->pivot->is_primary ?? false),
             ])->values(),
-            'enrollments' => $student->enrollments
-                ->sortByDesc('academic_period_id')
-                ->values()
-                ->map(fn ($e): array => [
-                    'id' => $e->id,
-                    'period' => $e->academicPeriod
-                        ? "{$e->academicPeriod->tahun_ajaran} ({$e->academicPeriod->semester})"
-                        : '—',
-                    'class_name' => $e->schoolClass->nama ?? '—',
-                    'tingkat' => $e->schoolClass->tingkat ?? '—',
-                ]),
+            'enrollments' => $mappedEnrollments,
             'hasValidNsm' => $this->nismGenerator->hasValidNsm(),
             'canViewNik' => $this->canViewNik($request),
             'status' => $request->session()->get('status'),

@@ -14,7 +14,11 @@ use Illuminate\Support\Str;
 
 class LetterNumberingService
 {
-    public const DEFAULT_FORMAT = '{seq}/{instansi}/{klasifikasi}/{bulan_romawi}/{tahun}';
+    public const DEFAULT_FORMAT = '{seq}/{kode_jabatan}/{klasifikasi}/{bulan}/{tahun}';
+
+    public const DEFAULT_STANDARD = 'pma_2026';
+
+    public const DEFAULT_PAPER_SIZE = 'A4';
 
     /**
      * @var array<string, string>
@@ -155,6 +159,8 @@ class LetterNumberingService
             '{seq}' => str_pad((string) $sequence, $padding, '0', STR_PAD_LEFT),
             '{sifat}' => $resolvedSifat,
             '{instansi}' => $institutionCode,
+            '{kode_jabatan}' => $this->positionCode(),
+            '{kode_naskah}' => $this->documentTypeCode(),
             '{klasifikasi}' => trim($classificationCode) !== '' ? trim($classificationCode) : 'UM.00',
             '{bulan}' => $carbon->format('m'),
             '{bulan_romawi}' => $this->toRomanMonth((int) $carbon->format('n')),
@@ -172,6 +178,18 @@ class LetterNumberingService
     {
         $definitions = [
             [
+                'key' => 'pma_2026',
+                'label' => 'Standar Kemenag — PMA 12/2026 (Surat Dinas)',
+                'description' => 'Format resmi Tata Naskah Dinas Kemenag terbaru (PMA Nomor 12 Tahun 2026): Nomor Urut / Kode Jabatan / Klasifikasi Arsip / Bulan / Tahun.',
+                'format' => '{seq}/{kode_jabatan}/{klasifikasi}/{bulan}/{tahun}',
+            ],
+            [
+                'key' => 'pma_2026_khusus',
+                'label' => 'Standar Kemenag — PMA 12/2026 (Naskah Khusus / BA)',
+                'description' => 'Format PMA 12/2026 dengan tambahan akronim kode naskah khusus (BA/ST/SK) sebelum bulan & tahun.',
+                'format' => '{seq}/{kode_jabatan}/{klasifikasi}/{kode_naskah}/{bulan}/{tahun}',
+            ],
+            [
                 'key' => 'madrasah_romawi',
                 'label' => 'Standar Madrasah (Bulan Romawi)',
                 'description' => 'Format umum madrasah dengan bulan angka Romawi.',
@@ -179,8 +197,8 @@ class LetterNumberingService
             ],
             [
                 'key' => 'kemenag_kma',
-                'label' => 'Standar Kemenag (KMA — Sifat & Bulan Angka)',
-                'description' => 'Format tata naskah dinas Kemenag dengan kode sifat surat dan bulan 2 digit.',
+                'label' => 'Standar Kemenag Lama (KMA 9/2016 — Sifat & Bulan)',
+                'description' => 'Format lama dengan kode sifat surat di depan dan bulan 2 digit.',
                 'format' => '{sifat}-{seq}/{instansi}/{klasifikasi}/{bulan}/{tahun}',
             ],
             [
@@ -301,6 +319,37 @@ class LetterNumberingService
         }
 
         return 'MADRA';
+    }
+
+    public function positionCode(): string
+    {
+        $saved = SystemSetting::getValue('letter_position_code');
+        if (is_string($saved) && trim($saved) !== '') {
+            return trim($saved);
+        }
+
+        return $this->institutionCode();
+    }
+
+    public function documentTypeCode(): string
+    {
+        $saved = SystemSetting::getValue('letter_document_type_code');
+
+        return is_string($saved) && trim($saved) !== '' ? strtoupper(trim($saved)) : 'SD';
+    }
+
+    public function letterStandard(): string
+    {
+        $saved = SystemSetting::getValue('letter_standard', self::DEFAULT_STANDARD);
+
+        return $saved === 'klasik' ? 'klasik' : 'pma_2026';
+    }
+
+    public function paperSize(): string
+    {
+        $saved = strtoupper(trim((string) (SystemSetting::getValue('letter_paper_size', self::DEFAULT_PAPER_SIZE) ?? self::DEFAULT_PAPER_SIZE)));
+
+        return $saved === 'F4' ? 'F4' : 'A4';
     }
 
     public function sequencePadding(): int

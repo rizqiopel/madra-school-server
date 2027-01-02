@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Academic\ClassJournalController;
 use App\Http\Controllers\Academic\ClassPromotionController;
 use App\Http\Controllers\Academic\GradeController;
 use App\Http\Controllers\Academic\LessonScheduleController;
 use App\Http\Controllers\Academic\ReportCardController;
 use App\Http\Controllers\Academic\TeachingAssignmentController;
+use App\Http\Controllers\Academic\TeachingJournalController;
 use App\Http\Controllers\Administration\IncomingLetterController;
 use App\Http\Controllers\Administration\LetterDispositionController;
 use App\Http\Controllers\Administration\LetterRequestController;
@@ -38,6 +40,7 @@ use App\Http\Controllers\System\AiSettingsController;
 use App\Http\Controllers\System\AppUpdateController;
 use App\Http\Controllers\System\AuditLogController;
 use App\Http\Controllers\System\BackupController;
+use App\Http\Controllers\System\ModuleSettingsController;
 use App\Http\Controllers\System\ServerPanelController;
 use App\Http\Controllers\System\UserManagementController;
 use App\Models\SchoolProfile;
@@ -117,9 +120,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('excel/{type}/commit', [MasterExcelController::class, 'commit'])->name('excel.commit');
     });
 
-    Route::get('system/update-check', AppUpdateController::class)
-        ->middleware(['role:super_admin,operator,headmaster,head_of_administration'])
-        ->name('system.update-check');
+    Route::middleware(['role:super_admin,operator,headmaster,head_of_administration'])->group(function () {
+        Route::get('system/update-check', AppUpdateController::class)->name('system.update-check');
+        Route::post('system/update-download', [AppUpdateController::class, 'download'])->name('system.update-download');
+        Route::get('system/update-download/status', [AppUpdateController::class, 'downloadStatus'])->name('system.update-download.status');
+        Route::post('system/update-download/open', [AppUpdateController::class, 'openDownloaded'])->name('system.update-download.open');
+    });
 
     Route::middleware(['role:super_admin,operator'])->prefix('system')->name('system.')->group(function () {
         Route::get('users', [UserManagementController::class, 'index'])->name('users.index');
@@ -135,9 +141,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('server/tunnel/start', [ServerPanelController::class, 'startTunnel'])->name('server.tunnel.start');
         Route::post('server/tunnel/stop', [ServerPanelController::class, 'stopTunnel'])->name('server.tunnel.stop');
 
-        Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
-        Route::post('ai', [AiSettingsController::class, 'update'])->name('ai.update');
-        Route::post('ai/test', [AiSettingsController::class, 'test'])->name('ai.test');
+        Route::middleware(['module:ai'])->group(function () {
+            Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
+            Route::post('ai', [AiSettingsController::class, 'update'])->name('ai.update');
+            Route::post('ai/test', [AiSettingsController::class, 'test'])->name('ai.test');
+        });
 
         Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('backups', [BackupController::class, 'store'])->name('backups.store');
@@ -148,18 +156,23 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
     });
 
+    Route::middleware(['role:super_admin'])->prefix('system')->name('system.')->group(function () {
+        Route::get('modules', [ModuleSettingsController::class, 'index'])->name('modules.index');
+        Route::post('modules', [ModuleSettingsController::class, 'update'])->name('modules.update');
+    });
+
     Route::middleware(['role:super_admin,headmaster,operator'])->prefix('system')->name('system.')->group(function () {
         Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 
-    Route::prefix('archive')->name('archive.')->group(function () {
+    Route::middleware(['module:archive'])->prefix('archive')->name('archive.')->group(function () {
         Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
         Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
         Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
         Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 
-    Route::prefix('administration')->name('administration.')->group(function () {
+    Route::middleware(['module:administration'])->prefix('administration')->name('administration.')->group(function () {
         Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff'])->group(function () {
             Route::get('incoming-letters', [IncomingLetterController::class, 'index'])->name('incoming-letters.index');
             Route::post('incoming-letters', [IncomingLetterController::class, 'store'])->name('incoming-letters.store');
@@ -209,46 +222,62 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::prefix('academic')->name('academic.')->group(function () {
-        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
-            Route::get('teaching-assignments', [TeachingAssignmentController::class, 'index'])->name('teaching-assignments.index');
-            Route::post('teaching-assignments', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments.store');
-            Route::post('teaching-assignments/bulk', [TeachingAssignmentController::class, 'storeBulk'])->name('teaching-assignments.bulk');
-            Route::post('teaching-assignments/class-matrix', [TeachingAssignmentController::class, 'storeClassMatrix'])->name('teaching-assignments.class-matrix');
-            Route::post('teaching-assignments/copy-period', [TeachingAssignmentController::class, 'copyFromPeriod'])->name('teaching-assignments.copy-period');
-            Route::put('teaching-assignments/teacher-availability/{teacher}', [TeachingAssignmentController::class, 'updateAvailability'])->name('teaching-assignments.teacher-availability');
-            Route::get('teaching-assignments/excel/template', [TeachingAssignmentController::class, 'excelTemplate'])->name('teaching-assignments.excel.template');
-            Route::get('teaching-assignments/excel/export', [TeachingAssignmentController::class, 'excelExport'])->name('teaching-assignments.excel.export');
-            Route::post('teaching-assignments/excel/preview', [TeachingAssignmentController::class, 'excelPreview'])->name('teaching-assignments.excel.preview');
-            Route::post('teaching-assignments/excel/commit', [TeachingAssignmentController::class, 'excelCommit'])->name('teaching-assignments.excel.commit');
-            Route::put('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'update'])->name('teaching-assignments.update');
-            Route::delete('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'destroy'])->name('teaching-assignments.destroy');
+        Route::middleware(['module:schedule'])->group(function () {
+            Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
+                Route::get('teaching-assignments', [TeachingAssignmentController::class, 'index'])->name('teaching-assignments.index');
+                Route::post('teaching-assignments', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments.store');
+                Route::post('teaching-assignments/bulk', [TeachingAssignmentController::class, 'storeBulk'])->name('teaching-assignments.bulk');
+                Route::post('teaching-assignments/class-matrix', [TeachingAssignmentController::class, 'storeClassMatrix'])->name('teaching-assignments.class-matrix');
+                Route::post('teaching-assignments/copy-period', [TeachingAssignmentController::class, 'copyFromPeriod'])->name('teaching-assignments.copy-period');
+                Route::put('teaching-assignments/teacher-availability/{teacher}', [TeachingAssignmentController::class, 'updateAvailability'])->name('teaching-assignments.teacher-availability');
+                Route::get('teaching-assignments/excel/template', [TeachingAssignmentController::class, 'excelTemplate'])->name('teaching-assignments.excel.template');
+                Route::get('teaching-assignments/excel/export', [TeachingAssignmentController::class, 'excelExport'])->name('teaching-assignments.excel.export');
+                Route::post('teaching-assignments/excel/preview', [TeachingAssignmentController::class, 'excelPreview'])->name('teaching-assignments.excel.preview');
+                Route::post('teaching-assignments/excel/commit', [TeachingAssignmentController::class, 'excelCommit'])->name('teaching-assignments.excel.commit');
+                Route::put('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'update'])->name('teaching-assignments.update');
+                Route::delete('teaching-assignments/{teaching_assignment}', [TeachingAssignmentController::class, 'destroy'])->name('teaching-assignments.destroy');
+            });
+
+            Route::get('schedules', [LessonScheduleController::class, 'index'])->name('schedules.index');
+            Route::get('schedules/print', [LessonScheduleController::class, 'print'])->name('schedules.print');
+            Route::post('schedules', [LessonScheduleController::class, 'store'])->name('schedules.store');
+            Route::post('schedules/time-slots', [LessonScheduleController::class, 'updateTimeSlots'])->name('schedules.time-slots.update');
+            Route::post('schedules/generate', [LessonScheduleController::class, 'generate'])->name('schedules.generate');
+            Route::put('schedules/{lesson_schedule}', [LessonScheduleController::class, 'update'])->name('schedules.update');
+            Route::delete('schedules/{lesson_schedule}', [LessonScheduleController::class, 'destroy'])->name('schedules.destroy');
         });
 
-        Route::get('schedules', [LessonScheduleController::class, 'index'])->name('schedules.index');
-        Route::get('schedules/print', [LessonScheduleController::class, 'print'])->name('schedules.print');
-        Route::post('schedules', [LessonScheduleController::class, 'store'])->name('schedules.store');
-        Route::post('schedules/time-slots', [LessonScheduleController::class, 'updateTimeSlots'])->name('schedules.time-slots.update');
-        Route::post('schedules/generate', [LessonScheduleController::class, 'generate'])->name('schedules.generate');
-        Route::put('schedules/{lesson_schedule}', [LessonScheduleController::class, 'update'])->name('schedules.update');
-        Route::delete('schedules/{lesson_schedule}', [LessonScheduleController::class, 'destroy'])->name('schedules.destroy');
+        Route::middleware(['module:grading'])->group(function () {
+            Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
+                Route::get('grades', [GradeController::class, 'index'])->name('grades.index');
+                Route::post('grades/bulk', [GradeController::class, 'saveBulk'])->name('grades.bulk');
+                Route::post('grades/weights', [GradeController::class, 'updateWeights'])->name('grades.weights');
+            });
 
-        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
-            Route::get('grades', [GradeController::class, 'index'])->name('grades.index');
-            Route::post('grades/bulk', [GradeController::class, 'saveBulk'])->name('grades.bulk');
-            Route::post('grades/weights', [GradeController::class, 'updateWeights'])->name('grades.weights');
+            Route::get('report-cards', [ReportCardController::class, 'index'])->name('report-cards.index');
+            Route::post('report-cards/notes', [ReportCardController::class, 'saveNote'])->name('report-cards.notes.save');
+            Route::get('report-cards/{student}/pdf', [ReportCardController::class, 'pdf'])->name('report-cards.pdf');
+
+            Route::middleware(['role:super_admin,headmaster,operator,head_of_administration'])->group(function () {
+                Route::get('promotions', [ClassPromotionController::class, 'index'])->name('promotions.index');
+                Route::post('promotions', [ClassPromotionController::class, 'promote'])->name('promotions.promote');
+            });
         });
 
-        Route::get('report-cards', [ReportCardController::class, 'index'])->name('report-cards.index');
-        Route::post('report-cards/notes', [ReportCardController::class, 'saveNote'])->name('report-cards.notes.save');
-        Route::get('report-cards/{student}/pdf', [ReportCardController::class, 'pdf'])->name('report-cards.pdf');
+        Route::middleware(['module:journals', 'role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
+            Route::get('teaching-journals', [TeachingJournalController::class, 'index'])->name('teaching-journals.index');
+            Route::post('teaching-journals', [TeachingJournalController::class, 'store'])->name('teaching-journals.store');
+            Route::delete('teaching-journals/{teaching_journal}', [TeachingJournalController::class, 'destroy'])->name('teaching-journals.destroy');
+            Route::get('teaching-journals/{teaching_assignment}/pdf/{section?}', [TeachingJournalController::class, 'pdf'])->name('teaching-journals.pdf');
 
-        Route::middleware(['role:super_admin,headmaster,operator,head_of_administration'])->group(function () {
-            Route::get('promotions', [ClassPromotionController::class, 'index'])->name('promotions.index');
-            Route::post('promotions', [ClassPromotionController::class, 'promote'])->name('promotions.promote');
+            Route::get('class-journals', [ClassJournalController::class, 'index'])->name('class-journals.index');
+            Route::post('class-journals', [ClassJournalController::class, 'store'])->name('class-journals.store');
+            Route::delete('class-journals/{class_journal}', [ClassJournalController::class, 'destroy'])->name('class-journals.destroy');
+            Route::get('class-journals/{school_class}/pdf/{section?}', [ClassJournalController::class, 'pdf'])->name('class-journals.pdf');
         });
     });
 
-    Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->prefix('hr')->name('hr.')->group(function () {
+    Route::middleware(['module:hr', 'role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->prefix('hr')->name('hr.')->group(function () {
         Route::get('leaves', [EmployeeLeaveController::class, 'index'])->name('leaves.index');
         Route::post('leaves', [EmployeeLeaveController::class, 'store'])->name('leaves.store');
         Route::post('leaves/{leave}/approve', [EmployeeLeaveController::class, 'approve'])->name('leaves.approve');
@@ -256,7 +285,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('leaves/{leave}/attachment', [EmployeeLeaveController::class, 'downloadAttachment'])->name('leaves.attachment');
     });
 
-    Route::prefix('attendance')->name('attendance.')->group(function () {
+    Route::middleware(['module:attendance'])->prefix('attendance')->name('attendance.')->group(function () {
         Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher'])->group(function () {
             Route::get('scanner', [AttendanceScanController::class, 'index'])->name('scanner.index');
             Route::post('scanner/process', [AttendanceScanController::class, 'process'])->name('scanner.process');
@@ -276,7 +305,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('qr-cards', [AttendanceSettingController::class, 'qrCards'])->name('qr-cards.print');
     });
 
-    Route::prefix('cbt')->name('cbt.')->group(function () {
+    Route::middleware(['module:cbt'])->prefix('cbt')->name('cbt.')->group(function () {
         Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,teacher'])->group(function () {
             Route::get('question-banks', [QuestionBankController::class, 'index'])->name('question-banks.index');
             Route::post('question-banks', [QuestionBankController::class, 'store'])->name('question-banks.store');
@@ -303,7 +332,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('answers/{answer}/grade', [CbtExamController::class, 'gradeEssay'])->name('answers.grade');
     });
 
-    Route::prefix('lms')->name('lms.')->group(function () {
+    Route::middleware(['module:lms'])->prefix('lms')->name('lms.')->group(function () {
         Route::get('materials', [LmsMaterialController::class, 'index'])->name('materials.index');
         Route::post('materials', [LmsMaterialController::class, 'store'])->name('materials.store');
         Route::get('materials/{lms_material}/download', [LmsMaterialController::class, 'download'])->name('materials.download');
@@ -317,7 +346,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('submissions/{submission}/download', [LmsAssignmentController::class, 'downloadSubmission'])->name('submissions.download');
     });
 
-    Route::prefix('finance')->name('finance.')->group(function () {
+    Route::middleware(['module:finance'])->prefix('finance')->name('finance.')->group(function () {
         Route::middleware(['role:super_admin,headmaster,treasurer,operator,head_of_administration'])->group(function () {
             Route::get('cashbook', [CashbookController::class, 'index'])->name('cashbook.index');
             Route::post('cashbook/funds', [CashbookController::class, 'storeFund'])->name('cashbook.funds.store');
@@ -335,7 +364,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('payments/{payment}/receipt', [StudentBillController::class, 'receiptPdf'])->name('payments.receipt');
     });
 
-    Route::middleware(['role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->prefix('inventory')->name('inventory.')->group(function () {
+    Route::middleware(['module:inventory', 'role:super_admin,headmaster,operator,head_of_administration,staff,teacher,treasurer'])->prefix('inventory')->name('inventory.')->group(function () {
         Route::get('items', [InventoryController::class, 'index'])->name('items.index');
         Route::post('locations', [InventoryController::class, 'storeLocation'])->name('locations.store');
         Route::post('items', [InventoryController::class, 'storeItem'])->name('items.store');
@@ -345,7 +374,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('maintenances', [InventoryController::class, 'storeMaintenance'])->name('maintenances.store');
     });
 
-    Route::prefix('ai')->name('ai.')->group(function () {
+    Route::middleware(['module:ai'])->prefix('ai')->name('ai.')->group(function () {
         Route::get('assistant', [AiAssistantController::class, 'index'])->name('assistant.index');
         Route::post('conversations', [AiAssistantController::class, 'storeConversation'])->name('conversations.store');
         Route::post('send', [AiAssistantController::class, 'send'])->name('send');

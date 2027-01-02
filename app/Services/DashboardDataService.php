@@ -37,6 +37,7 @@ class DashboardDataService
         protected FinanceService $financeService,
         protected BackupRestoreService $backupService,
         protected TeacherScopeService $teacherScope,
+        protected ModuleConfigService $modules,
     ) {}
 
     /**
@@ -60,10 +61,14 @@ class DashboardDataService
         $isLeader = $isSuperAdmin || $isHeadmaster || $isOperator || $isHeadOfAdmin;
         $canManageMaster = $isSuperAdmin || $isOperator || $isHeadOfAdmin;
         $canManageServer = $isSuperAdmin || $isOperator;
-        $canManageAdministration = $isSuperAdmin || $isHeadmaster || $isOperator || $isHeadOfAdmin || $isStaff;
-        $canViewAttendanceOverview = $isSuperAdmin || $isHeadmaster || $isOperator || $isHeadOfAdmin || $isStaff;
-        $canViewFinance = $isSuperAdmin || $isHeadmaster || $isTreasurer || $isHeadOfAdmin;
-        $canViewApprovals = $isSuperAdmin || $isHeadmaster || $isHeadOfAdmin;
+        $canManageAdministration = $this->modules->isEnabled('administration')
+            && ($isSuperAdmin || $isHeadmaster || $isOperator || $isHeadOfAdmin || $isStaff);
+        $canViewAttendanceOverview = $this->modules->isEnabled('attendance')
+            && ($isSuperAdmin || $isHeadmaster || $isOperator || $isHeadOfAdmin || $isStaff);
+        $canViewFinance = $this->modules->isEnabled('finance')
+            && ($isSuperAdmin || $isHeadmaster || $isTreasurer || $isHeadOfAdmin);
+        $canViewApprovals = ($this->modules->isEnabled('administration') || $this->modules->isEnabled('hr'))
+            && ($isSuperAdmin || $isHeadmaster || $isHeadOfAdmin);
         $canViewAudit = $isSuperAdmin || $isHeadmaster || $isOperator;
 
         $classesCount = $activePeriod !== null
@@ -152,6 +157,7 @@ class DashboardDataService
                 'documents' => Document::query()->count(),
                 'active_users' => User::query()->where('is_active', true)->count(),
             ] : null,
+            'studentDemographics' => $isLeader ? $this->buildStudentDemographics($activePeriod) : null,
             'capabilities' => $capabilities,
             'approvalsSummary' => $approvalsSummary,
             'teacherSummary' => $teacherData['summary'],
@@ -168,6 +174,177 @@ class DashboardDataService
             'administrationStats' => $administrationStats,
             'upcomingAgendas' => $this->buildUpcomingAgendas($user, $canManageAdministration),
             'recentActivities' => $canViewAudit ? $this->buildRecentActivities() : [],
+        ];
+    }
+
+    /**
+     * @return array{
+     *     total: int,
+     *     male: int,
+     *     female: int,
+     *     average_age: float|null,
+     *     unassigned_count: int,
+     *     by_grade: list<array{tingkat: string, male: int, female: int, total: int}>,
+     *     by_class: list<array{class_id: int, class_name: string, tingkat: string, male: int, female: int, total: int}>,
+     *     by_age: list<array{age: int|null, label: string, male: int, female: int, total: int}>,
+     * }
+     */
+    protected function buildStudentDemographics(?AcademicPeriod $activePeriod): array
+    {
+        $students = Student::query()
+            ->where('status', 'aktif')
+            ->get(['id', 'jenis_kelamin', 'tanggal_lahir']);
+
+        $total = $students->count();
+        $male = 0;
+        $female = 0;
+        $ageSum = 0;
+        $ageCount = 0;
+
+        /** @var array<string, array{age: int|null, label: string, male: int, female: int, total: int}> $ageBuckets */
+        $ageBuckets = [];
+        /** @var array<int, string> $genderByStudentId */
+        $genderByStudentId = [];
+
+        foreach ($students as $student) {
+            $isMale = $student->jenis_kelamin === 'L';
+            $genderByStudentId[$student->id] = $isMale ? 'L' : 'P';
+
+            if ($isMale) {
+                $male++;
+            } else {
+                $female++;
+            }
+
+            $age = $student->ageYears();
+            if ($age !== null) {
+                $ageSum += $age;
+                $ageCount++;
+                $bucketKey = (string) $age;
+                $label = "{$age} tahun";
+            } else {
+                $bucketKey = 'unknown';
+                $label = 'Belum diisi';
+            }
+
+            if (! isset($ageBuckets[$bucketKey])) {
+                $ageBuckets[$bucketKey] = [
+                    'age' => $age,
+                    'label' => $label,
+                    'male' => 0,
+                    'female' => 0,
+                    'total' => 0,
+                ];
+            }
+
+            if ($isMale) {
+                $ageBuckets[$bucketKey]['male']++;
+            } else {
+                $ageBuckets[$bucketKey]['female']++;
+            }
+            $ageBuckets[$bucketKey]['total']++;
+        }
+
+        uasort($ageBuckets, function (array $a, array $b): int {
+            if ($a['age'] === null && $b['age'] === null) {
+                return 0;
+            }
+            if ($a['age'] === null) {
+                return 1;
+            }
+            if ($b['age'] === null) {
+                return -1;
+            }
+
+            return $a['age'] <=> $b['age'];
+        });
+
+        $classesQuery = SchoolClass::query()
+            ->when($activePeriod !== null, fn ($q) => $q->where('academic_period_id', $activePeriod->id))
+            ->orderBy('tingkat')
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'tingkat']);
+
+        /** @var array<int, array{class_id: int, class_name: string, tingkat: string, male: int, female: int, total: int}> $classBuckets */
+        $classBuckets = [];
+        /** @var array<string, array{tingkat: string, male: int, female: int, total: int}> $gradeBuckets */
+        $gradeBuckets = [];
+
+        foreach ($classesQuery as $schoolClass) {
+            $classBuckets[$schoolClass->id] = [
+                'class_id' => $schoolClass->id,
+                'class_name' => $schoolClass->nama,
+                'tingkat' => (string) $schoolClass->tingkat,
+                'male' => 0,
+                'female' => 0,
+                'total' => 0,
+            ];
+
+            $gradeKey = (string) $schoolClass->tingkat;
+            if (! isset($gradeBuckets[$gradeKey])) {
+                $gradeBuckets[$gradeKey] = [
+                    'tingkat' => $gradeKey,
+                    'male' => 0,
+                    'female' => 0,
+                    'total' => 0,
+                ];
+            }
+        }
+
+        $enrolledStudentIds = [];
+        if ($classesQuery->isNotEmpty() && $genderByStudentId !== []) {
+            $enrollments = ClassEnrollment::query()
+                ->when($activePeriod !== null, fn ($q) => $q->where('academic_period_id', $activePeriod->id))
+                ->whereIn('class_id', array_keys($classBuckets))
+                ->whereIn('student_id', array_keys($genderByStudentId))
+                ->get(['student_id', 'class_id']);
+
+            foreach ($enrollments as $enrollment) {
+                $sid = (int) $enrollment->student_id;
+                $cid = (int) $enrollment->class_id;
+                if (! isset($classBuckets[$cid], $genderByStudentId[$sid])) {
+                    continue;
+                }
+
+                $enrolledStudentIds[$sid] = true;
+                $isMale = $genderByStudentId[$sid] === 'L';
+                $gradeKey = $classBuckets[$cid]['tingkat'];
+                if (! isset($gradeBuckets[$gradeKey])) {
+                    continue;
+                }
+
+                if ($isMale) {
+                    $classBuckets[$cid]['male']++;
+                    $gradeBuckets[$gradeKey]['male']++;
+                } else {
+                    $classBuckets[$cid]['female']++;
+                    $gradeBuckets[$gradeKey]['female']++;
+                }
+                $classBuckets[$cid]['total']++;
+                $gradeBuckets[$gradeKey]['total']++;
+            }
+        }
+
+        uksort($gradeBuckets, fn (string $a, string $b): int => strnatcasecmp($a, $b));
+        $sortedClasses = array_values($classBuckets);
+        usort($sortedClasses, function (array $a, array $b): int {
+            $gradeCmp = strnatcasecmp($a['tingkat'], $b['tingkat']);
+            if ($gradeCmp !== 0) {
+                return $gradeCmp;
+            }
+
+            return strnatcasecmp($a['class_name'], $b['class_name']);
+        });
+
+        return [
+            'total' => $total,
+            'male' => $male,
+            'female' => $female,
+            'average_age' => $ageCount > 0 ? round($ageSum / $ageCount, 1) : null,
+            'unassigned_count' => max(0, $total - count($enrolledStudentIds)),
+            'by_grade' => array_values($gradeBuckets),
+            'by_class' => $sortedClasses,
+            'by_age' => array_values($ageBuckets),
         ];
     }
 

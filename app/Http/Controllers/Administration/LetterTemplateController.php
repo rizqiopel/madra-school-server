@@ -61,6 +61,10 @@ class LetterTemplateController extends Controller
             'numberingSettings' => [
                 'format' => $this->numbering->numberFormat(),
                 'institution_code' => $this->numbering->institutionCode(),
+                'position_code' => $this->numbering->positionCode(),
+                'document_type_code' => $this->numbering->documentTypeCode(),
+                'standard' => $this->numbering->letterStandard(),
+                'paper_size' => $this->numbering->paperSize(),
                 'sequence_padding' => $this->numbering->sequencePadding(),
                 'sequence_start' => $this->numbering->sequenceStart(),
                 'reset_mode' => $this->numbering->resetMode(),
@@ -146,6 +150,10 @@ class LetterTemplateController extends Controller
         $validated = $request->validate([
             'format' => ['required', 'string', 'max:120'],
             'institution_code' => ['required', 'string', 'max:40'],
+            'position_code' => ['nullable', 'string', 'max:40'],
+            'document_type_code' => ['nullable', 'string', 'max:20'],
+            'standard' => ['nullable', 'in:pma_2026,klasik'],
+            'paper_size' => ['nullable', 'in:A4,F4'],
             'sequence_padding' => ['required', 'integer', 'min:1', 'max:6'],
             'sequence_start' => ['nullable', 'integer', 'min:1', 'max:99999'],
             'reset_mode' => ['nullable', 'in:yearly,never'],
@@ -161,9 +169,25 @@ class LetterTemplateController extends Controller
         $defaultNature = is_string($validated['default_nature'] ?? null)
             ? $validated['default_nature']
             : $this->numbering->defaultNatureCode();
+        $positionCode = is_string($validated['position_code'] ?? null) && trim($validated['position_code']) !== ''
+            ? trim($validated['position_code'])
+            : trim($validated['institution_code']);
+        $docTypeCode = is_string($validated['document_type_code'] ?? null) && trim($validated['document_type_code']) !== ''
+            ? strtoupper(trim($validated['document_type_code']))
+            : $this->numbering->documentTypeCode();
+        $standard = is_string($validated['standard'] ?? null)
+            ? $validated['standard']
+            : $this->numbering->letterStandard();
+        $paperSize = is_string($validated['paper_size'] ?? null)
+            ? $validated['paper_size']
+            : $this->numbering->paperSize();
 
         SystemSetting::setValue('letter_number_format', trim($validated['format']));
         SystemSetting::setValue('letter_institution_code', trim($validated['institution_code']));
+        SystemSetting::setValue('letter_position_code', $positionCode);
+        SystemSetting::setValue('letter_document_type_code', $docTypeCode);
+        SystemSetting::setValue('letter_standard', $standard);
+        SystemSetting::setValue('letter_paper_size', $paperSize);
         SystemSetting::setValue('letter_sequence_padding', (string) $validated['sequence_padding']);
         SystemSetting::setValue('letter_sequence_start', (string) $sequenceStart);
         SystemSetting::setValue('letter_sequence_reset', $resetMode);
@@ -172,6 +196,9 @@ class LetterTemplateController extends Controller
         $this->audit->record('update', 'administration', null, null, [
             'format' => trim($validated['format']),
             'institution_code' => trim($validated['institution_code']),
+            'position_code' => $positionCode,
+            'standard' => $standard,
+            'paper_size' => $paperSize,
             'sequence_padding' => (int) $validated['sequence_padding'],
             'sequence_start' => $sequenceStart,
             'reset_mode' => $resetMode,

@@ -2,9 +2,9 @@
 
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
-**Terakhir diperbarui:** 2026-12-28  
-**Fase Aktif:** Rilis Patch `v0.1.1` (Perbaikan Server LAN FrankenPHP `pdo_sqlite` — Siap Build Installer `.exe` & Distribusi)  
-**Plan Terakhir Selesai:** [20-persiapan-rilis-v010.md](./plans/20-persiapan-rilis-v010.md) _(Status: Selesai — 3/3 task)_ + Hotfix `v0.1.1`
+**Terakhir diperbarui:** 2027-01-02  
+**Fase Aktif:** Paket Fitur `v0.2.0` (Plan 21 Selesai — Siap Review & Build Rilis `v0.2.0`)  
+**Plan Terakhir Selesai:** [21-fitur-v020-demografi-jurnal-modul-pma2026.md](./plans/21-fitur-v020-demografi-jurnal-modul-pma2026.md) _(Status: Selesai — 7/7 task)_
 
 ---
 
@@ -84,14 +84,15 @@
 - [x] **Dashboard Adaptif 8 Peran & Grafik (Plan 17 — Selesai):** `DashboardDataService` kondisional per peran, urutan tumpuk otomatis multi-role (Opsi B), grafik `recharts` (`AttendanceTrendChart` 7 hari & `CashflowChart` 6 bulan), workspace harian khusus Guru (Jadwal Hari Ini, CBT, Aksi Cepat), Siswa (CBT Aktif, Jadwal Hari Ini, Tugas LMS, progress kehadiran ringan), Kepala Madrasah (Butuh Persetujuan), Bendahara (Keuangan detail + 5 transaksi terakhir tanpa noise kehadiran), TU, dan Admin/Operator (`latestBackup`) — Verifikasi `composer ci:check` lulus 100% (`phpunit` 115/115 — 926 assertions, `phpstan` 0 error, `vp build` bersih).
 - [x] **Portal + Login Terpadu & Penjadwalan Mengajar Pintar (Plan 19 — Selesai):** Redesign `/` & `/login` menjadi Portal + Login Terpadu bergaya resmi portal instansi (auto-redirect `/` → `/dashboard` saat sudah login, landing pra-setup 2 kolom); pengayaan Tugas Mengajar (input multi-kelas, batch matrix per kelas, salin periode, impor/ekspor Excel `.xlsx`, dan Hari Ketersediaan Guru `teachers.available_days`); Master Slot Jam Pelajaran (`ScheduleTimeSlotService` termasuk profil khusus hari Jumat lebih pendek), Generator Jadwal Otomatis anti-bentrok (`AutoScheduleGeneratorService`), dan Grid Matriks Jadwal interaktif dengan deteksi bentrok/ketersediaan real-time — Verifikasi penuh lulus (`phpunit` 130/130 — 1.074 assertions, `pint` lulus, `phpstan` 0 error, `tsc --noEmit`, `vp check` 147 file, & `vp build` bersih).
 
+- [x] **Paket Fitur `v0.2.0` (Plan 21 — Selesai):** Detail siswa menampilkan kelas/rombel aktif & wali kelas; Dashboard Admin menampilkan demografi siswa (L/P keseluruhan, per tingkat/kelas, per rombel, per umur); Pengaturan aktif/nonaktifkan 12 modul opsional (`/system/modules` + `EnsureModuleEnabled`); Menu Jurnal Harian Guru (Cover, Daftar Nilai, Daftar Hadir, Jurnal Mengajar + Paket PDF) & Administrasi Kelas (Jurnal Kelas, Absensi Siswa + Paket PDF); Modal unduh pembaruan aplikasi (`.exe`) dengan progress bar real-time (`%` & MB), toast notifikasi, dan buka folder/jalankan installer; serta penyelarasan standar surat keluar ke **PMA Nomor 12 Tahun 2026** (font Arial/Helvetica 11pt, pilihan kertas A4/F4, token `{kode_jabatan}`/`{kode_naskah}`, Lampiran & `Yth.`).
+
 ---
 
 ## Next Step (Langkah Berikutnya)
 
-1. Jalankan `npm run build` dan `php artisan native:build win` untuk menghasilkan installer **`v0.1.1`**, lalu uji upgrade di atas `v0.1.0` dan akses Wi-Fi LAN (port `3001` dari HP/laptop) sesuai [TESTING-LAN-AND-BUILD.md](./TESTING-LAN-AND-BUILD.md).
-2. Terbitkan tag & GitHub Release **`v0.1.1`** lengkap dengan `.exe` dan `SHA256SUMS.txt`.
-3. Bangun Landing Page & Interactive Guided Demo statis di repo terpisah (`madra.web.id`) menggunakan Cloudflare Pages.
-4. Opsional: penegakan tabel `permissions` di middleware/Gate (Plan 15 Task 3) pada rilis `v0.2.0`.
+1. Uji langsung fitur Plan 21 di browser/NativePHP, lalu naikkan versi ke `v0.2.0` jika sudah siap rilis.
+2. Jalankan `npm run build` dan `php artisan native:build win` untuk menghasilkan installer **`v0.2.0`**, lalu uji upgrade di atas `v0.1.1`.
+3. Terbitkan tag & GitHub Release **`v0.2.0`** lengkap dengan `.exe` dan `SHA256SUMS.txt`.
 
 ## Blocker / Catatan
 

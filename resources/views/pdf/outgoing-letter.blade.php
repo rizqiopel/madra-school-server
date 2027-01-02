@@ -1,3 +1,7 @@
+@php
+    $isPma2026 = ($letterStandard ?? 'pma_2026') === 'pma_2026';
+    $isF4 = ($paperSize ?? 'A4') === 'F4';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,12 +9,12 @@
     <title>{{ $letter->subject }}</title>
     <style>
         @page {
-            size: A4 portrait;
-            margin: 16mm 20mm 28mm 22mm;
+            size: {{ $isF4 ? '215mm 330mm' : 'A4 portrait' }};
+            margin: {{ $isPma2026 ? '16mm 20mm 28mm 25mm' : '16mm 20mm 28mm 22mm' }};
         }
         body {
-            font-family: "Times New Roman", Times, serif;
-            font-size: 11.5pt;
+            font-family: {!! $isPma2026 ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, serif' !!};
+            font-size: {{ $isPma2026 ? '11pt' : '11.5pt' }};
             line-height: 1.45;
             color: #000;
             margin: 0;
@@ -121,6 +125,13 @@
                 <td>:</td>
                 <td colspan="2">{{ $letterNature ?? 'Biasa' }}</td>
             </tr>
+            @if($isPma2026)
+                <tr>
+                    <td>Lampiran</td>
+                    <td>:</td>
+                    <td colspan="2">{{ $attachmentLabel ?? '-' }}</td>
+                </tr>
+            @endif
             <tr>
                 <td>Hal</td>
                 <td>:</td>
@@ -129,9 +140,14 @@
         </table>
 
         <div class="recipient-block">
-            Kepada Yth.<br>
-            <strong>{{ $letter->recipient }}</strong><br>
-            di Tempat
+            @if($isPma2026)
+                Yth. <strong>{{ $letter->recipient }}</strong><br>
+                di Tempat
+            @else
+                Kepada Yth.<br>
+                <strong>{{ $letter->recipient }}</strong><br>
+                di Tempat
+            @endif
         </div>
     @endif
 

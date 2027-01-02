@@ -107,6 +107,8 @@ const ROMAN_MONTHS = [
 
 const NUMBERING_TOKENS = [
     { token: '{seq}', label: 'Nomor Urut' },
+    { token: '{kode_jabatan}', label: 'Kode Jabatan (PMA 12/2026)' },
+    { token: '{kode_naskah}', label: 'Kode Naskah (BA/ST/SD)' },
     { token: '{sifat}', label: 'Kode Sifat' },
     { token: '{instansi}', label: 'Kode Madrasah' },
     { token: '{klasifikasi}', label: 'Klasifikasi' },
@@ -122,6 +124,10 @@ type Props = {
     numberingSettings: {
         format: string;
         institution_code: string;
+        position_code?: string;
+        document_type_code?: string;
+        standard?: 'pma_2026' | 'klasik';
+        paper_size?: 'A4' | 'F4';
         sequence_padding: number;
         sequence_start: number;
         reset_mode: 'yearly' | 'never';
@@ -194,6 +200,18 @@ export default function LetterTemplatesPage({
     const [numFormat, setNumFormat] = useState(numberingSettings.format);
     const [numInstCode, setNumInstCode] = useState(
         numberingSettings.institution_code,
+    );
+    const [numPosCode, setNumPosCode] = useState(
+        numberingSettings.position_code ?? numberingSettings.institution_code,
+    );
+    const [numDocTypeCode, setNumDocTypeCode] = useState(
+        numberingSettings.document_type_code ?? 'SD',
+    );
+    const [numStandard, setNumStandard] = useState<'pma_2026' | 'klasik'>(
+        numberingSettings.standard ?? 'pma_2026',
+    );
+    const [numPaperSize, setNumPaperSize] = useState<'A4' | 'F4'>(
+        numberingSettings.paper_size ?? 'A4',
     );
     const [numPadding, setNumPadding] = useState(
         String(numberingSettings.sequence_padding),
@@ -284,6 +302,10 @@ export default function LetterTemplatesPage({
             {
                 format: numFormat,
                 institution_code: numInstCode,
+                position_code: numPosCode,
+                document_type_code: numDocTypeCode,
+                standard: numStandard,
+                paper_size: numPaperSize,
                 sequence_padding: Number(numPadding),
                 sequence_start: Number(numSeqStart),
                 reset_mode: numResetMode,
@@ -397,6 +419,8 @@ export default function LetterTemplatesPage({
         )
         .replace('{sifat}', numDefaultNature || 'B')
         .replace('{instansi}', numInstCode || 'MADRA')
+        .replace('{kode_jabatan}', numPosCode || numInstCode || 'Ma.01')
+        .replace('{kode_naskah}', numDocTypeCode || 'SD')
         .replace('{klasifikasi}', 'PP.00')
         .replace('{bulan}', String(currentMonth).padStart(2, '0'))
         .replace('{bulan_romawi}', ROMAN_MONTHS[currentMonth - 1] ?? 'XII')
@@ -1101,6 +1125,78 @@ export default function LetterTemplatesPage({
                                         ))}
                                     </SelectContent>
                                 </Select>
+                            </div>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="min-w-0 space-y-1.5">
+                                <Label>Standar Tata Naskah Dinas</Label>
+                                <Select
+                                    value={numStandard}
+                                    onValueChange={(v) =>
+                                        setNumStandard(
+                                            v as 'pma_2026' | 'klasik',
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="pma_2026">
+                                            PMA Nomor 12 Tahun 2026 (Arial 11pt,
+                                            Lampiran, Yth.)
+                                        </SelectItem>
+                                        <SelectItem value="klasik">
+                                            Klasik (Times New Roman 11.5pt,
+                                            Kepada Yth.)
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="min-w-0 space-y-1.5">
+                                <Label>Ukuran Kertas PDF Surat</Label>
+                                <Select
+                                    value={numPaperSize}
+                                    onValueChange={(v) =>
+                                        setNumPaperSize(v as 'A4' | 'F4')
+                                    }
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="A4">
+                                            A4 (210 × 297 mm)
+                                        </SelectItem>
+                                        <SelectItem value="F4">
+                                            F4 / Folio (215 × 330 mm)
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                                <Label>Kode Jabatan (PMA 12/2026)</Label>
+                                <Input
+                                    value={numPosCode}
+                                    onChange={(e) =>
+                                        setNumPosCode(e.target.value)
+                                    }
+                                    placeholder="Contoh: Ma.13.01 / MTsN.01"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label>Kode Naskah Khusus Default</Label>
+                                <Input
+                                    value={numDocTypeCode}
+                                    onChange={(e) =>
+                                        setNumDocTypeCode(e.target.value)
+                                    }
+                                    placeholder="Contoh: SD / BA / ST"
+                                />
                             </div>
                         </div>
 

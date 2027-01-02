@@ -65,10 +65,14 @@ type EnrollmentItem = {
     period: string;
     class_name: string;
     tingkat: string;
+    jurusan: string | null;
+    wali_kelas: string | null;
+    is_active_period: boolean;
 };
 
 type Props = {
     student: StudentDetail;
+    activeEnrollment: EnrollmentItem | null;
     guardians: GuardianItem[];
     enrollments: EnrollmentItem[];
     hasValidNsm: boolean;
@@ -79,6 +83,7 @@ type Props = {
 
 export default function StudentShowPage({
     student,
+    activeEnrollment,
     guardians,
     enrollments,
     hasValidNsm,
@@ -141,6 +146,36 @@ export default function StudentShowPage({
                         NISN: {student.nisn}
                         {student.nism ? ` • NISM: ${student.nism}` : ''}
                     </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        {activeEnrollment ? (
+                            <>
+                                <Badge variant="secondary">
+                                    Kelas {activeEnrollment.tingkat}
+                                </Badge>
+                                <Badge variant="outline">
+                                    Rombel {activeEnrollment.class_name}
+                                    {activeEnrollment.jurusan
+                                        ? ` • ${activeEnrollment.jurusan}`
+                                        : ''}
+                                </Badge>
+                                {activeEnrollment.wali_kelas && (
+                                    <span className="text-xs text-muted-foreground">
+                                        Wali Kelas:{' '}
+                                        <span className="font-medium text-foreground">
+                                            {activeEnrollment.wali_kelas}
+                                        </span>
+                                    </span>
+                                )}
+                            </>
+                        ) : (
+                            <Badge
+                                variant="outline"
+                                className="text-muted-foreground"
+                            >
+                                Belum terdaftar pada kelas/rombel
+                            </Badge>
+                        )}
+                    </div>
                 </div>
                 <div className="flex items-center gap-2">
                     {!student.nism && hasValidNsm && (
@@ -185,6 +220,42 @@ export default function StudentShowPage({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <p className="text-xs text-muted-foreground">
+                                Kelas / Tingkat
+                            </p>
+                            <p className="font-medium">
+                                {activeEnrollment
+                                    ? `Kelas ${activeEnrollment.tingkat}`
+                                    : 'Belum ditempatkan'}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-xs text-muted-foreground">
+                                Rombel Aktif
+                            </p>
+                            <p className="font-medium">
+                                {activeEnrollment
+                                    ? `${activeEnrollment.class_name}${activeEnrollment.jurusan ? ` (${activeEnrollment.jurusan})` : ''}`
+                                    : 'Belum ditempatkan'}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-xs text-muted-foreground">
+                                Wali Kelas
+                            </p>
+                            <p>{activeEnrollment?.wali_kelas ?? '—'}</p>
+                        </div>
+                        <div>
+                            <p className="text-xs text-muted-foreground">
+                                Jenis Kelamin
+                            </p>
+                            <p>
+                                {student.jenis_kelamin === 'L'
+                                    ? 'Laki-laki'
+                                    : 'Perempuan'}
+                            </p>
+                        </div>
                         <div>
                             <p className="text-xs text-muted-foreground">
                                 NISM (18 Digit)
@@ -273,12 +344,27 @@ export default function StudentShowPage({
                                 {enrollments.map((item) => (
                                     <div
                                         key={item.id}
-                                        className="flex items-center justify-between px-3 py-2.5 text-sm"
+                                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm"
                                     >
-                                        <span className="font-medium">
-                                            {item.class_name} (Tingkat{' '}
-                                            {item.tingkat})
-                                        </span>
+                                        <div>
+                                            <div className="flex items-center gap-2 font-medium">
+                                                <span>
+                                                    Rombel {item.class_name}{' '}
+                                                    (Kelas {item.tingkat})
+                                                </span>
+                                                {item.is_active_period && (
+                                                    <Badge className="h-5 px-1.5 text-[10px]">
+                                                        Aktif
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                            {item.wali_kelas && (
+                                                <p className="text-xs text-muted-foreground">
+                                                    Wali Kelas:{' '}
+                                                    {item.wali_kelas}
+                                                </p>
+                                            )}
+                                        </div>
                                         <Badge variant="secondary">
                                             {item.period}
                                         </Badge>
