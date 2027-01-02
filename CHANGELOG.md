@@ -4,6 +4,8 @@ Semua perubahan penting pada **MADRA — Madrasah Management System** dicatat pa
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
 ### Added
 
 - **Detail Siswa — Kelas & Rombel Aktif:** Halaman detail siswa (`/master/students/{id}`) kini menampilkan badge & informasi Kelas/Tingkat, Rombel aktif, Jurusan/Peminatan, Wali Kelas, dan Jenis Kelamin secara menonjol beserta riwayat rombel.

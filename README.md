@@ -65,7 +65,7 @@
 
 ### 1. Installer Windows `.exe` (Untuk Operator / Pengguna Non-Teknis)
 
-Unduh installer Windows x64 (`MADRA-School-Server-0.1.1-setup.exe`) beserta berkas verifikasi `SHA256SUMS.txt` di halaman [**GitHub Releases**](https://github.com/rizqiopel/madra-school-server/releases) atau melalui situs resmi [**madra.web.id**](https://madra.web.id).
+Unduh installer Windows x64 (`MADRA-School-Server-0.2.0-setup.exe`) beserta berkas verifikasi `SHA256SUMS.txt` di halaman [**GitHub Releases**](https://github.com/rizqiopel/madra-school-server/releases) atau melalui situs resmi [**madra.web.id**](https://madra.web.id).
 
 - **Syarat Minimum PC Server:** Windows 10/11 64-bit, RAM minimal 4 GB, dan ruang disk kosong ~500 MB.
 - **Catatan Windows SmartScreen:** Karena installer belum menggunakan sertifikat _Code Signing_ berbayar, Windows mungkin menampilkan peringatan _"Windows protected your PC"_. Klik **More info → Run anyway** untuk melanjutkan instalasi.

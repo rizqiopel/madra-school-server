@@ -3,7 +3,7 @@
 > **Aturan Update:** Setiap agent wajib memperbarui file ini setiap selesai satu task/milestone agar sesi atau agent berikutnya bisa langsung melanjutkan tanpa kehilangan konteks.
 
 **Terakhir diperbarui:** 2027-01-02  
-**Fase Aktif:** Paket Fitur `v0.2.0` (Plan 21 Selesai — Siap Review & Build Rilis `v0.2.0`)  
+**Fase Aktif:** Rilis Minor `v0.2.0` (Build Installer `.exe` & Distribusi)  
 **Plan Terakhir Selesai:** [21-fitur-v020-demografi-jurnal-modul-pma2026.md](./plans/21-fitur-v020-demografi-jurnal-modul-pma2026.md) _(Status: Selesai — 7/7 task)_
 
 ---
